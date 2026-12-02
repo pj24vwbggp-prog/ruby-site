@@ -42,8 +42,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offse
 
 /* hero */
 .hero{padding-block:64px 40px;gap:22px}
-.hero h1{font-size:clamp(2.2rem,8vw,3.6rem)}
-.hero h1 em{font-style:normal;color:var(--rose)}
+.headline{display:grid;gap:.15em;font-size:clamp(2.3rem,9vw,4rem);line-height:1.15;letter-spacing:.02em}
+.headline span{display:block}
+.headline .h-a{font-size:.5em;color:var(--rose);letter-spacing:.18em;display:flex;align-items:center;gap:.6em;margin-bottom:.35em}
+.headline .h-a::after{content:"";flex:0 0 3.2em;height:2px;background:var(--rose);border-radius:2px}
+.headline .h-c{padding-left:1.2em}
+.headline mark{background:linear-gradient(transparent 62%,var(--lilac) 62%);color:inherit;padding:0 .08em}
 .hero .lead{font-size:1.05rem;color:var(--muted);max-width:34em;display:grid;gap:12px}
 .hour{display:flex;gap:10px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px;font-size:.9rem}
@@ -116,7 +120,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
 <main class="wrap">
   <section class="hero">
     <p class="eyebrow">RUBY・兩個孩子的媽媽</p>
-    <h1>每天一小時，<br>把你<em>已經會的事</em>，<br>變成作品。</h1>
+    <h1 class="headline"><span class="h-a">每天一小時</span><span class="h-b">把你<mark>已經會的事</mark></span><span class="h-c">變成作品</span></h1>
     <div class="lead">
       <p>我是 Ruby，兩個孩子的媽媽。我在銀樓當過不露臉的直播主，後來從家裡的一個房間開了美業工作室，現在也拍短影音、經營 Ruby Select。自己一路摸索之後，我發現，平常做得很順手的事，像是回答客人的問題、整理使用心得，其實就有很多東西能分享。</p>
       <p>如果你也想開始，但每天能留給自己的時間不多，可以先從手機裡的一張照片，或一個客人常問的問題開始。我會分享我怎麼用 AI，把這些素材整理成一篇貼文、一段限動，或一支簡單的短影片。</p>
