@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ruby｜媽媽一小時：每天一小時，用 AI 把妳已經會的事變成作品。">
+<meta property="og:title" content="媽媽一小時｜Ruby">
+<meta property="og:description" content="每天一小時，把妳已經會的事，變成作品。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>媽媽一小時</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one soft column; a hand-drawn-feeling timeline of Ruby's real years is the spine, an interactive "妳的經驗變成什麼" picker is the moment */
+:root{
+  --bg:#FFF7FA; --paper:#FFFFFF; --ink:#4A3A50; --muted:#7D6C82;
+  --rose:#D9799F; --rose-soft:#FBE3EC; --lilac:#E3D8FF; --line:#EED9E3;
+  --display:"Huninn","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
+  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
+  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;line-height:1.35;margin:0}
+h2{font-size:clamp(1.5rem,4.5vw,2rem)}
+p{margin:0}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--rose);font-weight:700}
+section{padding-block:56px;display:grid;gap:20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav .wrap{display:flex;gap:18px;align-items:center;padding-block:12px;overflow-x:auto;white-space:nowrap}
+nav b{font-family:var(--display);font-weight:400;font-size:1.1rem;margin-right:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:hover,nav a:focus-visible{color:var(--rose)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:6px}
+
+/* hero */
+.hero{padding-block:64px 40px;gap:22px}
+.hero h1{font-size:clamp(2.2rem,8vw,3.6rem)}
+.hero h1 em{font-style:normal;color:var(--rose)}
+.hero .lead{font-size:1.1rem;color:var(--muted);max-width:34em}
+.hour{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px}
+.stats div{display:grid;gap:2px;border-left:2px solid var(--rose);padding-left:12px;min-width:0}
+.stats b{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--rose);line-height:1.2;font-variant-numeric:tabular-nums}
+.stats span{font-size:.82rem;color:var(--muted);line-height:1.4}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:14px;text-decoration:none;font-weight:700;font-size:.95rem;border:0;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--rose);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+
+/* story timeline */
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:86px 1fr;gap:16px;position:relative;padding-bottom:26px}
+.tl li::before{content:"";position:absolute;left:92px;top:14px;bottom:0;border-left:2px dashed var(--line)}
+.tl li:last-child::before{display:none}
+.tl .when{font-family:var(--display);color:var(--rose);font-size:1.05rem;text-align:right;padding-right:10px}
+.tl .what{padding-left:16px;position:relative;min-width:0}
+.tl .what::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px var(--rose-soft)}
+.tl h3{font-size:1.15rem;margin-bottom:4px}
+.tl p{color:var(--muted)}
+.quote{background:var(--rose-soft);border-radius:20px;padding:22px 24px;font-family:var(--display);font-size:1.2rem;line-height:1.7}
+
+/* picker */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font-family:inherit;font-size:.95rem;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flow{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px}
+.step{display:grid;gap:2px}
+.step small{color:var(--rose);font-weight:700;letter-spacing:.06em;font-size:.78rem}
+.arrow{color:var(--muted);text-align:center;line-height:1}
+.tag{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:999px;background:var(--lilac);color:var(--ink);margin-top:4px;justify-self:start}
+
+/* works */
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.work{border-top:3px solid var(--rose);background:var(--paper);border-radius:0 0 16px 16px;padding:18px;display:grid;gap:6px;align-content:start}
+.work h3{font-size:1.1rem}
+.work p{color:var(--muted);font-size:.93rem}
+.from{font-size:.78rem;color:var(--rose);font-weight:700}
+
+/* ladder */
+.ladder{display:grid;gap:12px}
+.rung{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.rung .lv{font-family:var(--display);font-size:1.6rem;color:var(--rose);width:2.2ch;text-align:center}
+.rung h3{font-size:1.1rem}
+.rung p{color:var(--muted);font-size:.93rem}
+.price{font-weight:700;white-space:nowrap;font-size:.95rem}
+.price.todo{color:var(--muted);font-weight:500;border:1px dashed var(--muted);border-radius:8px;padding:2px 8px;font-size:.8rem}
+@media (max-width:560px){.rung{grid-template-columns:auto 1fr}.rung .price{grid-column:2}.tl li{grid-template-columns:64px 1fr}.tl li::before{left:70px}}
+
+/* start quiz */
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;font-family:inherit;font-size:1rem;color:var(--ink);cursor:pointer;line-height:1.6}
+.opt[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-soft)}
+.answer{background:var(--ink);color:var(--bg);border-radius:18px;padding:20px 22px}
+.answer b{color:var(--rose-soft)}
+footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+.note{font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.flow,.answer{animation:in .35s ease}@keyframes in{from{transform:translateY(6px)}to{transform:none}}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>媽媽一小時</b>
+  <a href="#story">我的故事</a><a href="#find">妳的經驗</a><a href="#works">我的作品</a><a href="#start">從哪開始</a>
+</div></nav>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">RUBY・兩個孩子的媽媽</p>
+    <h1>每天一小時，<br>把妳<em>已經會的事</em>，<br>變成作品。</h1>
+    <p class="lead">給不會剪片、沒時間、不敢露臉的人，尤其是被家庭和工作塞滿的媽媽。用 AI 把手機裡的日常、妳做過的工作，慢慢整理成內容、小工具，和一份屬於自己的收入。</p>
+    <div class="hour"><span class="chip">不用會寫程式</span><span class="chip">手機也能開始</span><span class="chip">不露臉也可以</span></div>
+    <div class="stats"><div><b>6 年</b><span>美業工作室</span></div><div><b>上百位</b><span>累積的熟客</span></div><div><b>3 萬+</b><span>第一次雙 11 團購業績</span></div></div>
+    <div class="btns"><a class="btn main" href="#find">看看我的經驗能做什麼</a><a class="btn ghost" href="#story">先認識 Ruby</a></div>
+  </section>
+
+  <section id="story">
+    <p class="eyebrow">我的故事</p>
+    <h2>我不是很勇敢的人，<br>只是一次一次選了自己想過的生活。</h2>
+    <ol class="tl">
+      <li><div class="when">20 歲</div><div class="what"><h3>在銀樓待了 8 年</h3><p>面試那天下大雨，老闆本來沒打算錄取我。後來公司開始做直播，我成了主要的直播主持，只是沒有露臉。工作穩定，但我慢慢沒了熱忱，因為怕改變，還是留著。</p></div></li>
+      <li><div class="when">2019</div><div class="what"><h3>成為媽媽</h3><p>宸哥出生後，我每天工作九個小時，回到家他通常已經睡了。小時候我最想要的，就是媽媽多陪我一下。</p></div></li>
+      <li><div class="when">2021</div><div class="what"><h3>從家裡一個房間開美業工作室</h3><p>離開銀樓，學霧眉、熱蠟除毛、日式美睫。從朋友和低價開始，一做就是 6 年，累積了上百位熟客。客人最常問我的一句話是：「可以維持多久？」也有客人說我是她的「命定美睫師」。</p></div></li>
+      <li><div class="when">現在</div><div class="what"><h3>兩個孩子的媽媽，開始用 AI 做自媒體和選物</h3><p>我想要不只一種身分，也想要更彈性的工作方式。所以開始學短影音、團購選物（Ruby Select），也用 AI 做出自己的小工具。從 8 月開始開團，第一次做雙 11，做到三萬多的業績。</p></div></li>
+      <li><div class="when">35 歲</div><div class="what"><h3>決定帶孩子移民加拿大</h3><p>移民不保證更好。但這一次，我不想只因為害怕就放棄。我會把準備的過程記錄下來。</p></div></li>
+    </ol>
+    <p class="quote">我想記錄的不是一個已經成功的人生，而是一個普通女生，怎麼在不同階段慢慢找到自己想過的生活。</p>
+  </section>
+
+  <section id="find">
+    <p class="eyebrow">妳的經驗可以變成什麼</p>
+    <h2>妳每天在做的事，對別人可能就是答案。</h2>
+    <p>選一個最像妳的身分，看看一份經驗怎麼一步步變成可以分享、可以賣的東西。</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="flow" id="flow" role="tabpanel" aria-live="polite"></div>
+    <p class="note">標「Ruby 做過」的是我真的做出來的東西；標「示範」的是幫助思考的例子，不是學員成果。</p>
+  </section>
+
+  <section id="works">
+    <p class="eyebrow">我用自己的經驗做出來的</p>
+    <h2>不是很大的 App，<br>是每天真的用得到的小東西。</h2>
+    <div class="works">
+      <div class="work"><span class="from">來自 美業工作室</span><h3>美睫沙龍顧客資料表</h3><p>客人的狀況、喜歡的款式、上次做了什麼，一張表整理好。有奶茶色和霧粉色兩個版本，手機也能看。</p></div>
+      <div class="work"><span class="from">來自 團購選物</span><h3>團購文案機</h3><p>填五格：商品、受眾的困擾、一個賣點、我的真實小瞬間、截止日，就幫我寫出 IG、脆文和 Reels 分鏡，還會檢查有沒有誇大字眼。</p></div>
+      <div class="work"><span class="from">來自 團購選物</span><h3>VIP 代客下單系統</h3><p>客人不用登入，手機點選就能下單，訂單自動進試算表，也能用手機號碼查狀態。</p></div>
+      <div class="work"><span class="from">來自 每天發限動</span><h3>限動小幫手</h3><p>說一句「幫我排今晚的開團限動」，就排好每一則要放什麼、字放哪裡、最後一則放連結。</p></div>
+      <div class="work"><span class="from">來自 自己學剪片</span><h3>TAKE 剪片包</h3><p>把口播影片自動剪掉空白、上字幕，讓沒時間的媽媽一天一小時也能出一支 Reels。</p></div>
+    </div>
+  </section>
+
+  <section id="ladder">
+    <p class="eyebrow">一步一步來</p>
+    <h2>先免費試，順手了再往下走。</h2>
+    <div class="ladder">
+      <div class="rung"><span class="lv">1</span><div><h3>免費指令包</h3><p>團購文案、限動兩組指令，貼進 Claude、ChatGPT 或 Gemini 就能用。先感受 AI 能幫妳省多少時間。</p></div><span class="price">免費</span></div>
+      <div class="rung"><span class="lv">2</span><div><h3>手機輕鬆版：小幫手＋我的經營總部</h3><p>裝好兩個小幫手、建一個專屬妳品牌的 AI 專案。第一週只用手機，不剪片，先把限動和文案做順。</p></div><span class="price todo">價格待定</span></div>
+      <div class="rung"><span class="lv">3</span><div><h3>8 週陪跑：媽媽 30 支挑戰</h3><p>先限動、後剪輯。每天一個小任務，加上電腦版 TAKE 自動剪片，陪妳把第一批 Reels 做出來。</p></div><span class="price todo">價格待定</span></div>
+    </div>
+  </section>
+
+  <section id="start">
+    <p class="eyebrow">從哪裡開始</p>
+    <h2>妳現在最像哪一種？</h2>
+    <div class="opts" id="opts">
+      <button class="opt" data-k="a" aria-pressed="false">我想開始，但不知道自己有什麼可以分享</button>
+      <button class="opt" data-k="b" aria-pressed="false">我知道要做什麼，但每天都被時間追著跑</button>
+      <button class="opt" data-k="c" aria-pressed="false">我已經在發文，想讓它開始帶來收入</button>
+    </div>
+    <div class="answer" id="answer" hidden></div>
+  </section>
+
+  <footer>
+    <p>Ruby・媽媽一小時</p>
+    <p>Instagram：@rubys.li　｜　LINE 社群：Ruby Select 質感選物</p>
+    <p class="note">頁面上的故事都是 Ruby 本人的經歷；價格以正式公告為準。</p>
+  </footer>
+</main>
+
+<script>
+const ROLES={
+  beauty:{name:"美業工作者",real:true,
+    before:"每位客人都重新問一次狀況、喜好、上次做了什麼，還要一再回答「可以維持多久？」",
+    flow:"初次諮詢 → 記下眼型與喜好 → 每次服務後補紀錄 → 提醒回補時間。",
+    product:"顧客資料表（Ruby 做過），再往下可以做成給同業用的版本，或一份「新手工作室接客流程」。"},
+  seller:{name:"團購主・小賣家",real:true,
+    before:"每檔商品都從零寫文案、排限動、手動對訂單。",
+    flow:"選品 → 寫受眾的困擾 → 一個賣點 → 真實使用心得 → 開團與收單。",
+    product:"團購文案機、VIP 代客下單系統、限動小幫手（都是 Ruby 做過的）。"},
+  sales:{name:"銷售・櫃姐・直播",real:false,
+    before:"同樣的商品介紹每天講很多次，話術都在自己腦袋裡。",
+    flow:"開場 → 問客人狀況 → 介紹重點 → 回答常見疑問 → 收單。",
+    product:"一份「直播／門市話術卡」或常見問題查詢小工具。"},
+  mom:{name:"全職媽媽",real:false,
+    before:"每週都在想帶孩子去哪、吃什麼、怎麼排時間。",
+    flow:"孩子年紀 → 想去的地方類型 → 天氣與距離 → 當天行程。",
+    product:"一張「週末親子行程規劃表」，或一個親子探店清單小工具。"},
+  office:{name:"上班族",real:false,
+    before:"每月重複做同一份報表、同一種流程，新人來還要再教一次。",
+    flow:"把步驟寫下來 → 找出常出錯的地方 → 做成檢查清單。",
+    product:"一份流程檢核表，或幫同行省時間的小計算工具。"}
+};
+const tabs=document.getElementById('tabs'), flow=document.getElementById('flow');
+function show(k){
+  const r=ROLES[k];
+  [...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  flow.innerHTML=`<div class="step"><small>原本的做法</small><p>${r.before}</p></div>
+  <div class="arrow">↓</div><div class="step"><small>可以整理出的流程</small><p>${r.flow}</p></div>
+  <div class="arrow">↓</div><div class="step"><small>可以做成的作品</small><p>${r.product}</p></div>
+  <span class="tag">${r.real?'Ruby 做過':'示範'}</span>`;
+}
+Object.entries(ROLES).forEach(([k,r])=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.id='tab-'+k;b.dataset.k=k;b.textContent=r.name;b.onclick=()=>show(k);tabs.appendChild(b)});
+show('beauty');
+
+const ANS={
+  a:"<b>先從免費指令包開始。</b>用它寫一篇妳自己的日常或商品文，妳會發現自己會的事比想像多。",
+  b:"<b>手機輕鬆版適合妳。</b>第一週不剪片，只把限動和文案交給小幫手，每天一小時就夠。",
+  c:"<b>8 週陪跑適合妳。</b>從限動留人做到 Reels，一步步把內容接上團購或妳的服務。"
+};
+const ans=document.getElementById('answer');
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===o));
+  ans.innerHTML=ANS[o.dataset.k]; ans.hidden=false;
+});
+</script>
+
+</body>
+</html>
