@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ruby｜媽媽一小時：每天一小時，用 AI 把妳已經會的事變成作品。">
+<meta property="og:title" content="媽媽一小時・免費入門指南">
+<meta property="og:description" content="今天就做出妳的第一篇貼文。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>媽媽一小時入門指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: a notebook-like single column; four short chapters, the topic maker in chapter 2 is the moment */
+:root{
+  --bg:#FFF7FA; --paper:#FFFFFF; --ink:#4A3A50; --muted:#7D6C82;
+  --rose:#D9799F; --rose-soft:#FBE3EC; --lilac:#E3D8FF; --line:#EED9E3;
+  --display:"Huninn","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
+  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
+  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:clamp(2rem,7vw,3rem)}
+h2{font-size:clamp(1.45rem,4.5vw,1.9rem)}
+h3{font-size:1.15rem}
+p{margin:0}
+a{color:var(--rose)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:6px}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--rose);font-weight:700}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav .wrap{display:flex;gap:16px;align-items:center;padding-block:12px;overflow-x:auto;white-space:nowrap}
+nav b{font-family:var(--display);font-weight:400;font-size:1.05rem;margin-right:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+header{padding-block:56px 32px;display:grid;gap:16px}
+header .lead{color:var(--muted);font-size:1.05rem;max-width:34em}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:.85rem}
+.toc{display:grid;gap:8px;list-style:none;padding:0;margin:8px 0 0;counter-reset:c}
+.toc a{display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.toc span{font-family:var(--display);color:var(--rose);min-width:3.2em}
+section.ch{padding-block:48px;border-top:1px dashed var(--line);display:grid;gap:18px}
+.note{font-size:.82rem;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:4px;align-content:start}
+.card b{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.card p{color:var(--muted);font-size:.92rem}
+.ruby{background:var(--rose-soft);border-radius:18px;padding:18px 20px;display:grid;gap:6px}
+.ruby small{font-weight:700;color:var(--rose);letter-spacing:.06em}
+form{display:grid;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px}
+label{display:grid;gap:6px;font-weight:500;font-size:.95rem}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.out{display:grid;gap:10px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0;font-family:var(--body);font-size:.92rem;line-height:1.75;max-height:340px;overflow:auto}
+.btn{justify-self:start;display:inline-block;padding:11px 20px;border-radius:14px;font-weight:700;font-size:.95rem;border:0;cursor:pointer;font-family:inherit;text-decoration:none;background:var(--rose);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.done{font-size:.85rem;color:var(--rose);font-weight:700}
+.hour{display:grid;gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.slot{display:grid;grid-template-columns:5.5em 1fr;gap:14px;padding:14px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot b{font-family:var(--display);font-weight:400;color:var(--rose);font-variant-numeric:tabular-nums}
+.slot p{min-width:0}
+.slot small{display:block;color:var(--muted);font-size:.85rem}
+.wok{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wok div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px}
+.wok b{font-family:var(--display);font-weight:400;font-size:1.3rem;color:var(--rose)}
+.wok span{font-size:.85rem;color:var(--muted)}
+@media (max-width:520px){.wok{grid-template-columns:1fr}}
+details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+.next{background:var(--ink);color:var(--bg);border-radius:22px;padding:24px;display:grid;gap:12px}
+.next .btn{background:var(--rose-soft);color:var(--ink)}
+footer{padding-block:32px 48px;color:var(--muted);font-size:.88rem;display:grid;gap:4px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>媽媽一小時・免費指南</b>
+  <a href="#c1">素材</a><a href="#c2">題目</a><a href="#c3">一小時</a><a href="#c4">指令</a><a href="https://pj24vwbggp-prog.github.io/ruby-site/">回首頁</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">免費・不用註冊</p>
+    <h1>今天就做出<br>妳的第一篇貼文</h1>
+    <p class="lead">不用先想好定位，也不用會剪片。這份指南只帶妳做一件事：從妳已經有的東西裡，找出第一個題目，再請 AI 幫妳寫成一篇貼文。</p>
+    <div class="meta"><span class="chip">4 個小章節</span><span class="chip">讀完約 10 分鐘</span><span class="chip">手機就能做</span></div>
+    <ol class="toc">
+      <li><a href="#c1"><span>第 1 章</span>妳已經有的三種素材</a></li>
+      <li><a href="#c2"><span>第 2 章</span>找出妳的第一個題目（互動）</a></li>
+      <li><a href="#c3"><span>第 3 章</span>一小時可以怎麼用</a></li>
+      <li><a href="#c4"><span>第 4 章</span>送妳兩組免費 AI 指令</a></li>
+    </ol>
+  </header>
+
+  <section class="ch" id="c1">
+    <p class="eyebrow">第 1 章</p>
+    <h2>妳不是沒東西分享，<br>是太習慣了，沒發現。</h2>
+    <p>開始之前先別急著想「我要經營什麼帳號」。先看看下面三個地方，妳一定有其中一個。</p>
+    <div class="cards">
+      <div class="card"><b>別人常問妳的問題</b><p>客人、朋友、家人一直問妳的那句話。被問越多次，越值得寫。</p></div>
+      <div class="card"><b>手機裡的一張照片</b><p>今天煮的晚餐、用完的空瓶、孩子玩過的地方。照片就是現成的素材。</p></div>
+      <div class="card"><b>妳每天順手做的事</b><p>整理收納、比價、安排行程。妳覺得很普通，別人可能正需要。</p></div>
+    </div>
+    <div class="ruby"><small>RUBY 的例子</small><p>我做美業 6 年，客人最常問我的一句話是：「可以維持多久？」這一句就能寫成一篇貼文，也能拍成一支短影片。</p></div>
+  </section>
+
+  <section class="ch" id="c2">
+    <p class="eyebrow">第 2 章</p>
+    <h2>找出妳的第一個題目</h2>
+    <p>填三格，下面會幫妳組好一段話。整段複製，貼到 Claude、ChatGPT 或 Gemini 的新對話，它就會給妳 5 個題目和第一篇貼文。</p>
+    <form id="topic" autocomplete="off">
+      <label for="who">我是誰（身分或工作）
+        <input id="who" value="做美睫的工作室老闆，也是兩個孩子的媽媽"></label>
+      <label for="ask">別人最常問我的一個問題
+        <input id="ask" value="可以維持多久？"></label>
+      <label for="pic">手機裡一張照片，拍的是什麼（可不填）
+        <input id="pic" value="剛做完的一雙自然款睫毛"></label>
+      <label for="aud">我想說給誰聽
+        <select id="aud">
+          <option>跟我一樣忙的媽媽</option>
+          <option>第一次來找我的新客人</option>
+          <option>想開始做自己小生意的人</option>
+          <option>還沒想好，請 AI 幫我判斷</option>
+        </select></label>
+    </form>
+    <div class="out">
+      <pre id="prompt" aria-live="polite"></pre>
+      <div class="row"><button class="btn" id="copyTopic" type="button">複製這段話</button><span class="done" id="copied1" hidden>已複製，去貼給 AI 吧</span></div>
+      <p class="note">上面先放了 Ruby 自己的例子，把三格改成妳的就好。</p>
+    </div>
+  </section>
+
+  <section class="ch" id="c3">
+    <p class="eyebrow">第 3 章</p>
+    <h2>一小時可以怎麼用</h2>
+    <p>不用每天都做滿。先把這一小時拆小，第一週只做前兩格也可以。</p>
+    <div class="hour">
+      <div class="slot"><b>10 分鐘</b><p>記素材<small>把今天被問到的問題、拍到的照片，丟進手機備忘錄。</small></p></div>
+      <div class="slot"><b>15 分鐘</b><p>發限動<small>用「暖・開・收」：先聊生活暖場、再打開話題、最後一則放連結或投票。</small></p></div>
+      <div class="slot"><b>25 分鐘</b><p>寫一篇貼文<small>把第 2 章的題目貼給 AI，用妳的話改一改，保留妳真實的小細節。</small></p></div>
+      <div class="slot"><b>10 分鐘</b><p>回留言、記下反應<small>哪一篇被問最多，就是下一篇的題目。</small></p></div>
+    </div>
+    <p class="note">這是示範分法，照妳的生活調整就好。</p>
+    <h3>三個要守的小規則</h3>
+    <div class="wok">
+      <div><b>只講一件事</b><span>一篇貼文只回答一個問題。</span></div>
+      <div><b>寫真的</b><span>沒用過的不要寫成用過，用媽媽們共同的情境代替。</span></div>
+      <div><b>留一句話</b><span>結尾請讀者留一個關鍵字，比「歡迎留言」更有人回。</span></div>
+    </div>
+  </section>
+
+  <section class="ch" id="c4">
+    <p class="eyebrow">第 4 章</p>
+    <h2>送妳兩組免費 AI 指令</h2>
+    <p>這是我自己每天在用的兩個小幫手，整理成任何人都能用的版本。整段複製，貼到 Claude、ChatGPT 或 Gemini 的新對話，它回「好了」之後，就能說「幫我寫○○的文案」或「今天限動發什麼？」。</p>
+    <details>
+      <summary>團購文案小幫手</summary>
+      <div class="out"><pre id="p-copy"></pre>
+      <div class="row"><button class="btn" type="button" data-copy="p-copy">複製指令</button><span class="done" hidden>已複製</span></div></div>
+    </details>
+    <details>
+      <summary>限動小幫手（暖・開・收）</summary>
+      <div class="out"><pre id="p-story"></pre>
+      <div class="row"><button class="btn" type="button" data-copy="p-story">複製指令</button><span class="done" hidden>已複製</span></div></div>
+    </details>
+    <p class="note">小技巧：把指令存在手機備忘錄，每次開新對話貼一次就好。</p>
+  </section>
+
+  <section class="ch">
+    <div class="next">
+      <h2>做完第一篇了嗎？</h2>
+      <p>如果妳想每天都這樣做，但不想每次都重貼指令、也想有人陪妳一起做完前 30 支，可以看看手機輕鬆版和 8 週陪跑。</p>
+      <div class="row"><a class="btn" href="https://pj24vwbggp-prog.github.io/ruby-site/#ladder">看手機輕鬆版和 8 週陪跑</a></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Ruby・媽媽一小時</p>
+    <p>Instagram：@rubys.li　｜　LINE 社群：Ruby Select 質感選物</p>
+  </footer>
+</main>
+
+<script>
+const PROMPTS = {"copy": "請當我的「團購文案小幫手」。下面是妳要照著做的規則，讀完回我「好了」，然後先問我「我的設定」裡還沒填的地方。\n\n\n# 團購文案小幫手\n\n## ✏️ 我的設定（第一次用之前，把＿＿改成妳自己的）\n\n- 我的名字：＿＿\n- 我怎麼稱呼粉絲（例：姊妹、寶貝們，沒有就留空）：＿＿\n- 我的商店網址：＿＿\n- 我最後固定放的 hashtag（例：#我的選物店名）：＿＿\n- 我的受眾：＿＿（例：3–8 歲小孩的媽媽）\n- 我常用的 emoji（一句最多一個）：＿＿\n\n設定還是＿＿的時候，先問我一次，問完再開始寫。\n\n全程用繁體中文、稱讀者「妳」，語氣像媽媽跟媽媽聊天：短句、口語、不誇張。\n\n## 第 1 步：先把事實弄清楚（不能跳過）\n\n1. **商品資料**：價格、規格、開團與截止日、贈品，只用商品頁或我給的資料。\n2. **庫存**：要寫出款式名稱前，先請我確認那款還有貨，不寫可能已售完的款。\n3. **我的經驗**：我有給使用經驗，就用我的話當骨幹，保留小而具體的瞬間（我看了什麼、做了什麼、當下真實的反應），不要磨成空泛的好處。我只給一句話時，問我當下看到什麼、做了什麼。\n4. **沒有經驗時**：用媽媽們共同會遇到的情境來寫，不要寫成我自己用過。\n\n## 第 2 步：不能寫的（每次都檢查）\n\n- 不編任何經歷、客人回饋、成效、銷量或稀缺（「快賣完」只有真的快賣完才寫）。\n- 保養品、保健食品不寫功效詞：改善、修護、美白、亮白、抗老、保濕、代謝、排毒、吸收、身體變化。品名有「保濕」也不能寫成效果。\n- 第一次賣的商品不寫「今年升級」「這次加入」。\n- 小孩只拍背影、手或側面。\n- 價格、截止日、組合優惠預設**不放貼文**，放限動或私訊；Reels 畫面不放價格。\n- 商品頁沒寫的數字（保暖幾度、維持幾小時、抗菌）不寫。\n\n## 第 3 步：貼文結構\n\n1. **第一句**：痛點或情境，受眾一看就知道在說自己。\n2. **一個重點**：只講一個最強的賣點，不列整份規格。\n3. **一個小好處**：順口帶一個附加的好處。\n4. **具體數字或事實**：商品頁上有的（幾秒、幾 ml、幾公分）。\n5. **生活感收尾**：一句輕鬆、有共鳴的話，不硬喊口號。\n6. **互動問句＋留言關鍵字**：「妳是＿＿派還是＿＿派？」＋「想看＿＿，留言「關鍵字」，我傳給妳」。關鍵字要有意義、跟這篇呼應，不用「+1」。\n7. **Hashtag** 4–7 個，最後放我設定的固定 hashtag。\n\n**同一個商品寫第二篇以上**：只沿用事實。開頭、結構（例如改成時間軸：出門前→路上→到了）、賣點角度、收尾句、留言句型、關鍵字、hashtag 全部換新。\n\n## 第 4 步：依需要給的格式\n\n- **IG 貼文**：照上面結構。\n- **Reels**：封面（主標＋副標各一行，不放截止日，因為封面會一直留在主頁）＋口播（一段一句，字幕每段 12 字內）＋貼文。封面給 3–4 種不同風格，標出最推的。\n- **脆文**：1/2 是鉤子＋互動問題，2/2 串文放規格、價格、「連結在主頁」。\n- **發文時段**：賣貨、見證、痛點 12–18 點；好笑有趣 17–19 點；講自己的故事 19–23 點。最後用一句話提醒屬於哪一型。\n\n## 第 5 步：交件方式\n\n- **先給可以直接複製貼上的乾淨文案**，不要夾空格或一長串說明。\n- 有假設或需要我確認的，文案後面最多一兩句帶過。\n- 價格、截止日、剩下的款式，另外一行標「限動用」。", "story": "請當我的「限動小幫手」。下面是妳要照著做的規則，讀完回我「好了」，然後先問我「我的設定」裡還沒填的地方。\n\n\n# 限動小幫手（暖・開・收）\n\n## ✏️ 我的設定（第一次用之前，把＿＿改成妳自己的）\n\n- 我的 IG 帳號：＿＿\n- 我一天想發幾則限動（新手建議：第 1 週 3 則、第 2 週 5 則、之後 8 則）：＿＿\n- 我的商店網址：＿＿\n- 我的品牌色（色碼或顏色名稱，例：奶茶色、薄荷綠）：＿＿\n- 我喜歡的字體感覺（例：手寫、明體、圓體）：＿＿\n\n設定還是＿＿的時候，先問我一次，問完再開始。\n\n全程用繁體中文、稱「妳」、句子短。能直接做圖就做圖，不能做圖時才給逐則表格。\n\n## 核心觀念\n\n限動不是型錄，是一段連續劇。觀眾是來看「妳」的，商品是妳生活裡剛好出現的東西。每一則都要讓人想看下一則或想按一下；有人回覆，IG 才會把妳排在前面。\n\n## 第 1 步：先問清楚（缺什麼才問）\n\n- 今天要推哪 1–2 檔？（一天最多 1–2 檔，其他留到別天）\n- 開團日、截止日？還剩哪些款？（售完的款不放）\n- 今天有拍到什麼生活畫面？有沒有真的被問過的問題、真的收到的回饋或訂單截圖？\n\n## 第 2 步：排順序\n\n**平常日**：生活 2 則 → 商品 1 則，每則隔 1–2 小時。每天至少 1 則有互動貼紙（投票、滑桿、問答、測驗）。\n\n**開團**分三段，一檔最多 7 天：\n\n| 段 | 時間 | 要做到 |\n|---|---|---|\n| 暖 | 開團前 3–4 天，每天商品 1–2 則 | 生活伏筆（不提商品）→ 投票「妳們也這樣嗎？」→ 懸念「猜猜我用了什麼」→ 預告＋倒數貼紙 |\n| 開 | 開團當天 6–8 則＋生活 3–4 則 | 開了（日期＋倒數＋連結貼紙）→ 我自己怎麼用 → 生活 → 大家問的（一則一題）→ 選哪款 → 生活 → 先用的人說 → 開賣狀況 → 生活 → 「回我關鍵字，我私訊連結給妳」 |\n| 收 | 開團中到關團 1–3 則 | 到貨開箱、回饋、新問題、最後 2 天倒數、關團謝謝＋預告下一檔 |\n\n## 第 3 步：每一則的規則\n\n- 一則只講一件事，手機上 3 秒讀得完。\n- **圖上不放價格**（折扣、贈品可以），價格放連結頁或私訊。\n- 不用整張官方資訊圖或價目表；官方圖拆開，一則一個重點。\n- 字放在中間偏下，避開上面帳號列和下面回覆框；貼紙的位置要留空。\n- 生活類只用我說過的真事，或用問句（「小孩睡了嗎？」），不編情節。\n- 回饋、訂單數字只放真的，回饋要問過對方、遮掉名字。\n- 有截止日的，文字和圖上都要寫日期。\n- 最後一則一定有連結貼紙或「回我關鍵字」。\n\n## 第 4 步：做圖（能做時）\n\n- 尺寸 1080×1920，存 PNG，不能霧：用實心卡片、字色加深。\n- 用我設定的品牌色和字體感覺；每次給的版型要有變化，不要每天都同一種。\n- 有我的照片或影片就用我的，畫面上的字不要和影片字幕重複。\n- 限動影片 30 秒～1 分鐘，乾淨就好。\n\n## 第 5 步：交件\n\n1. 圖片照發文順序編號（1_生活_xxx、2_商品_xxx）。\n2. 一句話寫每則要加的貼紙和位置。\n3. 有不確定的地方，用一句話說明。\n\n## 發之前檢查\n\n- [ ] 今天有一則讓人想按的貼紙嗎？\n- [ ] 生活和商品是 2：1 嗎？（開團日除外）\n- [ ] 每則只講一件事？\n- [ ] 字沒有被帳號列或回覆框擋到？\n- [ ] 回饋和數字都是真的？款式都還有貨？\n- [ ] 最後一則有連結或關鍵字？"};
+document.getElementById('p-copy').textContent = PROMPTS.copy;
+document.getElementById('p-story').textContent = PROMPTS.story;
+
+const $ = id => document.getElementById(id);
+function build(){
+  const who=$('who').value.trim()||'＿＿', ask=$('ask').value.trim()||'＿＿', pic=$('pic').value.trim(), aud=$('aud').value;
+  $('prompt').textContent =
+`我想開始經營 IG，但不知道要發什麼。請用繁體中文、像朋友聊天的語氣幫我。
+
+我是：${who}
+別人最常問我：「${ask}」
+${pic?`我手機裡有一張照片，拍的是：${pic}\n`:''}我想說給誰聽：${aud}
+
+請幫我：
+1. 從上面這些，想 5 個貼文題目，每個題目第一句就點出讀者是誰。
+2. 挑最適合新手的一個，寫成一篇 IG 貼文：開頭一句抓住人、中間只講一件事、結尾請讀者留言一個關鍵字。
+3. 不要替我編我沒說過的經驗，需要我的真實細節時，用【】標出來讓我自己填。`;
+}
+['who','ask','pic','aud'].forEach(id=>$(id).addEventListener('input',build));
+$('topic').addEventListener('submit',e=>e.preventDefault());
+build();
+
+function copyText(text, flag){
+  const ok=()=>{flag.hidden=false;setTimeout(()=>flag.hidden=true,2500)};
+  try{ navigator.clipboard.writeText(text).then(ok).catch(()=>fallback(text,ok)); }catch(e){ fallback(text,ok); }
+}
+function fallback(text, ok){
+  const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select();
+  try{ document.execCommand('copy'); ok(); }catch(e){} t.remove();
+}
+$('copyTopic').onclick=()=>copyText($('prompt').textContent,$('copied1'));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).textContent,b.nextElementSibling));
+</script>
+
+</body>
+</html>
