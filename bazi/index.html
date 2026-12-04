@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="輸入生日，免費排出你的八字命盤：四柱、五行、大運流年與神煞。">
+<title>八字星空排盤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, mystical and calm
+   IDEA a night-sky reading room: fill in your birth, four pillars rise under shooting stars
+   PICTURE the live four pillars, coloured by element, recomputed on submit
+   COLOUR indigo night, moonlit cream, sand, rose, aqua accents
+   TYPE Noto Serif TC + Noto Sans TC
+   LAYOUT laptop: form left, pillars right in first screen; phone: title, form, pillars */
+:root{color-scheme:dark;--bg:#16132a;--bg2:rgba(31,26,56,.72);--ink:#f4eee2;--mute:#bdb4cc;--line:#3d355e;--sand:#d9b47e;--rose:#eaa2b5;--aqua:#8fd6d2;--wood:#86ba8f;--fire:#e78672;--earth:#d9b47e;--metal:#ece5d2;--water:#77acdc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(140% 100% at 80% 0%,#2a1f4d 0%,#16132a 55%,#0d0b1c 100%) fixed var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+#cosmos{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+section,footer{position:relative;z-index:1}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC",serif;font-weight:600;line-height:1.2;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.6vw,54px);font-weight:900}
+h2{font-size:clamp(23px,3.2vw,32px);margin-bottom:.5em}
+h3{font-size:19px;margin-bottom:.3em;color:var(--sand)}
+p{margin:.5em 0}
+.lede{color:var(--mute);max-width:36em}
+.top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:26px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+input,select{font:16px "Noto Sans TC",sans-serif;color:var(--ink);background:rgba(10,8,24,.6);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.chk input{width:18px;height:18px}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink)}
+.seg input{position:absolute;opacity:0;width:1px}
+.seg label:has(input:checked){border-color:var(--rose);background:rgba(234,162,181,.14)}
+button{font:600 17px "Noto Sans TC",sans-serif;border:0;border-radius:99px;padding:13px 22px;cursor:pointer;color:#1a1430;background:linear-gradient(90deg,var(--sand),var(--rose))}
+button:hover{filter:brightness(1.08)}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--rose);font-size:15px}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,14px)}
+.pil{border-radius:999px 999px 18px 18px;padding:20px 6px 16px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line)}
+.pil.me{border-color:var(--sand);background:linear-gradient(180deg,rgba(217,180,126,.22),rgba(217,180,126,.04))}
+.pil.off{opacity:.35}
+.pil .lab{font-size:13.5px;color:var(--mute)}
+.pil .ch{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(40px,6.5vw,68px);line-height:1.1}
+.pil .gd{font-size:14px}
+.pil .yun{margin-top:6px;font-size:13.5px;color:var(--mute)}
+.sum{margin-top:14px;font-size:15px;color:var(--mute)}
+.els{display:grid;gap:8px}
+.el{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px}
+.tag{display:inline-block;font-size:13.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);margin:0 6px 6px 0}
+.big{font-family:"Noto Serif TC",serif;font-size:28px;font-weight:900}
+.lock{position:relative;overflow:hidden}
+.lock ul{columns:2;column-gap:24px;padding-left:1.1em;margin:.6em 0}
+.lock li{break-inside:avoid;margin:.25em 0}
+.cta{display:inline-block;text-decoration:none;font:600 17px "Noto Sans TC",sans-serif;border-radius:99px;padding:13px 24px;color:#1a1430;background:linear-gradient(90deg,var(--aqua),var(--rose));margin-top:10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.lock ul{columns:1}}
+@media(max-width:420px){.pillars{gap:6px}.pil{padding:16px 2px 12px}}
+
+/* luxe pass */
+:root{--gold:#e3c48f;--hair:rgba(227,196,143,.32)}
+body{line-height:1.9;letter-spacing:.02em}
+h1{font-weight:600;letter-spacing:.08em;background:linear-gradient(180deg,#fff6e4 20%,#e3c48f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-weight:600;letter-spacing:.1em;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h2::after{content:"";flex:1 1 60px;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
+h2 .num{font-size:.62em;color:var(--gold);border:1px solid var(--hair);border-radius:50%;width:2.1em;height:2.1em;display:inline-grid;place-items:center;letter-spacing:0}
+h3{letter-spacing:.06em;font-weight:600;color:var(--gold)}
+.lede{letter-spacing:.04em}
+.alt{background:transparent}
+.card{position:relative;background:rgba(18,14,38,.6);border:1px solid var(--hair);border-radius:6px;padding:26px}
+.card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(227,196,143,.1);border-radius:3px;pointer-events:none}
+.pil{background:linear-gradient(180deg,rgba(40,30,80,.55),rgba(14,11,30,.55));border:1px solid var(--hair);outline:1px solid rgba(227,196,143,.12);outline-offset:5px}
+.pil.me{border-color:var(--gold);background:linear-gradient(180deg,rgba(227,196,143,.2),rgba(14,11,30,.5))}
+.pil .ch{font-weight:600;text-shadow:0 0 22px color-mix(in srgb,currentColor 45%,transparent)}
+.pil .lab{letter-spacing:.12em}
+.tag{border-color:var(--hair);border-radius:3px;letter-spacing:.04em}
+.dy{border-color:var(--hair);border-radius:6px;background:rgba(18,14,38,.45)}
+.dy.now{border-color:var(--gold);background:rgba(227,196,143,.08)}
+.dy b{color:var(--gold)}
+.dy .gz,.yr .n,.big{font-weight:600;letter-spacing:.06em}
+.yr{border-color:var(--hair);border-radius:6px;background:rgba(18,14,38,.45)}
+th,td{border-bottom-color:rgba(227,196,143,.16)}
+.band+.band{background-image:linear-gradient(90deg,transparent,var(--hair),transparent);background-size:min(70%,560px) 1px;background-repeat:no-repeat;background-position:top center}
+.el .bar,.bar{height:6px}
+button{background:var(--gold);color:#1a1430;border-radius:4px;letter-spacing:.12em}
+.cta{background:var(--gold);border-radius:4px;letter-spacing:.1em}
+input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,.55)}
+.seg label{border-radius:4px;border-color:var(--hair)}
+.seg label:has(input:checked){border-color:var(--gold);background:rgba(227,196,143,.12)}
+.guess{border-left-color:var(--gold)}
+</style>
+</head>
+<body>
+
+
+<canvas id="cosmos" aria-hidden="true"></canvas>
+
+<section class="band"><div class="wrap">
+<h1>星空下的八字排盤</h1>
+<p class="lede">輸入你的出生資料，看見屬於你的四根命運之柱、五行能量，和你現在走到人生哪一段。</p>
+<div class="top">
+<div class="card">
+<form id="f">
+<label>國曆生日<input type="date" id="d" required min="1900-01-01" max="2100-12-31" value="1995-08-20"></label>
+<div class="row">
+<label>出生時間<input type="time" id="t" value="14:30"></label>
+<label>出生地<input type="text" id="place" placeholder="例：台北、溫哥華" value="台北"></label>
+</div>
+<label class="chk"><input type="checkbox" id="nt">我不知道出生時間</label>
+<div class="seg" role="radiogroup" aria-label="性別">
+<label><input type="radio" name="g" value="0" checked>女生</label>
+<label><input type="radio" name="g" value="1">男生</label>
+</div>
+<button type="submit">開始排盤</button>
+<p class="err" id="err" hidden></p>
+<p class="note">請填出生地「當地」的時間。台灣 1974、1975、1979 年夏天曾實施日光節約時間，那段期間出生請把時間減一小時。資料只在你的手機裡計算，不會上傳。</p>
+</form>
+</div>
+<div>
+<div class="pillars" id="pillars"></div>
+<p class="sum" id="sum"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="res" hidden><div class="wrap">
+<div class="grid">
+<div class="card"><h3>你的本命：<span id="dmName"></span></h3><p id="dmText"></p></div>
+<div class="card"><h3>五行比例</h3><div class="els" id="els"></div><p class="note" id="lack" style="margin-top:10px"></p></div>
+<div class="card"><h3>能量強弱與幫你的五行</h3><p class="big" id="str"></p><p id="strText"></p></div>
+<div class="card"><h3>另一半與你的相處</h3><p id="sp"></p></div>
+<div class="card"><h3>你現在走的大運</h3><p class="big" id="dy"></p><p id="dyText"></p></div>
+<div class="card"><h3>今年的流年</h3><p class="big" id="ly"></p><p id="lyText"></p></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>你命中的特別星（神煞）</h3><div id="ss"></div></div>
+</div></section>
+
+<section class="band" id="more" hidden><div class="wrap">
+<div class="card lock" style="border-color:var(--rose)">
+<h2>想看完整的一生解讀？</h2>
+<p class="big" style="color:var(--gold)">NT$666</p>
+<p>以上是自動算出的簡版。完整版由 Ruby 親自為你逐項解讀，用白話寫成一份專屬星空命盤頁：</p>
+<ul>
+<li>八字詳細分析與格局</li><li>日柱深度分析</li><li>十星、十二運星、神煞全表</li><li>大運十年十年地看</li><li>財運與賺錢方式</li><li>感情、婚姻與相處</li><li>針對你現在煩惱的解析</li><li>你的貴人是誰、何時出現</li>
+</ul>
+<a class="cta" href="https://line.me/R/ti/p/@443zadmu">加 LINE 預約完整版</a>
+<p class="note">LINE ID：@443zadmu，傳「我要算完整版」並附上你的出生資料。</p>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><a href="../" style="color:var(--gold)">← 回到每天一小時首頁</a></p>
+<p>排盤以節氣定月、立春換年、晚上 11 點換日。命理是傳統文化的參考，不是定論；日子怎麼過，還是你自己決定。</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>
+<script>
+{
+const ST='甲乙丙丁戊己庚辛壬癸',BR='子丑寅卯辰巳午未申酉戌亥',EL='木火土金水';
+const HID={子:'癸',丑:'己癸辛',寅:'甲丙戊',卯:'乙',辰:'戊乙癸',巳:'丙庚戊',午:'丁己',未:'己丁乙',申:'庚壬戊',酉:'辛',戌:'戊辛丁',亥:'壬甲'};
+const COL={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'};
+const se=s=>EL[Math.floor(ST.indexOf(s)/2)];
+const be=b=>se(HID[b][0]);
+const TW={'伤':'傷','杀':'殺','财':'財','带':'帶','临':'臨','绝':'絕','养':'養','长':'長'};
+const tw=s=>s.replace(/./g,c=>TW[c]||c);
+const god=(dm,s)=>{const a=ST.indexOf(dm),b=ST.indexOf(s),r=(Math.floor(b/2)-Math.floor(a/2)+5)%5,same=a%2==b%2;return [['比肩','劫財'],['食神','傷官'],['偏財','正財'],['七殺','正官'],['偏印','正印']][r][same?0:1]};
+const DM={甲:['甲木・參天大樹','正直、有理想、愛照顧人，不喜歡被管。你像一棵往上長的樹，適合當領頭的人。人生課題是學會彎腰，柔軟一點走得更遠。'],乙:['乙木・花草藤蔓','柔軟、適應力強、有美感，懂得借力使力。你在哪裡都能長出自己的樣子。課題是相信自己也能獨立撐起一片天。'],丙:['丙火・太陽','熱情、大方、存在感強，天生適合被看見。你一出現，場子就亮了。課題是別燒太快，留一點給自己。'],丁:['丁火・燭光星火','細膩、溫暖、直覺很準，擅長一對一地陪伴別人。你是黑夜裡的那盞燈。課題是別太在意別人的眼光。'],戊:['戊土・高山','穩重、可靠、守信，給人很大的安全感。大家有事都會想到你。課題是別太固執，山也需要風吹過。'],己:['己土・田園','溫和、包容、很會照顧人，能把手上的資源慢慢養大。你像一片會長出東西的田。課題是別什麼都自己扛。'],庚:['庚金・刀劍礦石','果斷、講義氣、行動力強，說到做到。你是能開路的人。課題是說話留三分，鋒利也要有刀鞘。'],辛:['辛金・珠寶','精緻、有品味、自尊心強，很重視質感。你天生知道什麼是美的。課題是別太怕出錯，有瑕疵的寶石也會發光。'],壬:['壬水・江河大海','聰明、點子多、愛自由，適合往遠方走。你的格局比你以為的大。課題是專注，把水流引到同一個方向。'],癸:['癸水・雨露','敏感、想像力豐富，常常默默付出。你滋潤身邊的人卻不張揚。課題是把自己的感受說出來。']};
+const SP={比肩:'伴侶像朋友、像隊友，你們平起平坐、一起往前走。',劫財:'感情熱烈，也容易爭主導權，彼此都需要自己的空間。',食神:'相處輕鬆、重視生活品味，你很會疼人，也希望被寵。',傷官:'你對伴侶要求高、口直心快，學會溫柔地說，感情會更甜。',偏財:'異性緣好、出手大方，另一半常為你帶來資源與機會。',正財:'務實又顧家，重視承諾和經濟上的安全感。',七殺:'容易被強勢、有魄力的人吸引，關係有火花也有張力。',正官:'重視規矩與名分，嚮往穩定、被祝福的婚姻。',偏印:'你需要心靈相通，伴侶要懂你，也要給你獨處的時間。',正印:'你渴望被照顧與包容，理想的伴侶像家人一樣安心。'};
+const YR={比肩:'朋友與同伴變多，適合找夥伴一起做事，但錢要分清楚。',劫財:'競爭多、花費也多，敢衝是好事，合作記得白紙黑字。',食神:'才華輸出的時期，適合創作、分享、好好享受生活。',傷官:'想突破、表達欲強，適合做新嘗試，注意說話別太衝。',偏財:'容易有意外機會和人脈財，適合做生意、拓展新客源。',正財:'收入穩定、務實累積的時期，適合存錢、理財、打底。',七殺:'壓力和挑戰比較大，但每一關都是升級，記得照顧身體。',正官:'名分和責任上門，升遷、婚姻、被認可的機會變多。',偏印:'靈感強、想靜下來研究，適合進修、學專業或玄學。',正印:'貴人與長輩照顧你，適合學習、考證照、好好休養。'};
+const LACK={木:'少了計畫與成長的動力，多接近植物、綠色，早上安排運動。',火:'熱情和曝光比較少，多曬太陽，讓自己被看見。',土:'穩定感不足，建立固定作息，對你特別重要。',金:'決斷和界線比較弱，練習說「不」，白色金色是你的幸運色。',水:'錢和流動比較少，要靠才華去換，藍色黑色、親近水邊對你有幫助。'};
+const SS={天乙貴人:'一生容易遇到幫忙的人，卡關時總有人拉你一把。',文昌:'讀書、寫作、表達有天分，適合教學與文字工作。',驛馬:'命中多移動，出差、搬家、甚至跨國生活都很常見。',桃花:'人緣好、有魅力，走到哪裡都受歡迎。',華蓋:'有藝術、靈性與獨處的天分，適合做有個人風格的事。'};
+const TY={甲:'丑未',戊:'丑未',庚:'丑未',乙:'子申',己:'子申',丙:'亥酉',丁:'亥酉',辛:'寅午',壬:'卯巳',癸:'卯巳'};
+const WC={甲:'巳',乙:'午',丙:'申',丁:'酉',戊:'申',己:'酉',庚:'亥',辛:'子',壬:'寅',癸:'卯'};
+const grp=b=>'申子辰寅午戌巳酉丑亥卯未'.indexOf(b)>=0?Math.floor('申子辰寅午戌巳酉丑亥卯未'.indexOf(b)/3):-1;
+const MA='寅申亥巳',TH='酉卯午子',HG='辰戌丑未';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function run(){
+ $('err').hidden=true;
+ const dv=$('d').value;if(!dv){$('err').textContent='請先填生日';$('err').hidden=false;return}
+ const [Y,M,D]=dv.split('-').map(Number);const noT=$('nt').checked;
+ const [h,mi]=noT?[12,0]:($('t').value||'12:00').split(':').map(Number);
+ const male=document.querySelector('input[name=g]:checked').value=='1';
+ let lunar,ec;
+ try{lunar=Solar.fromYmdHms(Y,M,D,h,mi,0).getLunar();ec=lunar.getEightChar();ec.setSect(1)}catch(e){$('err').textContent='這個日期無法排盤，請再確認';$('err').hidden=false;return}
+ const P=[['時柱',ec.getTimeGan(),ec.getTimeZhi(),ec.getTimeDiShi(),!noT],['日柱（你）',ec.getDayGan(),ec.getDayZhi(),ec.getDayDiShi(),true,1],['月柱',ec.getMonthGan(),ec.getMonthZhi(),ec.getMonthDiShi(),true],['年柱',ec.getYearGan(),ec.getYearZhi(),ec.getYearDiShi(),true]];
+ const dm=ec.getDayGan();
+ $('pillars').innerHTML=P.map(([lab,g,z,ds,on,me])=>on?`<div class="pil${me?' me':''}"><div class="lab">${lab}</div><div class="ch" style="color:${COL[se(g)]}">${g}</div><div class="gd">${me?'日主':god(dm,g)}</div><div class="ch" style="color:${COL[be(z)]}">${z}</div><div class="gd">${god(dm,HID[z][0])}</div><div class="yun">${tw(ds)}</div></div>`:`<div class="pil off"><div class="lab">${lab}</div><div class="ch">？</div><div class="gd">　</div><div class="ch">？</div><div class="gd">時辰不明</div><div class="yun">　</div></div>`).join('');
+ $('sum').textContent=`國曆 ${Y}/${M}/${D}${noT?'':` ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`}・農曆${tw(lunar.getYearInGanZhiByLiChun())}年${tw(lunar.getMonthInChinese())}月${tw(lunar.getDayInChinese())}・${male?'男':'女'}命${$('place').value?'・'+$('place').value:''}`;
+ const w={木:0,火:0,土:0,金:0,水:0};const sw={木:0,火:0,土:0,金:0,水:0};
+ P.forEach(([,g,z,,on],i)=>{if(!on)return;w[se(g)]+=1;if(i!=1)sw[se(g)]+=1;[...HID[z]].forEach((s,k)=>{const v=[1,.5,.3][k]*(i==2?1.5:1);w[se(s)]+=[1,.5,.3][k];sw[se(s)]+=v})});
+ const mx=Math.max(...Object.values(w));
+ $('els').innerHTML=Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="el"><span style="color:${COL[k]}">${k}</span><span class="bar"><i style="width:${v/mx*100}%;background:${COL[k]}"></i></span><span>${v?v.toFixed(1):'沒有'}</span></div>`).join('');
+ const lacks=Object.keys(w).filter(k=>w[k]<.6);
+ $('lack').textContent=lacks.length?lacks.map(k=>`${w[k]?'偏少':'缺'}${k}：${LACK[k]}`).join(' '):'五行都有，分布算平均。';
+ const di=EL.indexOf(se(dm)),E=k=>EL[(di+k)%5];
+ const sup=sw[E(0)]+sw[E(4)],tot=Object.values(sw).reduce((a,b)=>a+b,0),r=sup/tot;
+ let lab,txt,fav;
+ if(r>.52){lab='能量偏強';fav=[E(1),E(2)].sort((a,b)=>w[a]-w[b]);txt='你的底子厚、主見強，適合把力量「用出去」：表達、創作、做事業。悶著不動反而容易卡住。'}
+ else if(r<.4){lab='能量偏弱';fav=[E(4),E(0)].sort((a,b)=>w[a]-w[b]);txt='你敏感、細膩、很能感受別人，靠學習、貴人和好夥伴，就能把自己放大好幾倍。'}
+ else{lab='五行中和';fav=Object.keys(w).sort((a,b)=>w[a]-w[b]).slice(0,2);txt='你能屈能伸，平衡感好，補上比較少的五行，會讓你更順。'}
+ $('str').textContent=lab;$('strText').innerHTML=esc(txt)+` 幫你的五行：${fav.map(k=>`<span class="tag" style="color:${COL[k]}">${k}</span>`).join('')}`;
+ $('dmName').textContent=DM[dm][0];$('dmText').textContent=DM[dm][1];
+ $('sp').textContent=`你的夫妻宮是「${god(dm,HID[ec.getDayZhi()][0])}」。`+SP[god(dm,HID[ec.getDayZhi()][0])];
+ const yun=ec.getLunar?null:null;
+ const now=new Date(),cy=now.getFullYear();
+ const dys=lunar.getEightChar().getYun(male?1:0).getDaYun();
+ const cur=dys.find(d=>d.getGanZhi()&&d.getStartYear()<=cy&&cy<=d.getEndYear());
+ if(cur){const gz=cur.getGanZhi();$('dy').textContent=`${gz}・${cur.getStartYear()}–${cur.getEndYear()+1}`;$('dyText').textContent=`這十年的主題是「${god(dm,gz[0])}」：`+YR[god(dm,gz[0])]}
+ else{const f=dys.find(d=>d.getGanZhi());$('dy').textContent='還沒起運';$('dyText').textContent=f?`第一步大運 ${f.getGanZhi()} 從 ${f.getStartYear()} 年開始。`:''}
+ const ny=Solar.fromYmd(cy,now.getMonth()+1,now.getDate()).getLunar().getYearInGanZhiByLiChun();
+ $('ly').textContent=`${cy}・${ny}`;$('lyText').textContent=`今年對你是「${god(dm,ny[0])}」年：`+YR[god(dm,ny[0])];
+ const br=P.map(p=>p[4]?p[2]:null),found=[];
+ br.forEach((b,i)=>{if(!b)return;if(TY[dm].includes(b)||TY[ec.getYearGan()].includes(b))found.push('天乙貴人');if(WC[dm]==b)found.push('文昌');
+  [3,1].forEach(ri=>{if(ri==i)return;const g=grp(br[ri]);if(g<0)return;if(MA[g]==b)found.push('驛馬');if(TH[g]==b)found.push('桃花');if(HG[g]==b)found.push('華蓋')})});
+ const uniq=[...new Set(found)];
+ $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
+ $('res').hidden=false;$('more').hidden=false;
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
+$('nt').addEventListener('change',()=>{$('t').disabled=$('nt').checked});
+if(window.Solar)run();else{$('err').textContent='排盤程式載入中，請稍候再按一次';$('err').hidden=false}
+
+const cv=$('cosmos'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,stars=[],dust=[],mets=[],t0=0,next=1000;
+const rs=()=>{const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.25,p:Math.random()*6.28,s:.6+Math.random()*1.8,c:Math.random()<.12?'#8fd6d2':Math.random()<.12?'#eaa2b5':Math.random()<.15?'#d9b47e':'#f4eee2'}));
+ dust=['rgba(120,80,190,','rgba(70,140,170,','rgba(200,110,150,','rgba(90,70,170,'].map(c=>({x:Math.random()*W,y:Math.random()*H,r:(.25+Math.random()*.3)*Math.max(W,H),c,v:(Math.random()-.5)*.012}))};
+let moon=null;const mk=()=>{const R=Math.max(34,Math.min(W,H)*.075),c=document.createElement('canvas'),S=R*6,d=Math.min(devicePixelRatio||1,2);c.width=S*d;c.height=S*d;const m=c.getContext('2d');m.scale(d,d);const g=m.createRadialGradient(S/2,S/2,R*.8,S/2,S/2,S/2);g.addColorStop(0,'rgba(255,236,200,.22)');g.addColorStop(1,'rgba(255,236,200,0)');m.fillStyle=g;m.fillRect(0,0,S,S);const b=m.createLinearGradient(S/2-R,S/2-R,S/2+R,S/2+R);b.addColorStop(0,'#fff7e6');b.addColorStop(1,'#e3c48f');const k=document.createElement('canvas');k.width=S*d;k.height=S*d;const q=k.getContext('2d');q.scale(d,d);q.fillStyle=b;q.beginPath();q.arc(S/2,S/2,R,0,6.283);q.fill();q.globalCompositeOperation='destination-out';q.beginPath();q.arc(S/2+R*.42,S/2-R*.18,R*.92,0,6.283);q.fill();m.setTransform(1,0,0,1,0,0);m.drawImage(k,0,0);moon={c,S}};
+const spawn=()=>{const L=Math.random()<.3,x=L?Math.random()*W*.5:W*(.3+Math.random()*.7),y=Math.random()*H*.45,a=L?.55+Math.random()*.3:Math.PI-.55-Math.random()*.3,sp=9+Math.random()*7;mets.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:55+Math.random()*35,len:120+Math.random()*120})};
+const frame=t=>{const dt=Math.min(t-t0,50);t0=t;cx.clearRect(0,0,W,H);
+ for(const d of dust){d.x+=d.v*dt;if(d.x<-d.r)d.x=W+d.r;if(d.x>W+d.r)d.x=-d.r;const g=cx.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r);g.addColorStop(0,d.c+'.16)');g.addColorStop(1,d.c+'0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ if(moon){const sc=W>760?1:.5;cx.globalAlpha=1;cx.drawImage(moon.c,W*(W>760?.86:.88)-moon.S*sc/2,(W>760?H*.13:44)-moon.S*sc/2,moon.S*sc,moon.S*sc)}for(const s of stars){const a=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s*.6));cx.globalAlpha=a;cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill();if(s.r>1.35){cx.globalAlpha=a*.35;cx.fillRect(s.x-s.r*3,s.y-.3,s.r*6,.6);cx.fillRect(s.x-.3,s.y-s.r*3,.6,s.r*6)}}
+ cx.globalAlpha=1;if(!still){next-=dt;if(next<=0){spawn();next=1800+Math.random()*3800}}
+ mets=mets.filter(m=>{m.life+=dt/16;m.x+=m.vx*dt/16;m.y+=m.vy*dt/16;const k=Math.sin(Math.PI*m.life/m.max),sp=Math.hypot(m.vx,m.vy),tx=m.x-m.vx/sp*m.len,ty=m.y-m.vy/sp*m.len,g=cx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,`rgba(255,250,235,${.95*k})`);g.addColorStop(.3,`rgba(143,214,210,${.45*k})`);g.addColorStop(1,'rgba(143,214,210,0)');cx.strokeStyle=g;cx.lineWidth=1.8;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(tx,ty);cx.stroke();cx.globalAlpha=k;cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(m.x,m.y,1.8,0,6.283);cx.fill();cx.globalAlpha=1;return m.life<m.max});
+ if(!still)requestAnimationFrame(frame)};
+rs();mk();addEventListener('resize',()=>{rs();mk()});if(still)frame(0);else requestAnimationFrame(t=>{t0=t;frame(t)});
+}
+</script>
+
+</body>
+</html>
