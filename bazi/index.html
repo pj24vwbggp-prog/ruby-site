@@ -68,6 +68,20 @@ footer{color:var(--mute);font-size:14px}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.lock ul{columns:1}}
 @media(max-width:420px){.pillars{gap:6px}.pil{padding:16px 2px 12px}}
 
+.yrlist{display:grid;gap:8px}
+.yb{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.6em 3.2em 5.4em minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--hair);border-radius:6px;background:rgba(18,14,38,.45);cursor:pointer;font-size:15px;line-height:1.7}
+.yb:hover{border-color:var(--gold)}
+.yb[aria-pressed=true]{border-color:var(--gold);background:rgba(227,196,143,.1)}
+.yb:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.yb .gz{font-family:"Noto Serif TC",serif;font-size:22px;font-weight:600;letter-spacing:.06em;line-height:1.2}
+.stars{color:var(--gold);letter-spacing:.08em;white-space:nowrap}
+.warn{color:var(--rose)}
+.good{color:var(--aqua)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:10px;margin-top:12px}
+.mc{border:1px solid var(--hair);border-radius:6px;padding:12px 14px;background:rgba(18,14,38,.45);font-size:15px;line-height:1.7}
+.mc .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mc .h b{font-family:"Noto Serif TC",serif;font-size:18px;letter-spacing:.04em}
+@media(max-width:620px){.yb{grid-template-columns:4.6em minmax(0,1fr)}.yb .gz{grid-column:1}.yb .stars{grid-column:2;grid-row:1}.yb .t{grid-column:1/-1}.yb .y{grid-column:1/-1;grid-row:auto}}
 /* luxe pass */
 :root{--gold:#e3c48f;--hair:rgba(227,196,143,.32)}
 body{line-height:1.9;letter-spacing:.02em}
@@ -146,6 +160,15 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 <div class="card" style="margin-top:14px"><h3>你命中的特別星（神煞）</h3><div id="ss"></div></div>
 </div></section>
 
+<section class="band" id="fut" hidden><div class="wrap">
+<h2>未來十年，每一年的提醒</h2>
+<p class="note">星星越多代表那年的能量對你越順。點任何一年，下面會列出那一年每個月要注意的事。</p>
+<div class="yrlist" id="yl"></div>
+<h3 style="margin-top:28px" id="mt"></h3>
+<p class="note">八字的月份以節氣換月，大約在每個國曆月的 4～8 號交接；流年從立春（約 2 月 4 日）開始，所以表從 2 月排到隔年 1 月。</p>
+<div class="mgrid" id="mg"></div>
+</div></section>
+
 <section class="band" id="more" hidden><div class="wrap">
 <div class="card lock" style="border-color:var(--rose)">
 <h2>想看完整的一生解讀？</h2>
@@ -186,6 +209,36 @@ const grp=b=>'申子辰寅午戌巳酉丑亥卯未'.indexOf(b)>=0?Math.floor('�
 const MA='寅申亥巳',TH='酉卯午子',HG='辰戌丑未';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CH={子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'};
+const HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+const XG=[['寅','巳'],['巳','申'],['申','寅'],['丑','戌'],['戌','未'],['未','丑'],['子','卯'],['卯','子']];
+const GH={甲:'己',己:'甲',乙:'庚',庚:'乙',丙:'辛',辛:'丙',丁:'壬',壬:'丁',戊:'癸',癸:'戊'};
+const AREA=['子女與未來計畫','自己與伴侶','工作與家人','長輩與大環境'];
+const MON={比肩:'適合找夥伴、一起做事',劫財:'花費變多，守好荷包',食神:'適合創作、分享、好好享受',傷官:'想突破，說話放軟一點',偏財:'機會財出現，多出去接觸人',正財:'穩穩地賺，適合整理帳目',七殺:'壓力比較大，照顧好身體',正官:'責任上門，也容易被認可',偏印:'適合進修、獨處充電',正印:'貴人照顧，適合休養與學習'};
+let CTX=null;
+function inter(z,P){const out=[];P.forEach((p,i)=>{if(!p[4])return;const b=p[2];
+ if(CH[z]==b)out.push(['w',`${AREA[i]}有變動（${z}${b}沖），可能搬遷、換跑道或意見不合，提早準備就好`]);
+ else if(HE[z]==b)out.push(['g',`${AREA[i]}有合作與好緣分（${z}${b}合）`]);
+ else if(XG.some(([a,c])=>a==z&&c==b))out.push(['w',`${AREA[i]}注意文件、合約與口角（${z}${b}刑）`]);
+ else if(i==1&&z==b)out.push(['w','舊的課題回來找你，適合整理、收尾']);});
+ return out}
+function rate(gz){const {fav,P,dm}=CTX;let r=3;if(fav.includes(se(gz[0])))r++;if(fav.includes(be(gz[1])))r++;
+ const day=P[1][2];if(CH[gz[1]]==day)r--;if(XG.some(([a,c])=>a==gz[1]&&c==day))r--;if(!fav.includes(se(gz[0]))&&!fav.includes(be(gz[1])))r--;return Math.max(1,Math.min(5,r))}
+const star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function spec(z,u='年'){const {P,dm,yg}=CTX,o=[];if(TY[dm].includes(z)||TY[yg].includes(z))o.push(`貴人${u}，卡關時有人幫`);
+ [3,1].forEach(ri=>{const g=grp(P[ri][2]);if(g<0)return;if(MA[g]==z)o.push('驛馬動，適合出遠門、搬家、跨國計畫');if(TH[g]==z)o.push('桃花旺，人緣好、適合曝光')});return [...new Set(o)]}
+function years(){const {dm}=CTX,cy=new Date().getFullYear();
+ $('yl').innerHTML=Array.from({length:10},(_,k)=>{const y=cy+k,gz=Solar.fromYmd(y,6,1).getLunar().getYearInGanZhiByLiChun(),g=god(dm,gz[0]),gb=god(dm,HID[gz[1]][0]);
+  const it=inter(gz[1],CTX.P),sp=spec(gz[1]);
+  return `<button class="yb" data-y="${y}" aria-pressed="${k==0}"><span class="y">${y}<br><span class="note">${g}・${gb}</span></span><span class="gz">${gz}</span><span class="stars">${star(rate(gz))}</span><span class="t">${YR[g]}${sp.map(x=>`<br><span class="good">✦ ${x}</span>`).join('')}${it.map(([c,x])=>`<br><span class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</span>`).join('')}</span></button>`}).join('');
+ $('yl').querySelectorAll('.yb').forEach(b=>b.addEventListener('click',()=>{$('yl').querySelectorAll('.yb').forEach(x=>x.setAttribute('aria-pressed',x==b));months(+b.dataset.y)}));
+ months(cy)}
+function months(Y){const {dm}=CTX;const ygz=Solar.fromYmd(Y,6,1).getLunar().getYearInGanZhiByLiChun();
+ $('mt').textContent=`${Y} ${ygz}年，每個月的提醒`;
+ $('mg').innerHTML=[2,3,4,5,6,7,8,9,10,11,12,13].map(m=>{const yy=m>12?Y+1:Y,mm=m>12?1:m,gz=Solar.fromYmd(yy,mm,20).getLunar().getMonthInGanZhiExact(),g=god(dm,gz[0]);
+  const it=inter(gz[1],CTX.P),sp=spec(gz[1],'月').slice(0,1);
+  return `<div class="mc"><div class="h"><b>${mm} 月・${gz}</b><span class="stars">${star(rate(gz))}</span></div><div>${MON[g]}</div>${sp.map(x=>`<div class="good">✦ ${x}</div>`).join('')}${it.map(([c,x])=>`<div class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</div>`).join('')}</div>`}).join('')}
 function run(){
  $('err').hidden=true;
  const dv=$('d').value;if(!dv){$('err').textContent='請先填生日';$('err').hidden=false;return}
@@ -226,7 +279,8 @@ function run(){
   [3,1].forEach(ri=>{if(ri==i)return;const g=grp(br[ri]);if(g<0)return;if(MA[g]==b)found.push('驛馬');if(TH[g]==b)found.push('桃花');if(HG[g]==b)found.push('華蓋')})});
  const uniq=[...new Set(found)];
  $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
- $('res').hidden=false;$('more').hidden=false;
+ CTX={fav,P,dm,yg:ec.getYearGan()};years();
+ $('res').hidden=false;$('fut').hidden=false;$('more').hidden=false;
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
 $('nt').addEventListener('change',()=>{$('t').disabled=$('nt').checked});
