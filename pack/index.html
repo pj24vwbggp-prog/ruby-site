@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="12 步，一步一張卡，帶妳把自己會的事，變成第一篇貼文、第一支短影片，最後做成一個小作品。">
+<meta property="og:title" content="每天一小時 引導包">
+<meta property="og:description" content="12 步，一步一張卡。手機就能做。">
+<title>每天一小時 引導包</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{
+  --paper:#F4F1F8; --card:#FFFFFF; --ink:#3B3550; --mute:#7A7190;
+  --lilac:#8C7FD6; --wash:#E9E3F6; --pink:#F6DCE6; --mint:#DDEFE8; --line:#CFC6E6;
+  --hand:"LXGW WenKai TC","Klee One","Kaiti TC","STKaiti",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1D1A25;--card:#282433;--ink:#EEE8F7;--mute:#B4AAC8;
+  --lilac:#AEA3F0;--wash:#352F48;--pink:#4A3340;--mint:#2D4139;--line:#4A4360;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1D1A25;--card:#282433;--ink:#EEE8F7;--mute:#B4AAC8;
+  --lilac:#AEA3F0;--wash:#352F48;--pink:#4A3340;--mint:#2D4139;--line:#4A4360;color-scheme:dark}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75}
+main{max-width:680px;margin:0 auto;padding-block:36px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;gap:26px}
+h1,h2,h3{font-family:var(--hand);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:2.3rem;line-height:1.25}
+h2{font-size:1.5rem}
+.eyebrow{font-family:var(--hand);color:var(--lilac);margin:0 0 4px}
+.lead{font-size:1.08rem;margin:10px 0 0}
+.lead span{font-family:var(--hand);background:linear-gradient(transparent 58%,var(--pink) 58%);padding:0 2px}
+.squiggle{display:block;width:140px;height:12px;margin-top:10px;color:var(--lilac)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px}
+.card p{margin:0}
+.week{font-family:var(--hand);color:var(--mute);margin:6px 0 2px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.steps b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--wash);font-family:var(--hand);font-size:.9rem}
+.steps strong{font-family:var(--hand);font-size:1.05rem;font-weight:700}
+.steps small{display:block;color:var(--mute);font-size:.9rem;line-height:1.5}
+.who{margin:0;padding-left:1.2em}
+.who li{margin:4px 0}
+.price{text-align:center;gap:8px}
+.price .num{font-family:var(--hand);font-size:2.6rem;line-height:1.1}
+.price .num small{font-size:1rem;color:var(--mute)}
+.btn{display:inline-block;font-family:var(--hand);font-size:1.15rem;text-decoration:none;color:#fff;background:var(--lilac);
+  border-radius:999px;padding:10px 26px;margin-top:6px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--lilac)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.how{counter-reset:h;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.how li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:10px}
+.how li::before{content:counter(h);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pink);font-family:var(--hand)}
+.note{color:var(--mute);font-size:.9rem}
+footer{text-align:center;color:var(--mute);font-family:var(--hand)}
+footer a{color:var(--mute)}
+.card a:not(.btn){color:var(--lilac)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">Ruby｜每天一小時</p>
+  <h1>每天一小時 引導包</h1>
+  <svg class="squiggle" viewBox="0 0 140 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 7c12-6 18 6 30 0s18-6 30 0 18 6 30 0 18-6 30 0 10-3 14-1"/></svg>
+  <p class="lead">12 個步驟，一步一張卡。帶妳把自己會的事，變成<span>第一篇貼文</span>、<span>第一支短影片</span>，最後做成<span>一個小作品</span>。</p>
+</header>
+
+<section class="card" aria-labelledby="what">
+  <h2 id="what">裡面有什麼</h2>
+  <p>每一步都寫好「做完妳會有什麼」，需要 AI 幫忙的地方，直接複製一段話貼過去就好。做完一步打個勾，頁面會記得妳做到哪。</p>
+  <p class="week">1–4 先把自己整理好</p>
+  <ol class="steps">
+    <li><b>1</b><div><strong>找到妳的故事</strong><small>一句定位句</small></div></li>
+    <li><b>2</b><div><strong>整理門面</strong><small>三行 IG 簡介，一看就知道妳是誰</small></div></li>
+    <li><b>3</b><div><strong>第一次發限動</strong><small>3 則限動，第一次被看見</small></div></li>
+    <li><b>4</b><div><strong>限動節奏 暖・開・收</strong><small>一週的限動排好了</small></div></li>
+  </ol>
+  <p class="week">5–8 開始有東西可以發</p>
+  <ol class="steps" start="5">
+    <li><b>5</b><div><strong>內容地圖</strong><small>45 個點子，不再不知道發什麼</small></div></li>
+    <li><b>6</b><div><strong>想到就記</strong><small>一個隨手記點子的地方</small></div></li>
+    <li><b>7</b><div><strong>兩個 AI 寫腳本</strong><small>一支口播稿，挑最像妳的那版</small></div></li>
+    <li><b>8</b><div><strong>拍口播</strong><small>第一段自己的聲音</small></div></li>
+  </ol>
+  <p class="week">9–12 做出第一支影片，變成產品</p>
+  <ol class="steps" start="9">
+    <li><b>9</b><div><strong>手機剪片</strong><small>一支剪好的短影音</small></div></li>
+    <li><b>10</b><div><strong>寫各平台文案</strong><small>5 份文案，一次寫好</small></div></li>
+    <li><b>11</b><div><strong>一次發 5 個平台</strong><small>同一支影片，5 個地方都看得到</small></div></li>
+    <li><b>12</b><div><strong>把經驗變成產品</strong><small>一份小產品草稿</small></div></li>
+  </ol>
+</section>
+
+<section class="card" aria-labelledby="who">
+  <h2 id="who">適合這樣的妳</h2>
+  <ul class="who">
+    <li>想開始經營自己，但不知道第一步要做什麼</li>
+    <li>每天只有一點點時間，想要有人排好順序</li>
+    <li>只有一支手機，也可以做</li>
+  </ul>
+  <p class="note">還沒準備好？先做<a href="../guide/">免費入門指南</a>，做完第一篇貼文再回來。</p>
+</section>
+
+<section class="card price" aria-labelledby="buy">
+  <h2 id="buy">一次購買，隨時回來看</h2>
+  <p class="num">NT$990</p>
+  <p>手機、電腦都能看</p>
+  <div><a class="btn" href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">加 Ruby 的 LINE 購買</a></div>
+</section>
+
+<section class="card" aria-labelledby="how">
+  <h2 id="how">怎麼買</h2>
+  <ol class="how">
+    <li><div>加 Ruby 的 LINE，傳「我要買引導包」。</div></li>
+    <li><div>我會私訊妳付款方式。</div></li>
+    <li><div>付款完成，我會傳給妳一組專屬授權碼。</div></li>
+    <li><div>打開<a href="learn/">引導包頁面</a>，輸入授權碼，就能從第 1 步開始。</div></li>
+  </ol>
+  <p class="note">授權碼一人一組，請不要分享給別人唷。</p>
+  <div><a class="btn ghost" href="learn/">已經有授權碼？從這裡進去</a></div>
+</section>
+
+<footer>每天一小時，慢慢來也會到。<br><a href="../">回 Ruby 的網站</a></footer>
+</main>
+</body>
+</html>
