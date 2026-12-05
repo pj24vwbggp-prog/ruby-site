@@ -195,6 +195,9 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 <h3 style="margin-top:26px">其他行星</h3>
 <div class="scroll"><table><thead><tr><th class="l">行星</th><th>星座</th><th>度數</th><th class="l">白話</th></tr></thead><tbody id="ptb"></tbody></table></div>
 <p class="note" style="margin-top:10px" id="elNote"></p>
+<h3 style="margin-top:26px">現在的星空運勢</h3>
+<p class="note">用太陽星座和上升星座各看一次，兩個都可以參考；上升通常更貼近生活上的事件。</p>
+<div class="grid" id="sky"></div>
 </div></section>
 
 <section class="band" id="hdp" data-tab="hd" hidden><div class="wrap">
@@ -223,7 +226,7 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 
 <section class="band" id="fut" data-tab="bazi" hidden><div class="wrap">
 <h2>未來十年，每一年的提醒</h2>
-<p class="note">星星越多代表那年的能量對你越順。△ 是要留意的事，✦ 是好機會。</p>
+<p class="note">每一年分成「讚、穩、累」三種：讚的年放手衝，穩的年照步調走，累的年多休息、少硬拚。△ 是要留意的事，✦ 是好機會。</p>
 <div class="yrlist" id="yl"></div>
 <h3 style="margin-top:28px" id="mt"></h3>
 <p class="note">八字的月份以節氣換月，大約在每個國曆月的 4～8 號交接。</p>
@@ -370,7 +373,13 @@ function astro(u,c,noT){if(!window.Astronomy){$('aNote').textContent='星座程�
  $('ptb').innerHTML=PLN.map(([b,n,m])=>`<tr><th class="l">${n}</th><td>${ZN[zs(N[b])]}</td><td>${deg(N[b])}</td><td class="l" style="white-space:normal">${m}：${ZK[zs(N[b])]}</td></tr>`).join('');
  const cnt={火:0,土:0,風:0,水:0};['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(b=>cnt[ZEL[zs(N[b])]]++);if(!noT)cnt[ZEL[zs(N.asc)]]++;
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const EX={火:'熱情行動',土:'踏實穩定',風:'思考溝通',水:'情感直覺'};
- $('elNote').textContent=`你的星盤以${top[0][0]}象為主（${top.map(x=>x[0]+x[1]).join('、')}）：${EX[top[0][0]]}是你最自然的狀態。`+(top[3][1]==0?`${top[3][0]}象比較少，${EX[top[3][0]]}是你可以刻意練習的地方。`:'')}
+ $('elNote').textContent=`你的星盤以${top[0][0]}象為主（${top.map(x=>x[0]+x[1]).join('、')}）：${EX[top[0][0]]}是你最自然的狀態。`+(top[3][1]==0?`${top[3][0]}象比較少，${EX[top[3][0]]}是你可以刻意練習的地方。`:'');
+ const HOUSE=['自己、外型與新開始','金錢、收入與自我價值','學習、溝通與兄弟姐妹','家庭、房子與內心安全感','戀愛、孩子、創作與玩樂','工作日常、健康與習慣','伴侶、合作與客戶','共同資源、深度關係與轉變','遠方、進修、出國與信念','事業、名聲與目標','朋友、社群與夢想','休息、療癒與獨處'];
+ const now=AC.natal(new Date(),0,0),hs=(pl,ref)=>(zs(pl)-zs(ref)+12)%12;
+ const sk=(lab,ref)=>{const j=hs(now.Jupiter,ref),t=hs(now.Saturn,ref);return `<div class="card"><h3>從${lab}看（${ZN[zs(ref)]}座）</h3><p><b class="good">幸運在：${HOUSE[j]}</b><br>木星現在走在你的第 ${j+1} 宮，這一塊最容易有好機會、貴人和擴張，放膽去做。</p><p><b class="warn">功課在：${HOUSE[t]}</b><br>土星在你的第 ${t+1} 宮，這裡需要耐心和紀律，慢慢做會打下很穩的基礎。</p></div>`};
+ $('sky').innerHTML=sk('太陽',N.Sun)+(noT?'':sk('上升',N.asc));
+ if(!noT){const jh=hs(N.Jupiter,N.asc);$('elNote').textContent+=` 你天生的木星在第 ${jh+1} 宮（${HOUSE[jh]}），這是你一輩子最容易被幸運眷顧的領域。`}
+}
 function hdRender(u,noT){if(!window.Astronomy)return;const H=AC.hd(u);
  $('hNote').textContent=noT?'不知道出生時間時以中午計算，月亮與爻線可能有誤差，類型通常不受影響。':'';
  const pl=H.profile.split('/').map(Number);
@@ -407,7 +416,9 @@ function rel(e){e&&e.preventDefault();if(!CTX||!window.Astronomy)return;
  const good=EA==EB||[['火','風'],['土','水']].some(([p,q])=>(EA==p&&EB==q)||(EA==q&&EB==p));if(good)hz++;
  const H=AC.hd(u);hz=Math.max(1,Math.min(5,hz));
  $('rtop').innerHTML=`<div class="card"><p class="note">${esc(nm)}是你的${esc(R)}</p><p class="big">${REL[k][0]}</p><p class="hearts">${'♥'.repeat(hz)}${'♡'.repeat(5-hz)}</p><p>${REL[k][1]}</p><p class="note">你是${DM[a][0]}，${esc(nm)}是${DM[b][0]}。</p></div>`;
- $('rgrid').innerHTML=`<div class="card"><h3>${esc(nm)}的本質</h3><p>${DM[b][1]}</p></div><div class="card"><h3>日常相處</h3><p>${zt}</p></div><div class="card"><h3>星座</h3><p>你是${ZN[sa]}座（${EA}象），${esc(nm)}是${ZN[sb]}座（${EB}象）。${good?'你們的元素互相幫襯，聊天、做事都容易同步。':'你們的元素不同，一個想往東一個想往西，正好可以互補，但要多溝通。'}</p></div><div class="card"><h3>人類圖</h3><p>${esc(nm)}是<b>${H.type}</b>。${HDTIP[H.type]}</p></div>`;
+ const ml=(x,y)=>{const p=ZEL[zs(x)],q=ZEL[zs(y)];return p==q?2:[['火','風'],['土','水']].some(([m,n])=>(p==m&&q==n)||(p==n&&q==m))?1:0};const NA=AC.natal(CTX.u,CTX.c[1],CTX.c[2]),mo=ml(NA.Moon,N.Moon),me=ml(NA.Mercury,N.Mercury);
+ const focus=R=='同事'?`<b>溝通（水星）</b>你的水星在${ZN[zs(NA.Mercury)]}，${esc(nm)}在${ZN[zs(N.Mercury)]}：${['你們想事情的方式不同，交代事情時寫清楚、講重點，誤會會少很多。','你們的思路可以互補，一個想大方向、一個抓細節，很適合分工。','你們很有默契，一講就通，開會討論特別有效率。'][me]}`:`<b>情緒（月亮）</b>你的月亮在${ZN[zs(NA.Moon)]}，${esc(nm)}在${ZN[zs(N.Moon)]}：${['你們安撫情緒的方式不一樣，他難過時先問「你要我陪你，還是讓你靜一靜？」','你們的情緒能互相補位，一個慌了另一個能穩住。','你們很能感受彼此的心情，常常不用說就知道對方怎麼了。'][mo]}`;
+$('rgrid').innerHTML=`<div class="card" style="grid-column:1/-1"><h3>最重要的相處關鍵</h3><p>${focus}</p></div><div class="card"><h3>${esc(nm)}的本質</h3><p>${esc(DM[b][1].replace(/你/g,nm))}</p></div><div class="card"><h3>日常相處</h3><p>${zt}</p></div><div class="card"><h3>星座</h3><p>你是${ZN[sa]}座（${EA}象），${esc(nm)}是${ZN[sb]}座（${EB}象）。${good?'你們的元素互相幫襯，聊天、做事都容易同步。':'你們的元素不同，一個想往東一個想往西，正好可以互補，但要多溝通。'}</p></div><div class="card"><h3>人類圖</h3><p>${esc(nm)}是<b>${H.type}</b>。${HDTIP[H.type]}</p></div>`;
  $('rtips').innerHTML=`<h3>和${esc(nm)}相處的三個提醒</h3><ul><li>${TIPS[R][k]}</li>${R=='孩子'?`<li>${KID[eb]}</li>`:`<li>${good?'你們很容易玩在一起，一起出門、一起做一件事，感情會加溫。':'你們的步調不同，約定好時間和方式，比臨時說更順。'}</li>`}<li>他做決定的方式：${AUTH[H.auth]}</li></ul><p class="note">${noT?'沒有出生時間，人類圖與星座細節可能有誤差。':''}想問這段關係的具體問題，可以到「塔羅」分頁抽牌。</p>`}
 $('rf').addEventListener('submit',rel);
 
@@ -441,16 +452,18 @@ function rate(gz){const {fav,P,dm}=CTX;let r=3;if(fav.includes(se(gz[0])))r++;if
 const star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function spec(z,u='年'){const {P,dm,yg}=CTX,o=[];if(TY[dm].includes(z)||TY[yg].includes(z))o.push(`貴人${u}，卡關時有人幫`);
  [3,1].forEach(ri=>{const g=grp(P[ri][2]);if(g<0)return;if(MA[g]==z)o.push('驛馬動，適合出遠門、搬家、跨國計畫');if(TH[g]==z)o.push('桃花旺，人緣好、適合曝光')});return [...new Set(o)]}
+const LOVE={比肩:'像朋友般相處最舒服，單身的人容易在同好圈遇到對象。',劫財:'容易有競爭或拉扯，多給彼此空間，別為小事爭輸贏。',食神:'甜蜜放鬆的時期，一起吃好吃的、出去玩，感情升溫。',傷官:'說話容易太直，想抱怨前先深呼吸；也適合主動表白。',偏財:'人緣和異性緣都好，邀約變多，已有對象記得守好界線。',正財:'重視實際與承諾，適合一起規劃存錢、買房或家庭大事。',七殺:'容易被有魄力的人吸引，關係有火花也有壓力，慢慢來。',正官:'有被認真對待的感覺，適合談穩定關係、見家長。',偏印:'想要有自己的空間，對方要懂你；別把心事全藏起來。',正印:'被照顧、被包容的時期，家人和伴侶是你的避風港。'};
+const TIER=n=>n>=4?['讚','good']:n==3?['穩','']:['累','warn'];
 function years(){const {dm}=CTX,cy=new Date().getFullYear();
  $('yl').innerHTML=Array.from({length:10},(_,k)=>{const y=cy+k,gz=Solar.fromYmd(y,6,1).getLunar().getYearInGanZhiByLiChun(),g=god(dm,gz[0]),gb=god(dm,HID[gz[1]][0]);
   const it=inter(gz[1],CTX.P),sp=spec(gz[1]);
-  return `<div class="yb"><span class="y">${y}<br><span class="note">${g}・${gb}</span></span><span class="gz">${gz}</span><span class="stars">${star(rate(gz))}</span><span class="t">${YR[g]}${sp.map(x=>`<br><span class="good">✦ ${x}</span>`).join('')}${it.map(([c,x])=>`<br><span class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</span>`).join('')}</span></div>`}).join('');
+  return `<div class="yb"><span class="y">${y}<br><span class="note">${g}・${gb}</span></span><span class="gz">${gz}</span><span class="stars"><b class="${TIER(rate(gz))[1]}">${TIER(rate(gz))[0]}</b> ${star(rate(gz))}</span><span class="t"><b>工作</b>　${YR[g]}<br><b>感情</b>　${LOVE[g]}${sp.map(x=>`<br><span class="good">✦ ${x}</span>`).join('')}${it.map(([c,x])=>`<br><span class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</span>`).join('')}</span></div>`}).join('');
  months()}
 function months(){const {dm}=CTX,n=new Date();
  $('mt').textContent='未來一年，每個月的提醒';
  $('mg').innerHTML=Array.from({length:12},(_,k)=>{const dt=new Date(n.getFullYear(),n.getMonth()+k,20),yy=dt.getFullYear(),mm=dt.getMonth()+1,gz=Solar.fromYmd(yy,mm,20).getLunar().getMonthInGanZhiExact(),g=god(dm,gz[0]);
   const it=inter(gz[1],CTX.P),sp=spec(gz[1],'月').slice(0,1);
-  return `<div class="mc"><div class="h"><b>${yy}・${mm} 月・${gz}</b><span class="stars">${star(rate(gz))}</span></div><div>${MON[g]}</div>${sp.map(x=>`<div class="good">✦ ${x}</div>`).join('')}${it.map(([c,x])=>`<div class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</div>`).join('')}</div>`}).join('')}
+  return `<div class="mc"><div class="h"><b>${yy}・${mm} 月・${gz}</b><span class="stars"><b class="${TIER(rate(gz))[1]}">${TIER(rate(gz))[0]}</b> ${star(rate(gz))}</span></div><div><b>工作</b>　${MON[g]}</div><div><b>感情</b>　${LOVE[g].split('，')[0]}</div>${sp.map(x=>`<div class="good">✦ ${x}</div>`).join('')}${it.map(([c,x])=>`<div class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</div>`).join('')}</div>`}).join('')}
 function run(){
  $('err').hidden=true;
  const dv=$('d').value;if(!dv){$('err').textContent='請先填生日';$('err').hidden=false;return}
@@ -495,7 +508,7 @@ function run(){
  const uniq=[...new Set(found)];
  $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
  CTX={fav,P,dm,yg:ec.getYearGan()};years();
- try{astro(u,c,noT);hdRender(u,noT);CTX.sun=AC.natal(u,c[1],c[2]).Sun;rel()}catch(e){console.error(e)}
+ try{astro(u,c,noT);hdRender(u,noT);CTX.sun=AC.natal(u,c[1],c[2]).Sun;CTX.u=u;CTX.c=c;rel()}catch(e){console.error(e)}
  $('tabs').hidden=false;/* 收費區暫停：Ruby 12/5 要先全部免費 */showTab(curTab);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
