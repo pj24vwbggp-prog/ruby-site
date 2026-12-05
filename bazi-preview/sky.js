@@ -116,6 +116,14 @@ button,.tabs button,.seg label{border-radius:999px!important}
 #gift .result h3{margin-top:18px}
 #gift .result .ans{white-space:pre-wrap;line-height:1.8}
 #gift .result .kw{color:var(--gold);font-size:14px}
+
+#gift .gopts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+#gift .gopt{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;padding:10px 18px!important;font-weight:500;letter-spacing:.04em;font-size:15px}
+#gift .gopt[aria-pressed="true"]{border-color:var(--aqua)!important;background:rgba(143,214,210,.12)!important}
+#gift .result ul,#gift .result ol{padding-left:1.2em;line-height:1.85}
+#gift .result li{margin:6px 0}
+#gift .src{display:inline-block;font-size:12px;color:#1a1430;background:var(--gold);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+#gift .result h3{margin-top:24px}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
@@ -323,7 +331,7 @@ function prompt(){
  if(pick.includes('hd'))out.push('【人類圖】\n'+rows('#hdTop .card')+'\n通道：'+flat($('chs')));
  if(pick.includes('rel')&&flat($('rtop')))out.push('【關係合盤】\n'+flat($('rtop'))+'\n'+rows('#rgrid .card'));
  if(pick.includes('tarot')){const c=[...document.querySelectorAll('#spread .tc.up')].map(e=>e.getAttribute('aria-label')).filter(Boolean);if(c.length)out.push('【塔羅】'+(flat($('tsum'))||c.join('、')))}
- if(pick.includes('gift')){const o=gload(),Q=GQ.length?GQ:gbuild();const a=Q.map((x,i)=>o[i]&&o[i].trim()?`・${x[2]}\n  ${o[i].trim()}`:'').filter(Boolean),b=Q.map((x,i)=>o['ai'+i]&&!(o[i]&&o[i].trim())?`・${x[2]}（盤的提示：${x[3].trim()}）`:'').filter(Boolean);if(a.length)out.push('【我的天賦問答】\n'+a.join('\n'));if(b.length)out.push('【這幾題我想不到，請你根據我的盤先幫我想 2～3 個可能的答案，標明是推測，讓我自己選】\n'+b.join('\n'))}
+ if(pick.includes('gift')){const o=gload(),Q=GQ.length?GQ:gbuild();const a=Q.map(x=>gval(o,x)?`・${x.q}\n  ${gval(o,x)}`:'').filter(Boolean),b=Q.map(x=>o['ai_'+x.id]&&!gval(o,x)?`・${x.q}（盤的提示：${x.h.trim()}）`:'').filter(Boolean);if(a.length)out.push('【我的天賦問答】\n'+a.join('\n'));if(b.length)out.push('【這幾題我想不到，請你根據我的盤先幫我想 2～3 個可能的答案，標明是推測，讓我自己選】\n'+b.join('\n'))}
  out.push(q.trim()?'【我想問】'+q.trim():'【我想問】請先幫我整理：我的天賦、容易卡住的地方，以及現在最適合的下一步。');
  return out.join('\n\n')}
 
@@ -375,61 +383,118 @@ function restore(){let me=null;try{me=JSON.parse(localStorage.getItem(MEKEY))}ca
  $('d').value=me.d;if(me.t)$('t').value=me.t;if(me.c!=null)$('city').value=me.c;$('nt').checked=!!me.nt;$('t').disabled=!!me.nt;const g=document.querySelector(`#f input[name=g][value="${me.g}"]`);if(g)g.checked=true;
  try{window.run()}catch(e){console.error(e);return false}
  const w=$('welcome');if(w){w.hidden=false;w.innerHTML=`<span>歡迎回來 ✦ 已經幫你打開 ${esc(me.d.replace(/-/g,'/'))} 的盤。</span><button type="button" id="forget">不是我／清除我的資料</button>`;
-  $('forget').onclick=()=>{try{localStorage.removeItem(MEKEY);localStorage.removeItem(MKEY);localStorage.removeItem(GKEY)}catch(e){}w.innerHTML='<span>已經清除，這台裝置不再記得你的生日與打卡。</span>'}}
+  $('forget').onclick=()=>{try{localStorage.removeItem(MEKEY);localStorage.removeItem(MKEY);localStorage.removeItem(GKEY);localStorage.removeItem('sky-gift')}catch(e){}w.innerHTML='<span>已經清除，這台裝置不再記得你的生日與打卡。</span>'}}
  return true}
 
 
-/* ---------- 天賦設定：12 題、一題一題走（原創題目，帶入使用者自己的盤） ---------- */
-const GKEY='sky-gift';
+/* ---------- 天賦設定：22 題（起點＋三段），一題一題走；答完在頁面上產生完整報告（原創題目與規則，帶入使用者自己的盤） ---------- */
+const GKEY='sky-gift2';
 function gload(){try{return JSON.parse(localStorage.getItem(GKEY))||{}}catch(e){return{}}}
 function gsave(o){try{localStorage.setItem(GKEY,JSON.stringify(o))}catch(e){}}
 let GI=0,GQ=[];
+const RUL=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+const ELN=['火','土','風','水'];
+const ELS={火:'行動派：你靠熱情帶動人，想到就做。適合有溫度、有節奏感的分享，例如短影音、直播、限動。',土:'實作派：你靠可靠和實用贏得信任。適合清單、步驟教學、實際做出來的作品和開箱。',風:'溝通派：你靠想法和連結打動人。適合文字、對話、把複雜的東西整理清楚。',水:'感受派：你靠共感走進人心。適合故事、陪伴、療癒感的內容和一對一的交流。'};
 function gctx(){const{N,base}=W8,bs=sgn(base),hsg=h=>ZNm[(bs+h)%12],hof=l=>(sgn(l)-bs+12)%12;
  const resT=flat(document.querySelector('#res .card'))||'',dm=(resT.match(/你的本命：\s*(\S+)/)||[])[1]||'';
  const hdT=flat(document.querySelector('#hdTop .card'))||'',hd=(hdT.split(' ')[1])||'';
+ const strT=[...document.querySelectorAll('#res .card')].map(flat).find(t=>t.startsWith('能量強弱'))||'';
  const kw=l=>ZKw?ZKw[sgn(l)]:'';
- return{N,hsg,hof,dm,hd,kw}}
-const RUL=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
-function lord(c,h){const sg=(sgn(W8.base)+h)%12,b=RUL[sg],p=PL.find(x=>x[0]===b),lh=c.hof(c.N[b]);return ` 這個房間的房東是${p[2]}，住在你的第 ${lh+1} 宮（${HOUSES[lh]}）${lh===h?'，回到自己家，特別自在':'，所以這兩件事在你身上是連在一起的'}。`}
-function gbuild(){const c=gctx(),N=c.N;if(!N)return[];
+ const el={火:0,土:0,風:0,水:0};['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(b=>el[ELN[sgn(N[b])%4]]++);if(!W8.noT)el[ELN[sgn(N.asc)%4]]++;
+ const elTop=Object.entries(el).sort((a,b)=>b[1]-a[1]);
+ return{N,hsg,hof,dm,hd,kw,strT,el,elTop}}
+function lord(c,h){const sg=(sgn(W8.base)+h)%12,b=RUL[sg],p=PL.find(x=>x[0]===b),lh=c.hof(c.N[b]);return{t:` 這個房間的房東是${p[2]}，住在你的第 ${lh+1} 宮（${HOUSES[lh]}）${lh===h?'，回到自己家，特別自在':'，所以這兩件事在你身上是連在一起的'}。`,lh,name:p[2]}}
+function hdWay(hd){if(!hd)return'';if(hd.includes('顯示生產者'))return'先等事情來找你，身體有「嗯！」的反應再出手；你可以同時做好幾件事，跳過不必要的步驟也沒關係。';if(hd.includes('生產者'))return'先等事情來找你，身體有「嗯！」的反應再出手；做喜歡的事你可以做很久。';if(hd.includes('投射者'))return'等被邀請、被看見再給建議，你的價值在於看懂人和系統；記得留時間休息。';if(hd.includes('顯示者'))return'想做就做，但先告訴身邊的人你要做什麼，阻力會小很多。';if(hd.includes('反映者'))return'重要的決定給自己一個月，多跟不同的人聊聊，再看心裡留下什麼。';return''}
+function gbuild(){const c=gctx(),N=c.N;if(!N)return[];const S=(ch,sub)=>({ch,sub});
+ const st=S('起點','先看看現在的你'),t=S('你本來就會的','天賦'),p=S('讓你發光的','熱情'),d=S('你想給世界的','方向');
+ const L1=lord(c,1),L4=lord(c,4),L8=lord(c,8),L9=lord(c,9),L10=lord(c,10);
  return[
- ['你本來就會的','天賦',`別人最常因為什麼事來找你幫忙，或來問你意見？`,c.dm?`八字裡你是「${c.dm}」，這是你最自然的樣子。`:'想想朋友、家人、同事最常來問你的事。',['怎麼搭衣服','找好用的東西','聽他們說心事']],
- ['你本來就會的','天賦',`小時候不用人教，你就很自然會做、做得比別人好的事是什麼？`,`太陽在${ZNm[sgn(N.Sun)]}座：${c.kw(N.Sun)}。`,['畫畫','照顧比自己小的人','說故事']],
- ['你本來就會的','天賦',`做什麼事的時候，你會忘記時間？`,c.hd?`人類圖說你是「${c.hd}」，這個答案就是你的能量開關。`:'那種一抬頭發現天黑了的時刻。',['整理東西','研究一個新工具','剪影片']],
- ['你本來就會的','天賦',`你花錢最捨得、而且從來不後悔的是哪一類？`,`你的第 2 宮（價值感）是${c.hsg(1)}座。花錢的地方，藏著你真正重視的事。`+lord(c,1),['學習課程','好的保養品','跟家人出去玩']],
- ['讓你發光的','熱情',`如果不用考慮賺錢，你最想創作、分享的是什麼？`,`第 5 宮（玩樂與創作）是${c.hsg(4)}座。`+lord(c,4),['生活小物','孩子的成長','好吃的店']],
- ['讓你發光的','熱情',`什麼時候，你會覺得自己被理解、很安心？`,`月亮在${ZNm[sgn(N.Moon)]}座：${c.kw(N.Moon)}。這是你內在需要被照顧的方式。`,['有人好好聽我說完','一個人安靜的早晨','家裡乾乾淨淨的時候']],
- ['讓你發光的','熱情',`你覺得最美的一個畫面，或一樣東西，是什麼？`,`金星在${ZNm[sgn(N.Venus)]}座，是你的審美雷達。`,['清晨的光','一張乾淨的桌子','手寫卡片']],
- ['讓你發光的','熱情',`最近一次你衝動去做、而且做得很開心的事是什麼？`,`火星在${ZNm[sgn(N.Mars)]}座，是你的行動力長的樣子。`,['報名一堂課','發了一支影片','重新布置房間']],
- ['你想給世界的','方向',`你希望別人提到你時，會說「他是那個＿＿的人」？`,`第 10 宮（事業與名聲）是${c.hsg(9)}座。`+lord(c,9),['很會挑好物','讓人安心','把複雜變簡單']],
- ['你想給世界的','方向',`你想跟什麼樣的人，一起做什麼事？`,`第 11 宮（社群與夢想）是${c.hsg(10)}座。`+lord(c,10),['一群媽媽一起成長','跟同業交流','帶新手入門']],
- ['你想給世界的','方向',`你曾經最卡、但後來走過來的一件事是什麼？`,`土星在你的第 ${c.hof(N.Saturn)+1} 宮（${HOUSES[c.hof(N.Saturn)]}），那是你的功課。走過的路，就是你最能教別人的東西。`,['從零開始學一個技能','離開舒適圈','一邊帶孩子一邊工作']],
- ['你想給世界的','方向',`一年後，那個已經在發光的你，正在做什麼？`,`木星在你的第 ${c.hof(N.Jupiter)+1} 宮（${HOUSES[c.hof(N.Jupiter)]}），是你最容易被幸運眷顧的地方。`,['有自己的小品牌','開了第一堂課','每天固定創作']]
+ {...st,id:'now',q:'你現在主要在做什麼？',h:'工作、照顧家人、念書、轉換跑道中，都可以。這題不看盤，只是讓報告更貼近你現在的生活。',ex:['上班族','全職媽媽','自己開店','剛移民']},
+ {...st,id:'skill',q:'這些年，你累積最多的經驗或技能是什麼？',h:'不用是證照，生活裡練出來的也算。',ex:['帶小孩','做美業','挑好物','做直播']},
+ {...st,id:'study',q:'最近你最常研究、最常滑到停下來看的主題是什麼？',h:'你自動花時間的地方，常常就是下一個方向。',ex:['AI 工具','穿搭','理財','身心靈']},
+ {...st,id:'goal',type:'one',q:'現在最想改變的是哪一件？',h:'選一個最有感的。報告會以它為主軸。',opts:['多一份收入','找到真正喜歡的事','更了解自己','經營自己的品牌','讓生活更平衡']},
+ {...t,id:'help',q:'別人最常因為什麼事來找你幫忙，或來問你意見？',h:c.dm?`八字裡你是「${c.dm}」，這是你最自然的樣子。`:'想想朋友、家人、同事最常來問你的事。',ex:['怎麼搭衣服','找好用的東西','聽他們說心事']},
+ {...t,id:'child',q:'小時候不用人教，你就很自然會做、做得比別人好的事是什麼？',h:`太陽在${ZNm[sgn(N.Sun)]}座：${c.kw(N.Sun)}。`,ex:['畫畫','照顧比自己小的人','說故事']},
+ {...t,id:'flow',q:'做什麼事的時候，你會忘記時間？',h:c.hd?`人類圖說你是「${c.hd}」，這個答案就是你的能量開關。`:'那種一抬頭發現天黑了的時刻。',ex:['整理東西','研究一個新工具','剪影片']},
+ {...t,id:'easy',q:'有什麼事你覺得「這很簡單啊」，別人卻覺得很難？',h:`水星在${ZNm[sgn(N.Mercury)]}座，是你想事情的方式：${c.kw(N.Mercury)}。`,ex:['做表格','跟陌生人聊天','把東西拍得好看']},
+ {...t,id:'praise',type:'multi',q:'別人說你的優點，最常聽到的是哪些？（可複選）',h:'挑真的有人對你說過的。',opts:['很細心','很會說','很有創意','很可靠','很溫暖','很有行動力','很有品味','很會整理']},
+ {...t,id:'money',q:'你花錢最捨得、而且從來不後悔的是哪一類？',h:`你的第 2 宮（價值感）是${c.hsg(1)}座。花錢的地方，藏著你真正重視的事。`+L1.t,ex:['學習課程','好的保養品','跟家人出去玩']},
+ {...p,id:'create',q:'如果不用考慮賺錢，你最想創作、分享的是什麼？',h:`第 5 宮（玩樂與創作）是${c.hsg(4)}座。`+L4.t,ex:['生活小物','孩子的成長','好吃的店']},
+ {...p,id:'safe',q:'什麼時候，你會覺得自己被理解、很安心？',h:`月亮在${ZNm[sgn(N.Moon)]}座：${c.kw(N.Moon)}。這是你內在需要被照顧的方式。`,ex:['有人好好聽我說完','一個人安靜的早晨','家裡乾乾淨淨的時候']},
+ {...p,id:'beauty',q:'你覺得最美的一個畫面，或一樣東西，是什麼？',h:`金星在${ZNm[sgn(N.Venus)]}座，是你的審美雷達。`,ex:['清晨的光','一張乾淨的桌子','手寫卡片']},
+ {...p,id:'impulse',q:'最近一次你衝動去做、而且做得很開心的事是什麼？',h:`火星在${ZNm[sgn(N.Mars)]}座，是你的行動力長的樣子。`,ex:['報名一堂課','發了一支影片','重新布置房間']},
+ {...p,id:'share',type:'one',q:'你最喜歡用什麼方式分享？',h:`你的星盤以${c.elTop[0][0]}象為主，${ELS[c.elTop[0][0]].split('：')[0]}。選你做起來最不累的那個。`,opts:['寫文字','拍照片、做圖','拍影片、開口說','面對面教人','做出實際的東西']},
+ {...p,id:'pace',type:'one',q:'你做事的節奏比較像哪一種？',h:c.hd?`人類圖「${c.hd}」的建議：${hdWay(c.hd)}`:'沒有好壞，只是找到不消耗你的方式。',opts:['自由探索，想到就做','先計畫，再一步步完成','跟人一起做才有動力']},
+ {...d,id:'known',q:'你希望別人提到你時，會說「他是那個＿＿的人」？',h:`第 10 宮（事業與名聲）是${c.hsg(9)}座。`+L9.t,ex:['很會挑好物','讓人安心','把複雜變簡單']},
+ {...d,id:'people',q:'你想跟什麼樣的人，一起做什麼事？',h:`第 11 宮（社群與夢想）是${c.hsg(10)}座。`+L10.t,ex:['一群媽媽一起成長','跟同業交流','帶新手入門']},
+ {...d,id:'belief',q:'如果只能把一個你相信的道理告訴別人，會是什麼？',h:`第 9 宮（信念與遠方）是${c.hsg(8)}座。`+L8.t,ex:['慢慢來比較快','先做再說','照顧好自己才能照顧別人']},
+ {...d,id:'stuck',q:'你曾經最卡、但後來走過來的一件事是什麼？',h:`土星在你的第 ${c.hof(N.Saturn)+1} 宮（${HOUSES[c.hof(N.Saturn)]}），那是你的功課。走過的路，就是你最能教別人的東西。`,ex:['從零開始學一個技能','離開舒適圈','一邊帶孩子一邊工作']},
+ {...d,id:'want',type:'multi',q:'你希望工作帶給你什麼？（可複選）',h:'選真的重要的，不用每個都要。',opts:['自由','成就感','穩定收入','影響力','好的關係','學習成長','創作空間']},
+ {...d,id:'future',q:'一年後，那個已經在發光的你，正在做什麼？',h:`木星在你的第 ${c.hof(N.Jupiter)+1} 宮（${HOUSES[c.hof(N.Jupiter)]}），是你最容易被幸運眷顧的地方。`,ex:['有自己的小品牌','開了第一堂課','每天固定創作']}
  ]}
+const gval=(o,q)=>{const v=o[q.id];return Array.isArray(v)?v.join('、'):(v||'').trim()};
+const gdone=(o,q)=>!!(gval(o,q)||o['ai_'+q.id]);
 function buildGift(){
  if($('gift'))return;const tabs=$('tabs'),hdp=$('hdp');if(!tabs||!hdp)return;
  const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.t='gift';b.setAttribute('aria-selected','false');b.textContent='天賦設定';
  tabs.appendChild(b);
  b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!=='gift');tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));gshow()});
  const s=document.createElement('section');s.className='band';s.id='gift';s.dataset.tab='gift';s.hidden=true;
- s.innerHTML=`<div class="wrap"><h2>你的天賦設定</h2><p class="note">12 個小問題，一題一題慢慢回答。每一題都帶著你自己的盤當提示，答案只存在這台裝置。答完會整理成一張「天賦設定卡」，也可以帶去 AI 幫你寫成完整的說明書。</p><div class="gq"><div class="stars" id="gStars" aria-label="答題進度"></div><div class="card" id="gCard"></div></div></div>`;
+ s.innerHTML=`<div class="wrap"><h2>你的天賦設定</h2><p class="note">22 個問題，大約 15～20 分鐘，一題一題慢慢回答。每一題都帶著你自己的盤當提示；想不到的可以交給 AI。答案只存在這台裝置，答完會在這裡整理成一份完整的天賦報告。</p><div class="gq"><div class="stars" id="gStars" aria-label="答題進度"></div><div class="card" id="gCard"></div></div></div>`;
  hdp.after(s)}
-function gshow(){GQ=gbuild();if(!GQ.length)return;const o=gload();
- const done=i=>!!((o[i]&&o[i].trim())||o['ai'+i]);
- $('gStars').innerHTML=GQ.map((q,i)=>(i&&i%4===0?'<i></i>':'')+`<button type="button" aria-label="第 ${i+1} 題" class="${done(i)?'done':''} ${i===GI?'cur':''}" data-i="${i}"></button>`).join('')+`<button type="button" aria-label="看天賦設定卡" class="${GI===12?'cur':''}" data-i="12" style="background:none;width:auto;height:auto;font-size:13px;color:var(--gold)">✦ 設定卡</button>`;
+function gshow(){GQ=gbuild();if(!GQ.length)return;const o=gload(),T=GQ.length;
+ let h='',last='';GQ.forEach((q,i)=>{if(q.ch!==last&&i)h+='<i></i>';last=q.ch;h+=`<button type="button" aria-label="第 ${i+1} 題" class="${gdone(o,q)?'done':''} ${i===GI?'cur':''}" data-i="${i}"></button>`});
+ $('gStars').innerHTML=h+`<button type="button" aria-label="看天賦報告" class="${GI>=T?'cur':''}" data-i="${T}" style="background:none;width:auto;height:auto;font-size:13px;color:var(--gold)">✦ 我的報告</button>`;
  $('gStars').querySelectorAll('button').forEach(x=>x.onclick=()=>{GI=+x.dataset.i;gshow()});
- if(GI>=12){gresult(o);return}
- const q=GQ[GI];
- $('gCard').innerHTML=`<div class="gq-ch">${q[0]}・${q[1]}　${GI+1} / 12</div><p class="gq-q">${esc(q[2])}</p><p class="gq-hint">${esc(q[3])}</p><textarea id="gA" maxlength="400" placeholder="想到什麼就寫什麼，一句話也可以">${esc(o[GI]||'')}</textarea><div class="ex"><span class="note" style="font-size:13px">例如：</span>${q[4].map(e=>`<button type="button">${esc(e)}</button>`).join('')}</div><label class="chk" style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="gAIq" ${o['ai'+GI]?'checked':''} style="width:18px;height:18px;accent-color:var(--aqua)">想不到也沒關係，這題交給 AI 幫我想</label><div class="nav"><button type="button" class="ghost" id="gPrev" ${GI?'':'disabled'}>上一題</button><button type="button" id="gNext">${GI===11?'完成，看我的設定卡 ✦':'下一題'}</button></div>`;
- const ta=$('gA');ta.addEventListener('input',()=>{const o2=gload();o2[GI]=ta.value;gsave(o2);const st=$('gStars').querySelector(`[data-i="${GI}"]`);if(st)st.classList.toggle('done',!!ta.value.trim())});
- $('gAIq').addEventListener('change',e=>{const o2=gload();o2['ai'+GI]=e.target.checked;gsave(o2);const st=$('gStars').querySelector(`[data-i="${GI}"]`);if(st)st.classList.toggle('done',e.target.checked||!!ta.value.trim())});
- $('gCard').querySelectorAll('.ex button').forEach(x=>x.onclick=()=>{ta.value=(ta.value.trim()?ta.value.trim()+'、':'')+x.textContent;ta.dispatchEvent(new Event('input'))});
+ if(GI>=T){gresult(o);return}
+ const q=GQ[GI];let input;
+ if(q.type==='one'||q.type==='multi'){const cur=o[q.id];const on=v=>q.type==='one'?cur===v:Array.isArray(cur)&&cur.includes(v);
+  input=`<div class="opts gopts" role="${q.type==='one'?'radiogroup':'group'}">${q.opts.map(v=>`<button type="button" class="gopt" aria-pressed="${on(v)}">${esc(v)}</button>`).join('')}</div>`}
+ else input=`<textarea id="gA" maxlength="400" placeholder="想到什麼就寫什麼，一句話也可以">${esc(o[q.id]||'')}</textarea><div class="ex"><span class="note" style="font-size:13px">例如：</span>${q.ex.map(e=>`<button type="button">${esc(e)}</button>`).join('')}</div>`;
+ $('gCard').innerHTML=`<div class="gq-ch">${q.ch}・${q.sub}　${GI+1} / ${T}</div><p class="gq-q">${esc(q.q)}</p><p class="gq-hint">${esc(q.h)}</p>${input}${q.ch==='起點'||q.type?'':`<label class="chk" style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="gAIq" ${o['ai_'+q.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--aqua)">想不到也沒關係，這題交給 AI 幫我想</label>`}<div class="nav"><button type="button" class="ghost" id="gPrev" ${GI?'':'disabled'}>上一題</button><button type="button" id="gNext">${GI===T-1?'完成，看我的報告 ✦':'下一題'}</button></div>`;
+ const mark=()=>{const st=$('gStars').querySelector(`[data-i="${GI}"]`);if(st)st.classList.toggle('done',gdone(gload(),q))};
+ const ta=$('gA');if(ta){ta.addEventListener('input',()=>{const o2=gload();o2[q.id]=ta.value;gsave(o2);mark()});
+  $('gCard').querySelectorAll('.ex button').forEach(x=>x.onclick=()=>{ta.value=(ta.value.trim()?ta.value.trim()+'、':'')+x.textContent;ta.dispatchEvent(new Event('input'))})}
+ $('gCard').querySelectorAll('.gopt').forEach(x=>x.onclick=()=>{const o2=gload(),v=x.textContent;
+  if(q.type==='one'){o2[q.id]=o2[q.id]===v?'':v;$('gCard').querySelectorAll('.gopt').forEach(y=>y.setAttribute('aria-pressed',y.textContent===o2[q.id]))}
+  else{const a=Array.isArray(o2[q.id])?o2[q.id]:[];const k=a.indexOf(v);k<0?a.push(v):a.splice(k,1);o2[q.id]=a;x.setAttribute('aria-pressed',a.includes(v))}
+  gsave(o2);mark()});
+ const ai=$('gAIq');if(ai)ai.addEventListener('change',()=>{const o2=gload();o2['ai_'+q.id]=ai.checked;gsave(o2);mark()});
  $('gPrev').onclick=()=>{GI=Math.max(0,GI-1);gshow()};$('gNext').onclick=()=>{GI++;gshow();$('gift').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}}
-function gresult(o){const c=gctx(),N=c.N;const n=GQ.filter((q,i)=>(o[i]&&o[i].trim())||o['ai'+i]).length;const aiN=GQ.filter((q,i)=>o['ai'+i]&&!(o[i]&&o[i].trim())).length;
- const part=(ch,from)=>{const b=GQ.slice(from,from+4).map((q,i)=>o[from+i]&&o[from+i].trim()?`<p><span class="kw">${esc(q[2])}</span><br><span class="ans">${esc(o[from+i].trim())}</span></p>`:'').join('');return b?`<h3>${ch}</h3>`+b:''};
- $('gCard').innerHTML=`<div class="result"><div class="gq-ch">天賦設定卡・已點亮 ${n} / 12 顆星</div><p class="gq-q">你的天賦，其實早就寫在你每天做的事裡。</p><p class="note">盤的關鍵字：${esc([c.dm&&'八字 '+c.dm,'太陽'+ZNm[sgn(N.Sun)]+'座','月亮'+ZNm[sgn(N.Moon)]+'座',W8.noT?'':'上升'+ZNm[sgn(N.asc)]+'座',c.hd&&'人類圖 '+c.hd].filter(Boolean).join('・'))}</p>${part('你本來就會的',0)}${part('讓你發光的',4)}${part('你想給世界的',8)}${aiN?`<p class="note">有 ${aiN} 題你勾了交給 AI，按下面的按鈕，AI 會幫你一起想。</p>`:''}${n?'':'<p>還沒有答案喔，點上面的星星回去回答幾題吧。</p>'}<div class="nav"><button type="button" class="ghost" id="gBack">回去改答案</button><button type="button" id="gAI">帶去 AI，幫我寫成天賦說明書</button></div></div>`;
+function greport(o){const c=gctx(),N=c.N,v=id=>gval(o,GQ.find(q=>q.id===id)||{id});
+ const tag=(a,b)=>`<span class="src">${a}</span>${b}`;const P=[];
+ const kwl=[c.dm&&'八字 '+c.dm,'太陽'+ZNm[sgn(N.Sun)]+'座','月亮'+ZNm[sgn(N.Moon)]+'座',W8.noT?'':'上升'+ZNm[sgn(N.asc)]+'座',c.hd&&'人類圖 '+c.hd].filter(Boolean).join('・');
+ P.push(`<p class="note">盤的關鍵字：${esc(kwl)}${v('goal')?`　｜　這份報告的主軸：<b>${esc(v('goal'))}</b>`:''}</p>`);
+ // 一、能量
+ const e0=c.elTop[0],eLow=c.elTop[3];
+ P.push(`<h3>一、你的能量長什麼樣子</h3><p>${tag('盤','')}你的星盤以<b>${e0[0]}象</b>為主（${c.elTop.map(x=>x[0]+x[1]).join('、')}）。${esc(ELS[e0[0]])}${eLow[1]===0?` ${eLow[0]}象比較少，那一種能力可以找夥伴互補，不用逼自己全部都會。`:''}</p>${c.strT?`<p>${tag('八字','')}${esc(c.strT.replace(/^能量強弱與幫你的五行\s*/,''))}</p>`:''}${c.hd?`<p>${tag('人類圖','')}你是${esc(c.hd)}：${esc(hdWay(c.hd))}</p>`:''}`);
+ // 二、天賦
+ const tl=[['help','別人會來找你的事'],['child','從小就會的事'],['flow','讓你忘記時間的事'],['easy','你覺得簡單、別人覺得難的事'],['praise','別人眼中的你'],['money','你最捨得花錢的地方']].filter(([k])=>v(k));
+ P.push(`<h3>二、你本來就會的</h3><p>${tag('盤','')}太陽${ZNm[sgn(N.Sun)]}座（${esc(c.kw(N.Sun))}）是你發光的方式；水星${ZNm[sgn(N.Mercury)]}座是你想事情的方式。</p>`+(tl.length?`<ul>${tl.map(([k,n])=>`<li>${tag('你說',`${n}：${esc(v(k))}`)}</li>`).join('')}</ul><p>把這幾個答案放在一起看，<b>重複出現的那個詞</b>，就是你的天賦關鍵字。別人覺得難、你覺得簡單的事，最值得拿出來分享。</p>`:'<p class="note">這一段還沒有回答。</p>'));
+ // 三、熱情
+ const pl=[['create','不為錢也想做的'],['safe','讓你安心的'],['beauty','你覺得美的'],['impulse','讓你衝動又開心的']].filter(([k])=>v(k));
+ P.push(`<h3>三、讓你發光的</h3><p>${tag('盤','')}月亮${ZNm[sgn(N.Moon)]}座告訴你怎麼照顧自己；金星${ZNm[sgn(N.Venus)]}座是你的審美；${lord(c,4).lh===4?'第 5 宮的房東回到自己家，創作本身就是你充電的方式。':`第 5 宮的房東住在第 ${lord(c,4).lh+1} 宮，你的創作會自然流向「${HOUSES[lord(c,4).lh].split('、')[0]}」。`}</p>`+(pl.length?`<ul>${pl.map(([k,n])=>`<li>${tag('你說',`${n}：${esc(v(k))}`)}</li>`).join('')}</ul>`:'')+(v('share')||v('pace')?`<p>${tag('你說','')}你喜歡用「${esc(v('share')||'—')}」分享，節奏是「${esc(v('pace')||'—')}」。${v('pace')==='跟人一起做才有動力'?'找一個夥伴或社群一起打卡，會比一個人撐更久。':v('pace')==='先計畫，再一步步完成'?'先排好一週的小計畫，你會越做越穩。':v('pace')?'給自己留空白，靈感來了就做，不用硬排進度。':''}</p>`:''));
+ // 四、方向
+ const dl=[['known','你想被記得的樣子'],['people','想一起做事的人'],['belief','你相信的道理'],['stuck','你走過的卡關'],['want','工作要帶給你的'],['future','一年後的你']].filter(([k])=>v(k));
+ P.push(`<h3>四、你想給世界的</h3><p>${tag('盤','')}${lord(c,9).lh===9?'第 10 宮的房東回到自己家，事業本身就是你最自在的舞台；':`第 10 宮的房東住在第 ${lord(c,9).lh+1} 宮，你的事業會跟「${HOUSES[lord(c,9).lh].split('、')[0]}」連在一起；`}木星在第 ${c.hof(N.Jupiter)+1} 宮，「${HOUSES[c.hof(N.Jupiter)].split('、')[0]}」是你最容易有好運的地方；土星在第 ${c.hof(N.Saturn)+1} 宮，「${HOUSES[c.hof(N.Saturn)].split('、')[0]}」是你要慢慢修的功課。</p>`+(dl.length?`<ul>${dl.map(([k,n])=>`<li>${tag('你說',`${n}：${esc(v(k))}`)}</li>`).join('')}</ul>`:''));
+ // 五、三個方向
+ const dirs=[];if(v('help'))dirs.push(['把「'+v('help')+'」變成教學','整理成「常見問題」或步驟教學，你本來就在回答這些問題，只是還沒放上網。']);
+ if(v('create'))dirs.push(['把「'+v('create')+'」變成作品','用「'+(v('share')||'你最順手的方式')+'」固定分享，先求每週一次，不求完美。']);
+ if(v('stuck'))dirs.push(['把「'+v('stuck')+'」變成故事','走過的路最能打動還在路上的人，說出當時的卡和後來的轉折。']);
+ if(dirs.length<3&&v('skill'))dirs.push(['把「'+v('skill')+'」變成服務','你累積的經驗，對剛起步的人來說就是捷徑。']);
+ if(dirs.length<3&&v('study'))dirs.push(['把「'+v('study')+'」變成研究筆記','邊學邊分享，你會比別人更快變成懂的人。']);
+ P.push(`<h3>五、值得試試的三個方向</h3>`+(dirs.length?`<ol>${dirs.slice(0,3).map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}</li>`).join('')}</ol><p class="note">這三個方向都是從你自己的回答整理出來的。驗證方法：各試一次，看哪一個你做完還想再做、別人也有回應。</p>`:'<p class="note">多回答幾題「天賦」「熱情」「方向」，這裡就會長出你的方向。</p>'));
+ // 六、7 天
+ const D=[`寫下 3 個別人最常問你「${v('help')||'的事'}」的問題。`,`用「${v('share')||'你最順手的方式'}」分享其中 1 個問題的答案，不用完美。`,`找一個讓你安心的時刻（${v('safe')||'安靜的早晨'}），寫下這週的感受。`,`拍或寫下一個你覺得美的畫面：${v('beauty')||'今天看到的任何東西'}。`,`把「${v('stuck')||'你走過的一個卡關'}」寫成 5 句話的小故事。`,`跟一位「${v('people')||'你想一起做事的人'}」聊聊，問他最需要什麼。`,`回頭看這 6 天：哪一天最開心？那就是你下週要多做的事。`];
+ P.push(`<h3>六、接下來 7 天的小練習</h3><ol>${D.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`);
+ P.push(`<p class="note" style="margin-top:18px">這份報告結合「你的盤」和「你自己的回答」，標示「盤」的是傳統象徵的參考，標示「你說」的是你的真實經驗；沒有回答的地方不會被猜測或編造。命盤不是定論，最後怎麼走，還是你自己決定。</p>`);
+ return P.join('')}
+function gtext(){const el=document.createElement('div');el.innerHTML=greport(gload());return el.innerText||el.textContent}
+function gresult(o){const T=GQ.length,n=GQ.filter(q=>gdone(o,q)).length,aiN=GQ.filter(q=>o['ai_'+q.id]&&!gval(o,q)).length;
+ $('gCard').innerHTML=`<div class="result"><div class="gq-ch">天賦報告・已點亮 ${n} / ${T} 顆星</div><p class="gq-q">你的天賦，其實早就寫在你每天做的事裡。</p>${n<8?`<p class="note">目前回答 ${n} 題，答到 15 題以上，報告會更完整。</p>`:''}${greport(o)}${aiN?`<p class="note">有 ${aiN} 題你勾了交給 AI，按下面的按鈕，AI 會幫你一起想。</p>`:''}<div class="nav"><button type="button" class="ghost" id="gBack">回去改答案</button><button type="button" class="ghost" id="gCopy">複製這份報告</button><button type="button" id="gAI">帶去 AI，寫成更完整的天賦說明書</button></div><p id="gMsg" class="note" role="status"></p></div>`;
  $('gBack').onclick=()=>{GI=0;gshow()};
- $('gAI').onclick=()=>{const box=$('aiTalk');if(!box)return;box.querySelectorAll('#aiOpts input').forEach(i=>i.checked=['gift','bazi','astro','hd'].includes(i.value));const q=$('aiQ');if(q&&!q.value)q.value='請根據我的盤和我的天賦問答，幫我寫一份「天賦說明書」：我的天賦是什麼、適合用什麼方式分享或變成作品、要小心的卡點，以及這個月可以開始的第一步。';$('aiPre').textContent=prompt();box.scrollIntoView({behavior:reduce?'auto':'smooth'})}}
+ $('gCopy').onclick=()=>{$('gMsg').textContent=copy(gtext())?'已經複製好了，可以貼到備忘錄收藏。':'這個瀏覽器不讓我自動複製，請長按選取文字。'};
+ $('gAI').onclick=()=>{const box=$('aiTalk');if(!box)return;box.querySelectorAll('#aiOpts input').forEach(i=>i.checked=['gift','bazi','astro','hd'].includes(i.value));const q=$('aiQ');if(q&&!q.value)q.value='請根據我的盤和我的天賦問答，幫我寫一份完整的「天賦說明書」：我的天賦是什麼、適合用什麼方式分享或變成作品、要小心的卡點，以及這個月可以開始的第一步。請分清楚哪些來自我的回答、哪些是命盤的象徵聯想。';$('aiPre').textContent=prompt();box.scrollIntoView({behavior:reduce?'auto':'smooth'})}}
 
 /* ---------- 接上原本的排盤 ---------- */
 function after(u,c,noT){try{const N=AC.natal(u,c[1],c[2]);drawWheel(N,noT)}catch(e){console.error(e)}
