@@ -136,7 +136,7 @@ function renderLH(){
   $("lh_b").innerHTML=h;
 }
 const LANGNAME_EN={zh:"Chinese (Mandarin)",en:"English",hi:"Hindi",es:"Spanish",fr:"French",ar:"Arabic",bn:"Bengali",pt:"Portuguese",ru:"Russian",ur:"Urdu",ja:"Japanese",ko:"Korean"};
-function setPage(p){page=p;["find","tri","card"].forEach(x=>{$("p_"+x).hidden=x!==p;$("tb_"+x).className=x===p?"":"ghost"});if(p==="find"&&map)setTimeout(()=>map.invalidateSize(),50)}
+function setPage(p){page=p;window.scrollTo(0,0);["find","tri","card"].forEach(x=>{$("p_"+x).hidden=x!==p;$("tb_"+x).className=x===p?"":"ghost"});if(p==="find"&&map)setTimeout(()=>map.invalidateSize(),50)}
 function ui(){
   const h=document.documentElement;h.lang=L==="zh"?"zh-Hant":L;h.dir=RTL.includes(L)?"rtl":"ltr";
   $("t_title").textContent=t("title");document.title=t("title");
@@ -175,28 +175,33 @@ function renderList(){
 }
 const L_=window.L;
 function initMap(){if(map)return;map=L_.map("map").setView([20,0],2);L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L_.layerGroup().addTo(map)}
-async function country(lat,lon){
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();renderLH();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
+async function country(lat,lon,my){
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();if(my!==undefined&&my!==sid)return;ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();renderLH();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
 }
+let sid=0;
 async function search(lat,lon){
-  me=[lat,lon];initMap();map.setView(me,13);data=[];renderList();
-  $("status").textContent=t("finding");country(lat,lon);
-  const EP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-  async function ask(q){for(const u of EP){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const res=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal});clearTimeout(tm);if(res.ok)return await res.json()}catch(e){}}throw 0}
-  for(const r of[2,10,30]){
-    R=r;const m=r*1000;
-    const q=`[out:json][timeout:18];(nwr["amenity"~"^(hospital|clinic|doctors|pharmacy)$"](around:${m},${lat},${lon});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](around:${m},${lat},${lon}););out center tags 150;`;
+  const my=++sid;
+  me=[lat,lon];initMap();map.setView(me,14);data=[];renderList();
+  $("status").textContent=t("finding");country(lat,lon,my);
+  const EP=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  const one=(u,q)=>new Promise((ok,no)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(tm);ok(j)}).catch(no)});
+  const ask=q=>Promise.any(EP.map(u=>one(u,q)));
+  for(const r of[5,30]){
+    R=r;const m=r*1000,A=`(around:${m},${lat},${lon})`;
+    const q=`[out:json][timeout:25];(node["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};way["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};node["healthcare"~"^(hospital|clinic|doctor)$"]${A};);out center ${r===5?200:120};`;
     try{
-      const j=await ask(q);const seen=new Set();
+      const j=await ask(q);if(my!==sid)return;const seen=new Set();
       data=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{lat:la,lon:lo,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(lat,lon,la,lo)}})
         .filter(d=>{if(d.lat==null)return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
-      if(data.length>=8&&data.some(d=>d.k==="hospital")||r===30)break;
-    }catch(e){if(data.length)break;$("status").textContent=t("err");return}
+      if(data.length>=5&&data.some(d=>d.k==="hospital"))break;
+      if(r===5&&data.length){renderList();$("status").textContent+=" · "+t("finding")}
+    }catch(e){if(my!==sid)return;if(data.length)break;$("status").textContent=t("err");return}
   }
+  if(my!==sid)return;
   renderList();
   const s=shown();if(s.length){map.fitBounds(L_.latLngBounds(s.slice(0,12).map(d=>[d.lat,d.lon]).concat([me])),{padding:[24,24]})}
 }
-function locate(){if(!navigator.geolocation){$("status").textContent=t("denied");return}$("status").textContent=t("locating");navigator.geolocation.getCurrentPosition(p=>search(p.coords.latitude,p.coords.longitude),()=>{$("status").textContent=t("denied")},{enableHighAccuracy:true,timeout:15000})}
+function locate(){$("q").value="";if(!navigator.geolocation){$("status").textContent=t("denied");return}$("status").textContent=t("locating");navigator.geolocation.getCurrentPosition(p=>search(p.coords.latitude,p.coords.longitude),()=>{$("status").textContent=t("denied")},{enableHighAccuracy:true,timeout:15000})}
 async function geocode(){const v=$("q").value.trim();if(!v)return;$("status").textContent=t("locating");try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(v)}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();if(!j[0]){$("status").textContent=t("notfound");return}search(+j[0].lat,+j[0].lon)}catch(e){$("status").textContent=t("err")}}
 // ---- 症狀分流 ----
 function triage(){
