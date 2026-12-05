@@ -595,6 +595,7 @@ function run(){
  $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
  CTX={fav,P,dm,yg:ec.getYearGan()};years();
  try{astro(u,c,noT);hdRender(u,noT);CTX.sun=AC.natal(u,c[1],c[2]).Sun;CTX.u=u;CTX.c=c;rel()}catch(e){console.error(e)}
+ try{window.skyAfter&&window.skyAfter(u,c,noT,{ZK})}catch(e){console.error(e)}
  $('tabs').hidden=false;/* 收費區暫停：Ruby 12/5 要先全部免費 */showTab(curTab);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
@@ -649,5 +650,6 @@ $g('goDays').querySelectorAll('input').forEach(c=>{c.checked=!!done[c.dataset.i]
 draw();
 }
 </script>
+<script src="sky.js?v=1"></script>
 </body>
 </html>

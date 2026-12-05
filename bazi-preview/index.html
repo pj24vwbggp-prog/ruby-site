@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="輸入生日，免費排出你的八字、星座、人類圖，算關係合盤，抽星空塔羅。">
+<title>星空命盤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, mystical and calm
+   IDEA a night-sky reading room: fill in your birth, four pillars rise under shooting stars
+   PICTURE the live four pillars, coloured by element, recomputed on submit
+   COLOUR indigo night, moonlit cream, sand, rose, aqua accents
+   TYPE Noto Serif TC + Noto Sans TC
+   LAYOUT laptop: form left, pillars right in first screen; phone: title, form, pillars */
+:root{color-scheme:dark;--bg:#16132a;--bg2:rgba(31,26,56,.72);--ink:#f4eee2;--mute:#bdb4cc;--line:#3d355e;--sand:#d9b47e;--rose:#eaa2b5;--aqua:#8fd6d2;--wood:#86ba8f;--fire:#e78672;--earth:#d9b47e;--metal:#ece5d2;--water:#77acdc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(140% 100% at 80% 0%,#2a1f4d 0%,#16132a 55%,#0d0b1c 100%) fixed var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+#cosmos{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+section,footer{position:relative;z-index:1}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif TC",serif;font-weight:600;line-height:1.2;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.6vw,54px);font-weight:900}
+h2{font-size:clamp(23px,3.2vw,32px);margin-bottom:.5em}
+h3{font-size:19px;margin-bottom:.3em;color:var(--sand)}
+p{margin:.5em 0}
+.lede{color:var(--mute);max-width:36em}
+.top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:26px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+input,select{font:16px "Noto Sans TC",sans-serif;color:var(--ink);background:rgba(10,8,24,.6);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.chk input{width:18px;height:18px}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink)}
+.seg input{position:absolute;opacity:0;width:1px}
+.seg label:has(input:checked){border-color:var(--rose);background:rgba(234,162,181,.14)}
+button{font:600 17px "Noto Sans TC",sans-serif;border:0;border-radius:99px;padding:13px 22px;cursor:pointer;color:#1a1430;background:linear-gradient(90deg,var(--sand),var(--rose))}
+button:hover{filter:brightness(1.08)}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--rose);font-size:15px}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,14px)}
+.pil{border-radius:999px 999px 18px 18px;padding:20px 6px 16px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line)}
+.pil.me{border-color:var(--sand);background:linear-gradient(180deg,rgba(217,180,126,.22),rgba(217,180,126,.04))}
+.pil.off{opacity:.35}
+.pil .lab{font-size:13.5px;color:var(--mute)}
+.pil .ch{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(40px,6.5vw,68px);line-height:1.1}
+.pil .gd{font-size:14px}
+.pil .yun{margin-top:6px;font-size:13.5px;color:var(--mute)}
+.sum{margin-top:14px;font-size:15px;color:var(--mute)}
+.els{display:grid;gap:8px}
+.el{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:15px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:14px}
+.tag{display:inline-block;font-size:13.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);margin:0 6px 6px 0}
+.big{font-family:"Noto Serif TC",serif;font-size:28px;font-weight:900}
+.lock{position:relative;overflow:hidden}
+.lock ul{columns:2;column-gap:24px;padding-left:1.1em;margin:.6em 0}
+.lock li{break-inside:avoid;margin:.25em 0}
+.cta{display:inline-block;text-decoration:none;font:600 17px "Noto Sans TC",sans-serif;border-radius:99px;padding:13px 24px;color:#1a1430;background:linear-gradient(90deg,var(--aqua),var(--rose));margin-top:10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.lock ul{columns:1}}
+@media(max-width:420px){.pillars{gap:6px}.pil{padding:16px 2px 12px}}
+
+.yrlist{display:grid;gap:8px}
+.yb{box-sizing:border-box;display:grid;grid-template-columns:5.6em 3.2em 5.4em minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--hair);border-radius:6px;background:rgba(18,14,38,.45);font-size:15px;line-height:1.7}
+.yb:hover{border-color:var(--gold)}
+.yb[aria-pressed=true]{border-color:var(--gold);background:rgba(227,196,143,.1)}
+.yb:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.yb .gz{font-family:"Noto Serif TC",serif;font-size:22px;font-weight:600;letter-spacing:.06em;line-height:1.2}
+.stars{color:var(--gold);letter-spacing:.08em;white-space:nowrap}
+.warn{color:var(--rose)}
+.good{color:var(--aqua)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));gap:10px;margin-top:12px}
+.mc{border:1px solid var(--hair);border-radius:6px;padding:12px 14px;background:rgba(18,14,38,.45);font-size:15px;line-height:1.7}
+.mc .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mc .h b{font-family:"Noto Serif TC",serif;font-size:18px;letter-spacing:.04em}
+@media(max-width:620px){.yb{grid-template-columns:4.6em minmax(0,1fr)}.yb .gz{grid-column:1}.yb .stars{grid-column:2;grid-row:1}.yb .t{grid-column:1/-1}.yb .y{grid-column:1/-1;grid-row:auto}}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;justify-content:center;padding:10px max(5vw,16px);background:rgba(13,11,28,.82);backdrop-filter:blur(8px);border-block:1px solid var(--hair)}
+.tabs button{background:transparent;color:var(--mute);border:1px solid transparent;border-radius:4px;padding:9px 18px;font-size:16px;letter-spacing:.1em}
+.tabs button[aria-selected=true]{color:#1a1430;background:var(--gold)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.glyph{font-family:"Noto Serif TC",serif;font-size:56px;line-height:1;color:var(--gold);text-shadow:0 0 24px rgba(227,196,143,.45)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:10px}
+.chip{border:1px solid var(--hair);border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.7;background:rgba(18,14,38,.45)}
+.chip.on{border-color:var(--gold);background:rgba(227,196,143,.1)}
+.chip b{font-family:"Noto Serif TC",serif;font-size:17px;letter-spacing:.06em}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--gold)}
+@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+.tabs{flex-wrap:wrap}
+.tabs button{padding:9px 14px}
+.tq{display:grid;gap:12px;max-width:640px}
+.spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.4vw,28px);margin-top:22px;max-width:760px}
+.slot{text-align:center}
+.slot .pos{color:var(--gold);letter-spacing:.12em;font-size:15px;margin-bottom:8px}
+.tc{all:unset;box-sizing:border-box;display:block;width:100%;aspect-ratio:3/5;perspective:900px;cursor:pointer}
+.tc:focus-visible{outline:2px solid var(--aqua);outline-offset:4px;border-radius:10px}
+.tc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.tc.up .in{transform:rotateY(180deg)}
+.tc .f,.tc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden}
+.tc .f{transform:rotateY(180deg)}
+.tc svg{width:100%;height:100%;display:block}
+.tc.rev .f svg{transform:rotate(180deg)}
+.tread{margin-top:10px;font-size:15px;text-align:left}
+.tread b{font-family:"Noto Serif TC",serif;font-size:18px;color:var(--gold)}
+.tsum{margin-top:22px}
+@media(max-width:520px){.spread{gap:8px}.slot .pos{font-size:13px}}
+#rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){#rgrid{grid-template-columns:minmax(0,1fr)}}
+.hearts{color:var(--rose);letter-spacing:.1em;font-size:20px}
+/* luxe pass */
+:root{--gold:#e3c48f;--hair:rgba(227,196,143,.32)}
+body{line-height:1.9;letter-spacing:.02em}
+h1{font-weight:600;letter-spacing:.08em;background:linear-gradient(180deg,#fff6e4 20%,#e3c48f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-weight:600;letter-spacing:.1em;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h2::after{content:"";flex:1 1 60px;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
+h2 .num{font-size:.62em;color:var(--gold);border:1px solid var(--hair);border-radius:50%;width:2.1em;height:2.1em;display:inline-grid;place-items:center;letter-spacing:0}
+h3{letter-spacing:.06em;font-weight:600;color:var(--gold)}
+.lede{letter-spacing:.04em}
+.alt{background:transparent}
+.card{position:relative;background:rgba(18,14,38,.6);border:1px solid var(--hair);border-radius:6px;padding:26px}
+.card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(227,196,143,.1);border-radius:3px;pointer-events:none}
+.pil{background:linear-gradient(180deg,rgba(40,30,80,.55),rgba(14,11,30,.55));border:1px solid var(--hair);outline:1px solid rgba(227,196,143,.12);outline-offset:5px}
+.pil.me{border-color:var(--gold);background:linear-gradient(180deg,rgba(227,196,143,.2),rgba(14,11,30,.5))}
+.pil .ch{font-weight:600;text-shadow:0 0 22px color-mix(in srgb,currentColor 45%,transparent)}
+.pil .lab{letter-spacing:.12em}
+.tag{border-color:var(--hair);border-radius:3px;letter-spacing:.04em}
+.dy{border-color:var(--hair);border-radius:6px;background:rgba(18,14,38,.45)}
+.dy.now{border-color:var(--gold);background:rgba(227,196,143,.08)}
+.dy b{color:var(--gold)}
+.dy .gz,.yr .n,.big{font-weight:600;letter-spacing:.06em}
+.yr{border-color:var(--hair);border-radius:6px;background:rgba(18,14,38,.45)}
+th,td{border-bottom-color:rgba(227,196,143,.16)}
+.band+.band{background-image:linear-gradient(90deg,transparent,var(--hair),transparent);background-size:min(70%,560px) 1px;background-repeat:no-repeat;background-position:top center}
+.el .bar,.bar{height:6px}
+button{background:var(--gold);color:#1a1430;border-radius:4px;letter-spacing:.12em}
+.cta{background:var(--gold);border-radius:4px;letter-spacing:.1em}
+input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,.55)}
+.seg label{border-radius:4px;border-color:var(--hair)}
+.seg label:has(input:checked){border-color:var(--gold);background:rgba(227,196,143,.12)}
+.guess{border-left-color:var(--gold)}
+#go .go-card h2{margin-bottom:8px}
+#go .go-q{display:grid;gap:8px;margin-top:18px}
+#go .go-l{font-weight:700;margin:0}
+#go .go-o{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:var(--ink);font:16px/1.6 "Noto Sans TC",sans-serif}
+#go .go-o:hover{border-color:var(--rose)}
+#go .go-o:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#go .go-o[aria-pressed="true"]{border-color:var(--rose);background:rgba(234,162,181,.16)}
+#go .go-ans{margin-top:18px;padding:16px 18px;border-radius:14px;border:1px solid var(--sand);background:rgba(217,180,126,.08)}
+#go .go-ans b{color:var(--sand)}
+#go .go-sky{width:100%;max-width:420px;display:block;margin:14px 0}
+#go .go-days{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#go .go-days li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+#go .go-days li.on{border-color:var(--aqua);background:rgba(143,214,210,.08)}
+#go .go-days label{display:contents;cursor:pointer}
+#go .go-days input{width:20px;height:20px;margin-top:4px;accent-color:var(--aqua)}
+#go .go-days small{color:var(--aqua);font-weight:700;display:block}
+</style>
+</head>
+<body>
+
+
+<canvas id="cosmos" aria-hidden="true"></canvas>
+
+<section class="band"><div class="wrap">
+<h1>星空下的命盤</h1>
+<p class="lede">輸入一次出生資料，看見你的四柱八字、星座、人類圖，還能算你和家人的關係、抽一次塔羅。</p>
+<div class="top">
+<div class="card">
+<form id="f">
+<label>國曆生日<input type="date" id="d" required min="1900-01-01" max="2100-12-31" value="1995-08-20"></label>
+<div class="row">
+<label>出生時間<input type="time" id="t" value="14:30"></label>
+<label>出生地<select id="city"></select></label>
+</div>
+<label class="chk"><input type="checkbox" id="nt">我不知道出生時間</label>
+<div class="seg" role="radiogroup" aria-label="性別">
+<label><input type="radio" name="g" value="0" checked>女生</label>
+<label><input type="radio" name="g" value="1">男生</label>
+</div>
+<button type="submit">開始排盤</button>
+<p class="err" id="err" hidden></p>
+<p class="note">照出生證明上的時間填就好，夏令時間會自動換算。出生地會影響星座的上升與人類圖的準確度。資料只在你的手機裡計算，不會上傳。</p>
+</form>
+</div>
+<div>
+<div class="pillars" id="pillars"></div>
+<p class="sum" id="sum"></p>
+</div>
+</div>
+</div></section>
+
+<nav class="tabs" id="tabs" hidden role="tablist">
+<button role="tab" data-t="bazi" aria-selected="true">四柱八字</button>
+<button role="tab" data-t="astro" aria-selected="false">星座</button>
+<button role="tab" data-t="hd" aria-selected="false">人類圖</button>
+<button role="tab" data-t="rel" aria-selected="false">關係</button>
+<button role="tab" data-t="tarot" aria-selected="false">塔羅</button>
+</nav>
+
+<section class="band" id="astro" data-tab="astro" hidden><div class="wrap">
+<h2>你的星座本命盤</h2>
+<p class="note" id="aNote"></p>
+<div class="trio" id="trio"></div>
+<h3 style="margin-top:26px">其他行星</h3>
+<div class="scroll"><table><thead><tr><th class="l">行星</th><th>星座</th><th>度數</th><th class="l">白話</th></tr></thead><tbody id="ptb"></tbody></table></div>
+<p class="note" style="margin-top:10px" id="elNote"></p>
+<h3 style="margin-top:26px">現在的星空運勢</h3>
+<p class="note">用太陽星座和上升星座各看一次，兩個都可以參考；上升通常更貼近生活上的事件。</p>
+<div class="grid" id="sky"></div>
+</div></section>
+
+<section class="band" id="hdp" data-tab="hd" hidden><div class="wrap">
+<h2>你的人類圖</h2>
+<p class="note" id="hNote"></p>
+<div class="grid" id="hdTop"></div>
+<h3 style="margin-top:26px">九大能量中心</h3>
+<p class="note">金框是「有定義」：你穩定散發的能量。沒框是「開放」：你會接收、放大別人的能量，也是你的智慧所在。</p>
+<div class="chips" id="cen"></div>
+<h3 style="margin-top:26px">你的通道（天賦組合）</h3>
+<div class="chips" id="chs"></div>
+<details><summary>看所有閘門與爻線</summary><div class="scroll"><table><thead><tr><th class="l">星體</th><th>個性（意識）</th><th>設計（潛意識）</th></tr></thead><tbody id="gtb"></tbody></table></div></details>
+</div></section>
+
+<section class="band" id="res" data-tab="bazi" hidden><div class="wrap">
+<div class="grid">
+<div class="card"><h3>你的本命：<span id="dmName"></span></h3><p id="dmText"></p></div>
+<div class="card"><h3>五行比例</h3><div class="els" id="els"></div><p class="note" id="lack" style="margin-top:10px"></p></div>
+<div class="card"><h3>能量強弱與幫你的五行</h3><p class="big" id="str"></p><p id="strText"></p></div>
+<div class="card"><h3>另一半與你的相處</h3><p id="sp"></p></div>
+<div class="card"><h3>你現在走的大運</h3><p class="big" id="dy"></p><p id="dyText"></p></div>
+<div class="card"><h3>今年的流年</h3><p class="big" id="ly"></p><p id="lyText"></p></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>你命中的特別星（神煞）</h3><div id="ss"></div></div>
+</div></section>
+
+<section class="band" id="fut" data-tab="bazi" hidden><div class="wrap">
+<h2>未來十年，每一年的提醒</h2>
+<p class="note">每一年分成「讚、穩、累」三種：讚的年放手衝，穩的年照步調走，累的年多休息、少硬拚。△ 是要留意的事，✦ 是好機會。</p>
+<div class="yrlist" id="yl"></div>
+<h3 style="margin-top:28px" id="mt"></h3>
+<p class="note">八字的月份以節氣換月，大約在每個國曆月的 4～8 號交接。</p>
+<div class="mgrid" id="mg"></div>
+</div></section>
+
+<section class="band" id="relp" data-tab="rel" hidden><div class="wrap">
+<h2>你和他的關係</h2>
+<p class="lede">輸入對方的生日，看你們兩個的能量怎麼互動，以及怎麼相處最舒服。孩子、伴侶、爸媽、朋友、同事都可以算。</p>
+<div class="top" style="margin-top:18px">
+<div class="card"><form id="rf">
+<label>他是你的<select id="rr"><option value="孩子">孩子</option><option value="伴侶">伴侶</option><option value="爸媽">爸爸或媽媽</option><option value="朋友">朋友</option><option value="同事">同事或合作夥伴</option></select></label>
+<label>對方的名字或暱稱（選填）<input type="text" id="rn" maxlength="12" placeholder="例：寶貝"></label>
+<label>對方國曆生日<input type="date" id="rd" required min="1900-01-01" max="2100-12-31" value="2019-12-07"></label>
+<div class="row"><label>出生時間<input type="time" id="rt" value="23:14"></label><label>出生地<select id="rc"></select></label></div>
+<label class="chk"><input type="checkbox" id="rnt">不知道對方出生時間</label>
+<button type="submit">看我們的關係</button>
+</form></div>
+<div id="rtop"></div>
+</div>
+<div class="grid" id="rgrid" style="margin-top:16px"></div>
+<div class="card" style="margin-top:14px" id="rtips"></div>
+</div></section>
+
+<section class="band" id="tarotp" data-tab="tarot" hidden><div class="wrap">
+<h2>星空塔羅</h2>
+<p class="lede">靜下來想一個問題，再依序翻開三張牌：過去的影響、現在的狀態、給你的建議。</p>
+<form id="tf" class="tq">
+<label>你想問什麼<input type="text" id="tq" maxlength="60" placeholder="例：我要怎麼跟孩子相處，他會更願意跟我說話？"></label>
+<div class="seg" role="radiogroup" aria-label="問題類型"><label><input type="radio" name="tt" value="0" checked>綜合</label><label><input type="radio" name="tt" value="2">感情</label><label><input type="radio" name="tt" value="3">工作</label><label><input type="radio" name="tt" value="4">金錢</label></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit">洗牌，抽三張</button></div>
+</form>
+<div class="spread" id="spread"></div>
+<div class="card tsum" id="tsum" hidden></div>
+<p class="note" style="margin-top:14px">使用 22 張大阿爾克那牌，正位與逆位各有意思；選好問題類型，解牌會針對感情、工作或金錢。塔羅是幫你整理思緒的鏡子，答案最後還是在你心裡。</p>
+</div></section>
+
+<section class="band" id="stuck" hidden><div class="wrap">
+<div class="card" style="border-color:var(--gold)">
+<h2>你的盤裡，藏著你為什麼一直拖</h2>
+<div id="stuckBody"></div>
+<p style="margin-top:14px"><a class="cta" href="../guide/">領一份免費的開始指南</a></p>
+<p class="note">不用想好才開始。從一件你平常就做得很順手的事，用一小時做出第一篇。</p>
+</div>
+</div></section>
+
+<section class="band" id="go" hidden><div class="wrap">
+<div class="card go-card">
+<h2>不用準備好，先做一件 5 分鐘的小事</h2>
+<p>三題就好，點完給你一個今天就能做的小任務。不用露臉、不用發出去，做完就算數。</p>
+<div class="go-q" data-q="stuck"><p class="go-l">1．你現在最卡的是哪一個？</p>
+<button type="button" class="go-o" data-v="idea">不知道自己有什麼可以分享</button>
+<button type="button" class="go-o" data-v="delay">想很久，一直沒有真的開始</button>
+<button type="button" class="go-o" data-v="shy">怕被看見、怕被認識的人說話</button></div>
+<div class="go-q" data-q="time"><p class="go-l">2．一天可以留給自己多久？</p>
+<button type="button" class="go-o" data-v="5">5 分鐘，真的很忙</button>
+<button type="button" class="go-o" data-v="30">30 分鐘左右</button>
+<button type="button" class="go-o" data-v="60">有一小時</button></div>
+<div class="go-q" data-q="good"><p class="go-l">3．哪一件事你平常做得最順手？</p>
+<button type="button" class="go-o" data-v="answer">回答別人的問題、給建議</button>
+<button type="button" class="go-o" data-v="photo">拍照、記錄生活</button>
+<button type="button" class="go-o" data-v="pick">比較、挑東西、找好物</button>
+<button type="button" class="go-o" data-v="care">照顧人、陪人聊天</button></div>
+<div class="go-ans" id="goAns" hidden aria-live="polite"></div>
+</div>
+
+<div class="card go-card" id="sky" style="margin-top:18px">
+<h2>7 天小宇宙挑戰</h2>
+<p>一天點亮一顆星，7 天連成你自己的星座。每個任務 5～10 分鐘，全程可以不露臉，進度存在你的手機裡，不用註冊。</p>
+<svg class="go-sky" viewBox="0 0 320 120" role="img" aria-label="已點亮的星星"><polyline id="skyLine" fill="none" stroke="var(--aqua)" stroke-width="1.2" stroke-dasharray="3 4"/><g id="skyStars"></g></svg>
+<ol class="go-days" id="goDays"></ol>
+<p class="note" id="skyDone" hidden>7 顆星都亮了！把這週你做的那一則傳到 LINE，我會本人回你。</p>
+<a class="cta" href="https://line.me/R/ti/p/@443zadmu">加 LINE，做完傳給我</a>
+<p class="note">LINE ID：@443zadmu，傳「挑戰第幾天」加上你做的東西就好。</p>
+</div>
+</div></section>
+
+<section class="band" id="more" hidden><div class="wrap">
+<div class="card lock" style="border-color:var(--rose)">
+<h2>想看完整的一生解讀？</h2>
+<p class="big" style="color:var(--gold)">NT$666</p>
+<p>以上是自動算出的簡版。完整版由 Ruby 親自為你逐項解讀，用白話寫成一份專屬星空命盤頁：</p>
+<ul>
+<li>八字詳細分析與格局</li><li>日柱深度分析</li><li>十星、十二運星、神煞全表</li><li>大運十年十年地看</li><li>財運與賺錢方式</li><li>感情、婚姻與相處</li><li>針對你現在煩惱的解析</li><li>你的貴人是誰、何時出現</li>
+</ul>
+<a class="cta" href="https://line.me/R/ti/p/@443zadmu">加 LINE 預約完整版</a>
+<p class="note">LINE ID：@443zadmu，傳「我要算完整版」並附上你的出生資料。</p>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><a href="../" style="color:var(--gold)">← 回到造自己的宇宙首頁</a></p>
+<p>排盤以節氣定月、立春換年、晚上 11 點換日。命理是傳統文化的參考，不是定論；日子怎麼過，還是你自己決定。</p>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.8/lunar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const ST='甲乙丙丁戊己庚辛壬癸',BR='子丑寅卯辰巳午未申酉戌亥',EL='木火土金水';
+const HID={子:'癸',丑:'己癸辛',寅:'甲丙戊',卯:'乙',辰:'戊乙癸',巳:'丙庚戊',午:'丁己',未:'己丁乙',申:'庚壬戊',酉:'辛',戌:'戊辛丁',亥:'壬甲'};
+const COL={木:'var(--wood)',火:'var(--fire)',土:'var(--earth)',金:'var(--metal)',水:'var(--water)'};
+const se=s=>EL[Math.floor(ST.indexOf(s)/2)];
+const be=b=>se(HID[b][0]);
+const TW={'伤':'傷','杀':'殺','财':'財','带':'帶','临':'臨','绝':'絕','养':'養','长':'長'};
+const tw=s=>s.replace(/./g,c=>TW[c]||c);
+const god=(dm,s)=>{const a=ST.indexOf(dm),b=ST.indexOf(s),r=(Math.floor(b/2)-Math.floor(a/2)+5)%5,same=a%2==b%2;return [['比肩','劫財'],['食神','傷官'],['偏財','正財'],['七殺','正官'],['偏印','正印']][r][same?0:1]};
+const DM={甲:['甲木・參天大樹','正直、有理想、愛照顧人，不喜歡被管。你像一棵往上長的樹，適合當領頭的人。人生課題是學會彎腰，柔軟一點走得更遠。'],乙:['乙木・花草藤蔓','柔軟、適應力強、有美感，懂得借力使力。你在哪裡都能長出自己的樣子。課題是相信自己也能獨立撐起一片天。'],丙:['丙火・太陽','熱情、大方、存在感強，天生適合被看見。你一出現，場子就亮了。課題是別燒太快，留一點給自己。'],丁:['丁火・燭光星火','細膩、溫暖、直覺很準，擅長一對一地陪伴別人。你是黑夜裡的那盞燈。課題是別太在意別人的眼光。'],戊:['戊土・高山','穩重、可靠、守信，給人很大的安全感。大家有事都會想到你。課題是別太固執，山也需要風吹過。'],己:['己土・田園','溫和、包容、很會照顧人，能把手上的資源慢慢養大。你像一片會長出東西的田。課題是別什麼都自己扛。'],庚:['庚金・刀劍礦石','果斷、講義氣、行動力強，說到做到。你是能開路的人。課題是說話留三分，鋒利也要有刀鞘。'],辛:['辛金・珠寶','精緻、有品味、自尊心強，很重視質感。你天生知道什麼是美的。課題是別太怕出錯，有瑕疵的寶石也會發光。'],壬:['壬水・江河大海','聰明、點子多、愛自由，適合往遠方走。你的格局比你以為的大。課題是專注，把水流引到同一個方向。'],癸:['癸水・雨露','敏感、想像力豐富，常常默默付出。你滋潤身邊的人卻不張揚。課題是把自己的感受說出來。']};
+const SP={比肩:'伴侶像朋友、像隊友，你們平起平坐、一起往前走。',劫財:'感情熱烈，也容易爭主導權，彼此都需要自己的空間。',食神:'相處輕鬆、重視生活品味，你很會疼人，也希望被寵。',傷官:'你對伴侶要求高、口直心快，學會溫柔地說，感情會更甜。',偏財:'異性緣好、出手大方，另一半常為你帶來資源與機會。',正財:'務實又顧家，重視承諾和經濟上的安全感。',七殺:'容易被強勢、有魄力的人吸引，關係有火花也有張力。',正官:'重視規矩與名分，嚮往穩定、被祝福的婚姻。',偏印:'你需要心靈相通，伴侶要懂你，也要給你獨處的時間。',正印:'你渴望被照顧與包容，理想的伴侶像家人一樣安心。'};
+const YR={比肩:'朋友與同伴變多，適合找夥伴一起做事，但錢要分清楚。',劫財:'競爭多、花費也多，敢衝是好事，合作記得白紙黑字。',食神:'才華輸出的時期，適合創作、分享、好好享受生活。',傷官:'想突破、表達欲強，適合做新嘗試，注意說話別太衝。',偏財:'容易有意外機會和人脈財，適合做生意、拓展新客源。',正財:'收入穩定、務實累積的時期，適合存錢、理財、打底。',七殺:'壓力和挑戰比較大，但每一關都是升級，記得照顧身體。',正官:'名分和責任上門，升遷、婚姻、被認可的機會變多。',偏印:'靈感強、想靜下來研究，適合進修、學專業或玄學。',正印:'貴人與長輩照顧你，適合學習、考證照、好好休養。'};
+const LACK={木:'少了計畫與成長的動力，多接近植物、綠色，早上安排運動。',火:'熱情和曝光比較少，多曬太陽，讓自己被看見。',土:'穩定感不足，建立固定作息，對你特別重要。',金:'決斷和界線比較弱，練習說「不」，白色金色是你的幸運色。',水:'錢和流動比較少，要靠才華去換，藍色黑色、親近水邊對你有幫助。'};
+const SS={天乙貴人:'一生容易遇到幫忙的人，卡關時總有人拉你一把。',文昌:'讀書、寫作、表達有天分，適合教學與文字工作。',驛馬:'命中多移動，出差、搬家、甚至跨國生活都很常見。',桃花:'人緣好、有魅力，走到哪裡都受歡迎。',華蓋:'有藝術、靈性與獨處的天分，適合做有個人風格的事。'};
+const TY={甲:'丑未',戊:'丑未',庚:'丑未',乙:'子申',己:'子申',丙:'亥酉',丁:'亥酉',辛:'寅午',壬:'卯巳',癸:'卯巳'};
+const WC={甲:'巳',乙:'午',丙:'申',丁:'酉',戊:'申',己:'酉',庚:'亥',辛:'子',壬:'寅',癸:'卯'};
+const grp=b=>'申子辰寅午戌巳酉丑亥卯未'.indexOf(b)>=0?Math.floor('申子辰寅午戌巳酉丑亥卯未'.indexOf(b)/3):-1;
+const MA='寅申亥巳',TH='酉卯午子',HG='辰戌丑未';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CH={子:'午',午:'子',丑:'未',未:'丑',寅:'申',申:'寅',卯:'酉',酉:'卯',辰:'戌',戌:'辰',巳:'亥',亥:'巳'};
+const HE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'酉',酉:'辰',巳:'申',申:'巳',午:'未',未:'午'};
+const XG=[['寅','巳'],['巳','申'],['申','寅'],['丑','戌'],['戌','未'],['未','丑'],['子','卯'],['卯','子']];
+const GH={甲:'己',己:'甲',乙:'庚',庚:'乙',丙:'辛',辛:'丙',丁:'壬',壬:'丁',戊:'癸',癸:'戊'};
+const AREA=['子女與未來計畫','自己與伴侶','工作與家人','長輩與大環境'];
+const MON={比肩:'適合找夥伴、一起做事',劫財:'花費變多，守好荷包',食神:'適合創作、分享、好好享受',傷官:'想突破，說話放軟一點',偏財:'機會財出現，多出去接觸人',正財:'穩穩地賺，適合整理帳目',七殺:'壓力比較大，照顧好身體',正官:'責任上門，也容易被認可',偏印:'適合進修、獨處充電',正印:'貴人照顧，適合休養與學習'};
+let CTX=null;
+const ZN='牡羊 金牛 雙子 巨蟹 獅子 處女 天秤 天蠍 射手 摩羯 水瓶 雙魚'.split(' ');
+const ZG='♈♉♊♋♌♍♎♏♐♑♒♓';
+const ZEL=['火','土','風','水','火','土','風','水','火','土','風','水'];
+const ZK=['直接、快、有衝勁','穩定、慢熱、重感受和實際','靈活、好奇、喜歡多線進行','溫柔、念舊、重視安全感','大方、熱情、有舞台魅力','細心、講究、追求實用','優雅、重視和諧與公平','深刻、專一、能看透本質','自由、樂觀、愛探索','務實、有計畫、耐得住','獨特、理性、走在別人前面','浪漫、直覺強、充滿想像'];
+const SUN=['你是點火的人，想到就做，喜歡當第一個。人生方向是勇敢開創，學會在衝之前多看一眼。','你要的是踏實、美好、看得見的成果。慢慢累積是你的天賦，人生方向是建立真正屬於你的安穩。','你腦袋轉得快、什麼都想知道，是天生的傳播者。人生方向是把好奇心變成能分享的內容。','你用照顧別人來表達愛，家是你的根。人生方向是打造一個讓人安心的地方，也記得照顧自己。','你天生帶光，被看見時最有活力。人生方向是用真誠的自己去溫暖別人，創作與表演都適合你。','你看得到別人沒注意的細節，喜歡把事情做好。人生方向是用專業與服務，讓生活變得更有秩序。','你懂美、懂分寸，擅長讓人和好。人生方向是在關係中找到平衡，也學會為自己做決定。','你感受很深，一旦投入就全心全意。人生方向是經歷蛻變，把看過的黑暗變成療癒別人的力量。','你需要遠方和意義，越自由越有靈感。人生方向是探索世界、追尋信念，再把看到的教給別人。','你有長遠的眼光和責任感，越老越有份量。人生方向是一步一步爬上自己選的山。','你和別人想得不一樣，這正是你的價值。人生方向是做自己、走新路，帶著一群人往未來走。','你的心很柔軟，容易感受到別人的情緒。人生方向是用藝術、陪伴或信仰，把愛流向世界。'];
+const MOON=['你情緒來得快去得也快，需要行動的自由。累的時候去動一動，比悶著好。','你需要穩定和舒服，好吃的、好摸的、熟悉的東西最能安撫你。','你需要聊天和新鮮感，把心事說出來、寫下來，心就會輕。','你需要被需要、被照顧，家和熟悉的人是你的避風港。','你需要被欣賞和肯定，一句真心的稱讚就能讓你亮起來。','你需要秩序感，把環境整理好、把事情列清楚，心就安定了。','你需要和諧的關係，爭吵最消耗你，美的環境能讓你平靜。','你需要深度的信任，情緒很深也很專一，需要能完全交心的人。','你需要空間和希望，出門走走、計畫一趟旅行就會充飽電。','你習慣把情緒收好、先做再說，需要被允許也可以軟弱。','你需要做自己的空間，喜歡有距離感的親密，朋友圈很重要。','你需要安靜和夢想的時間，音樂、水和獨處是你的充電方式。'];
+const ASC=['別人第一眼覺得你有活力、直接、好行動，常被推到前面帶頭。','別人第一眼覺得你溫和、穩重、有品味，給人安心感。','別人第一眼覺得你親切、好聊、反應快，看起來比實際年輕。','別人第一眼覺得你溫柔、好親近，像會照顧人的家人。','別人第一眼覺得你大方、亮眼、有氣場，很容易被記住。','別人第一眼覺得你乾淨、細心、可靠，做事讓人放心。','別人第一眼覺得你優雅、有禮、好相處，很有人緣。','別人第一眼覺得你神秘、有深度，眼神很有力量。','別人第一眼覺得你開朗、幽默、好自在，像個冒險家。','別人第一眼覺得你成熟、專業、有距離感，熟了才知道你很暖。','別人第一眼覺得你特別、有想法、和別人不一樣。','別人第一眼覺得你溫柔、夢幻、好像能懂別人的心。'];
+const PLN=[['Mercury','水星','想事情和說話的方式'],['Venus','金星','愛人、審美和花錢的方式'],['Mars','火星','行動和爭取的方式'],['Jupiter','木星','幸運和成長的方向'],['Saturn','土星','人生功課和慢慢成熟的地方']];
+const TYPE={生產者:['生命力最旺的建造者','你有源源不絕的能量，做喜歡的事可以做很久。最適合你的方式是「先等事情來找你，再用身體的反應決定」：心裡有「嗯！」的感覺就去做，沒有就放掉。做對了會覺得滿足，做錯了會覺得煩悶。'],顯示生產者:['又快又多元的實踐者','你有生產者的續航力，又有直接行動的速度，常常同時做好幾件事。適合「等身體有反應，做之前先告訴相關的人」。跳過步驟沒關係，那是你的效率；被卡住時會煩躁，那是在提醒你換方向。'],顯示者:['開路先鋒','你的能量是發起，一個念頭就能讓事情開始。最適合你的方式是「行動前先告知」，讓身邊的人有準備，阻力就會變小。做對了會覺得平靜，被控制時會憤怒。'],投射者:['看透系統的引導者','你很會看人、看系統，知道怎麼讓事情更有效率。最適合你的方式是「等被邀請」：被看見、被請教時，你的建議最有力量。被肯定時會覺得成功，硬推別人時會覺得苦澀。'],反映者:['社群的一面鏡子','你像月亮一樣反映身邊的環境，環境好你就發光。最適合你的方式是「大決定給自己一個月」，跟信任的人聊聊再定。待在對的地方會覺得驚喜，待錯地方會覺得失望。']};
+const AUTH={情緒型:'大事不要當下決定。你的情緒像波浪，高點時什麼都想答應，低點時什麼都想拒絕。睡一晚、甚至等幾天，等心情平穩還是想做，才是真的答案。',薦骨型:'相信肚子的第一反應。被問問題時，身體自然發出的「嗯／嗯哼」就是答案，不用想理由。',直覺型:'相信當下一閃而過的直覺，它只說一次、很小聲，常常跟安全和健康有關。','意志力型（顯示）':'問自己「我真的想要嗎？」，聽你說出口的話，心裡真正想要的才值得承諾。','意志力型（投射）':'問自己「這對我有好處嗎？」，你的意志力有限，只為真正想要的東西出力。',自我投射型:'把想法說給信任的人聽，邊說邊聽見自己的方向，聲音會告訴你答案。','環境型（無內在權威）':'到對的環境、找對的人聊聊，把想法說出來，答案在討論中浮現。',月亮週期:'給自己一個月，等月亮走一圈，在不同心情下都想清楚了再決定。'};
+const LINE=['研究者：需要打好底子、弄清楚才安心','探索天賦的隱士：需要獨處，常被別人叫出來做事','實驗者：從試錯中學習，跌倒是你的教材','人脈經營者：機會來自朋友圈，關係就是資源','救火隊：別人會把你當成解答，要說清楚你能做什麼','人生榜樣：前半生體驗，中年後成為別人的模範'];
+const CEN={頭頂:['靈感穩定，常有固定想研究的問題','容易被別人的問題吸引，記得不是每個問題都要你解'],邏輯:['想法有自己的一套，邏輯穩定','想法開放、能從很多角度看，不用急著定論'],喉嚨:['說話和表達有固定的風格，一開口就有份量','表達方式會隨場合變化，等對的時機開口最有效'],自我:['方向感清楚，知道自己是誰、要去哪','對環境敏感，待在對的地方、和對的人在一起很重要'],意志力:['意志力強，說到做到','不需要一直證明自己，承諾前先想想'],薦骨:['有持久的生命力，喜歡的事做很久也不累','能量來自他人，要懂得休息，不用跟別人比體力'],直覺:['直覺穩定，身體會保護你','容易感受別人的狀態，學會放下讓你不舒服的人事物'],情緒:['情緒有自己的節奏，是你做決定的時鐘','容易接收別人的情緒，學會分辨哪些是自己的'],根部:['抗壓性高，有自己的步調','容易被時間催促，提醒自己不用急']};
+const CHN={'1-8':'用個人風格做出示範','2-14':'掌握資源與方向的鑰匙','3-60':'在限制中帶來突變','4-63':'邏輯推理，找出答案','5-15':'跟著自然節奏走','6-59':'親密與連結','7-31':'天生的領導與影響力','9-52':'專注與定力','10-20':'活在當下的自我覺察','10-34':'忠於自己的力量','10-57':'直覺讓你活出自己','11-56':'用故事分享想法','12-22':'有感染力的表達','13-33':'傾聽與記錄','16-48':'把才華練到專精','17-62':'組織想法、說清楚','18-58':'追求更好的修正力','19-49':'敏感於人的需要，重原則','20-34':'忙碌又有魅力的行動力','20-57':'當下的直覺表達','21-45':'掌管資源的管理者','23-43':'獨特的洞見','24-61':'深思與靈感','25-51':'勇氣與冒險精神','26-44':'推銷與說服','27-50':'照顧與守護價值','28-38':'為意義而奮鬥','29-46':'全心投入就能成功','30-41':'對新體驗的渴望','32-54':'把企圖心變成事業','34-57':'本能的行動力','35-36':'從經驗中成長','37-40':'家庭與社群的承諾','39-55':'情緒與創作的豐富','42-53':'有始有終地完成循環','47-64':'把混亂想成畫面與答案'};
+
+// requires global Astronomy
+var AC=(function(){
+const A=Astronomy;
+const D2R=Math.PI/180,norm=x=>((x%360)+360)%360;
+function tzOffsetMin(tz,utcMs){const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});const p={};f.formatToParts(new Date(utcMs)).forEach(x=>p[x.type]=x.value);const asUtc=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second);return (asUtc-utcMs)/60000}
+function localToUtc(y,m,d,h,mi,tz){let g=Date.UTC(y,m-1,d,h,mi);let off=tzOffsetMin(tz,g);let u=g-off*60000;off=tzOffsetMin(tz,u);return new Date(g-off*60000)}
+function elon(body,t){if(body==='Moon')return norm(A.EclipticGeoMoon(t).lon);if(body==='Sun')return norm(A.SunPosition(t).elon);return norm(A.Ecliptic(A.GeoVector(body,t,true)).elon)}
+function trueNode(t){const dt=1/24;const p=x=>{const e=A.EclipticGeoMoon(x);const la=e.lat*D2R,lo=e.lon*D2R,r=e.dist;return[r*Math.cos(la)*Math.cos(lo),r*Math.cos(la)*Math.sin(lo),r*Math.sin(la)]};
+ const r1=p(t.AddDays(-dt)),r2=p(t.AddDays(dt)),r=p(t);const v=[r2[0]-r1[0],r2[1]-r1[1],r2[2]-r1[2]];const h=[r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]];return norm(Math.atan2(h[0],-h[1])/D2R)}
+function angles(t,lat,lon){const gst=A.SiderealTime(t);const ramc=norm(gst*15+lon)*D2R;const T=t.tt/36525;const eps=(23.4392911-0.0130042*T)*D2R;const phi=lat*D2R;
+ const asc=norm(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(eps)+Math.tan(phi)*Math.sin(eps)))/D2R);const mc=norm(Math.atan2(Math.sin(ramc),Math.cos(ramc)*Math.cos(eps))/D2R);return{asc,mc}}
+const BODIES=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+function natal(date,lat,lon){const t=A.MakeTime(date);const o={};BODIES.forEach(b=>o[b]=elon(b,t));o.Node=trueNode(t);Object.assign(o,angles(t,lat,lon));return o}
+const WHEEL=[41,19,13,49,30,55,37,63,22,36,25,17,21,51,42,3,27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60];
+function gateLine(l){const x=norm(l-302);const i=Math.floor(x/5.625);return{gate:WHEEL[i],line:Math.floor((x-i*5.625)/0.9375)+1}}
+const CENTERS={頭頂:[64,61,63],邏輯:[47,24,4,17,43,11],喉嚨:[62,23,56,35,12,45,33,8,31,20,16],自我:[1,13,25,46,2,15,10,7],意志力:[21,40,26,51],薦骨:[34,5,14,29,59,9,3,42,27],直覺:[48,57,44,50,32,28,18],情緒:[36,22,37,6,49,55,30],根部:[53,60,52,19,39,41,58,38,54]};
+const CH=[[1,8],[2,14],[3,60],[4,63],[5,15],[6,59],[7,31],[9,52],[10,20],[10,34],[10,57],[11,56],[12,22],[13,33],[16,48],[17,62],[18,58],[19,49],[20,34],[20,57],[21,45],[23,43],[24,61],[25,51],[26,44],[27,50],[28,38],[29,46],[30,41],[32,54],[34,57],[35,36],[37,40],[39,55],[42,53],[47,64]];
+const cOf=g=>Object.keys(CENTERS).find(c=>CENTERS[c].includes(g));
+function hd(date){const t=A.MakeTime(date);const sun=elon('Sun',t);
+ const dt=A.SearchSunLongitude(norm(sun-88),t.AddDays(-100),20);
+ const pos=x=>{const P={太陽:elon('Sun',x)};P.地球=norm(P.太陽+180);P.月亮=elon('Moon',x);P.北交=trueNode(x);P.南交=norm(P.北交+180);[['Mercury','水星'],['Venus','金星'],['Mars','火星'],['Jupiter','木星'],['Saturn','土星'],['Uranus','天王星'],['Neptune','海王星'],['Pluto','冥王星']].forEach(([b,n])=>P[n]=elon(b,x));const o={};for(const k in P)o[k]=gateLine(P[k]);return o};
+ const per=pos(t),des=pos(dt);const gates=new Set([...Object.values(per),...Object.values(des)].map(x=>x.gate));
+ const chans=CH.filter(([a,b])=>gates.has(a)&&gates.has(b));const def=new Set();chans.forEach(([a,b])=>{def.add(cOf(a));def.add(cOf(b))});
+ const adj={};def.forEach(c=>adj[c]=new Set());chans.forEach(([a,b])=>{const x=cOf(a),y=cOf(b);if(x!==y){adj[x].add(y);adj[y].add(x)}});
+ const comp=[];const seen=new Set();def.forEach(c=>{if(seen.has(c))return;const st=[c],cc=[];seen.add(c);while(st.length){const u=st.pop();cc.push(u);adj[u].forEach(v=>{if(!seen.has(v)){seen.add(v);st.push(v)}})}comp.push(cc)});
+ const conn=(a,b)=>comp.some(cc=>cc.includes(a)&&cc.includes(b));
+ const motorThroat=['薦骨','情緒','意志力','根部'].some(m=>def.has(m)&&conn(m,'喉嚨'));
+ let type;if(!def.size)type='反映者';else if(def.has('薦骨'))type=motorThroat?'顯示生產者':'生產者';else if(motorThroat)type='顯示者';else type='投射者';
+ let auth;if(type==='反映者')auth='月亮週期';else if(def.has('情緒'))auth='情緒型';else if(def.has('薦骨'))auth='薦骨型';else if(def.has('直覺'))auth='直覺型';else if(def.has('意志力'))auth=conn('意志力','喉嚨')?'意志力型（顯示）':'意志力型（投射）';else if(def.has('自我')&&conn('自我','喉嚨'))auth='自我投射型';else auth='環境型（無內在權威）';
+ const profile=per['太陽'].line+'/'+des['太陽'].line;const defn=['無定義','一分人','二分人','三分人','四分人'][comp.length];
+ return{type,auth,profile,defn,chans,def:[...def],per,des}}
+return{localToUtc,natal,hd,gateLine,norm,CENTERS}})();
+
+
+const CITY=[['台北',25.03,121.56,'Asia/Taipei'],['新北',25.01,121.46,'Asia/Taipei'],['基隆',25.13,121.74,'Asia/Taipei'],['桃園',24.99,121.30,'Asia/Taipei'],['新竹',24.80,120.97,'Asia/Taipei'],['苗栗',24.56,120.82,'Asia/Taipei'],['台中',24.15,120.67,'Asia/Taipei'],['彰化',24.08,120.54,'Asia/Taipei'],['南投',23.91,120.68,'Asia/Taipei'],['雲林',23.71,120.43,'Asia/Taipei'],['嘉義',23.48,120.45,'Asia/Taipei'],['台南',22.99,120.21,'Asia/Taipei'],['高雄',22.63,120.30,'Asia/Taipei'],['屏東',22.67,120.49,'Asia/Taipei'],['宜蘭',24.76,121.75,'Asia/Taipei'],['花蓮',23.99,121.60,'Asia/Taipei'],['台東',22.76,121.14,'Asia/Taipei'],['澎湖',23.57,119.58,'Asia/Taipei'],['金門',24.43,118.32,'Asia/Taipei'],['香港',22.32,114.17,'Asia/Hong_Kong'],['澳門',22.20,113.54,'Asia/Macau'],['北京',39.90,116.41,'Asia/Shanghai'],['上海',31.23,121.47,'Asia/Shanghai'],['廣州',23.13,113.26,'Asia/Shanghai'],['新加坡',1.35,103.82,'Asia/Singapore'],['吉隆坡',3.14,101.69,'Asia/Kuala_Lumpur'],['東京',35.68,139.69,'Asia/Tokyo'],['首爾',37.57,126.98,'Asia/Seoul'],['曼谷',13.76,100.50,'Asia/Bangkok'],['溫哥華',49.28,-123.12,'America/Vancouver'],['卡加利',51.05,-114.07,'America/Edmonton'],['多倫多',43.65,-79.38,'America/Toronto'],['蒙特婁',45.50,-73.57,'America/Toronto'],['洛杉磯',34.05,-118.24,'America/Los_Angeles'],['舊金山',37.77,-122.42,'America/Los_Angeles'],['紐約',40.71,-74.01,'America/New_York'],['倫敦',51.51,-0.13,'Europe/London'],['雪梨',-33.87,151.21,'Australia/Sydney'],['墨爾本',-37.81,144.96,'Australia/Melbourne'],['布里斯本',-27.47,153.03,'Australia/Brisbane'],['奧克蘭',-36.85,174.76,'Pacific/Auckland']];
+$('city').innerHTML=CITY.map((c,i)=>`<option value="${i}"${i==0?' selected':''}>${c[0]}</option>`).join('');
+
+function stdOff(tz,y){const o=m=>{const u=Date.UTC(y,m,15,12);const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});const p={};f.formatToParts(new Date(u)).forEach(x=>p[x.type]=x.value);return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-u)/60000};return Math.min(o(0),o(6))}
+const zs=l=>Math.floor(l/30),deg=l=>{const d=l%30;return `${Math.floor(d)}°${String(Math.floor((d%1)*60)).padStart(2,'0')}′`};
+function astro(u,c,noT){if(!window.Astronomy){$('aNote').textContent='星座程式載入中，請稍候再按一次排盤';return}
+ const N=AC.natal(u,c[1],c[2]);
+ $('aNote').textContent=noT?'不知道出生時間，所以不算上升星座；月亮一天會移動約 13 度，若剛好在換星座的邊界，可能會不準。':`出生地 ${c[0]}，依當地時間換算。`;
+ const card=(lab,l,txt)=>`<div class="card"><p class="note">${lab}</p><div style="display:flex;align-items:center;gap:14px"><span class="glyph">${ZG[zs(l)]}︎</span><div><div class="big">${ZN[zs(l)]}座</div><div class="note">${deg(l)}・${ZEL[zs(l)]}象</div></div></div><p>${txt[zs(l)]}</p></div>`;
+ $('trio').innerHTML=card('太陽：你是誰',N.Sun,SUN)+card('月亮：你需要什麼',N.Moon,MOON)+(noT?'<div class="card"><p class="note">上升：別人眼中的你</p><p>需要出生時間才能算上升星座。</p></div>':card('上升：別人眼中的你',N.asc,ASC));
+ $('ptb').innerHTML=PLN.map(([b,n,m])=>`<tr><th class="l">${n}</th><td>${ZN[zs(N[b])]}</td><td>${deg(N[b])}</td><td class="l" style="white-space:normal">${m}：${ZK[zs(N[b])]}</td></tr>`).join('');
+ const cnt={火:0,土:0,風:0,水:0};['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(b=>cnt[ZEL[zs(N[b])]]++);if(!noT)cnt[ZEL[zs(N.asc)]]++;
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const EX={火:'熱情行動',土:'踏實穩定',風:'思考溝通',水:'情感直覺'};
+ $('elNote').textContent=`你的星盤以${top[0][0]}象為主（${top.map(x=>x[0]+x[1]).join('、')}）：${EX[top[0][0]]}是你最自然的狀態。`+(top[3][1]==0?`${top[3][0]}象比較少，${EX[top[3][0]]}是你可以刻意練習的地方。`:'');
+ const HOUSE=['自己、外型與新開始','金錢、收入與自我價值','學習、溝通與兄弟姐妹','家庭、房子與內心安全感','戀愛、孩子、創作與玩樂','工作日常、健康與習慣','伴侶、合作與客戶','共同資源、深度關係與轉變','遠方、進修、出國與信念','事業、名聲與目標','朋友、社群與夢想','休息、療癒與獨處'];
+ const now=AC.natal(new Date(),0,0),hs=(pl,ref)=>(zs(pl)-zs(ref)+12)%12;
+ const sk=(lab,ref)=>{const j=hs(now.Jupiter,ref),t=hs(now.Saturn,ref);return `<div class="card"><h3>從${lab}看（${ZN[zs(ref)]}座）</h3><p><b class="good">幸運在：${HOUSE[j]}</b><br>木星現在走在你的第 ${j+1} 宮，這一塊最容易有好機會、貴人和擴張，放膽去做。</p><p><b class="warn">功課在：${HOUSE[t]}</b><br>土星在你的第 ${t+1} 宮，這裡需要耐心和紀律，慢慢做會打下很穩的基礎。</p></div>`};
+ $('sky').innerHTML=sk('太陽',N.Sun)+(noT?'':sk('上升',N.asc));
+ if(!noT){const jh=hs(N.Jupiter,N.asc);$('elNote').textContent+=` 你天生的木星在第 ${jh+1} 宮（${HOUSE[jh]}），這是你一輩子最容易被幸運眷顧的領域。`}
+}
+function hdRender(u,noT){if(!window.Astronomy)return;const H=AC.hd(u);try{stuck(H)}catch(e){}
+ $('hNote').textContent=noT?'不知道出生時間時以中午計算，月亮與爻線可能有誤差，類型通常不受影響。':'';
+ const pl=H.profile.split('/').map(Number);
+ $('hdTop').innerHTML=`<div class="card"><h3>類型</h3><p class="big">${H.type}</p><p class="note">${TYPE[H.type][0]}</p><p>${TYPE[H.type][1]}</p></div><div class="card"><h3>內在權威（做決定的方式）</h3><p class="big">${H.auth}</p><p>${AUTH[H.auth]}</p></div><div class="card"><h3>人生角色</h3><p class="big">${H.profile}</p><p><b>意識：</b>${LINE[pl[0]-1]}。<br><b>潛意識：</b>${LINE[pl[1]-1]}。</p></div><div class="card"><h3>定義</h3><p class="big">${H.defn}</p><p>${{無定義:'你沒有固定的能量迴路，對環境非常敏感。',一分人:'你的能量連成一片，自己就能消化事情，不太需要別人補位。',二分人:'你的能量分成兩塊，常會被能把兩塊接起來的人吸引，和人互動時特別有感覺。',三分人:'你的能量分成三塊，需要在不同的人和場合之間走動，才能把想法串起來。',四分人:'你的能量分成四塊，慢慢來、多換環境，會讓你更清楚。'}[H.defn]}</p></div>`;
+ $('cen').innerHTML=Object.keys(AC.CENTERS).map(c=>{const on=H.def.includes(c);return `<div class="chip${on?' on':''}"><b>${c}中心</b>　<span class="note">${on?'有定義':'開放'}</span><div>${CEN[c][on?0:1]}</div></div>`}).join('');
+ $('chs').innerHTML=H.chans.length?H.chans.map(([a,b])=>`<div class="chip on"><b>${a}-${b}</b><div>${CHN[a+'-'+b]}</div></div>`).join(''):'<p>你沒有完整的通道，是很少見的反映者設計。</p>';
+ $('gtb').innerHTML=Object.keys(H.per).map(k=>`<tr><th class="l">${k}</th><td>${H.per[k].gate}.${H.per[k].line}</td><td>${H.des[k].gate}.${H.des[k].line}</td></tr>`).join('')}
+
+const STUCK={生產者:['你在等「感覺對了」才動','你的能量要被點燃才會持續，但點燃你的通常不是計畫，而是有人問你、有事找上你。','先回應一件小事：今天有人問你什麼？就從那個題目做第一篇。'],顯示生產者:['你想做的太多，每件都開了頭','你很快，也很容易覺得「這個不對」就換下一個，結果每件都只做一半。','允許自己先做一個粗糙版本，跳步驟沒關係，發出去再修。'],顯示者:['你在等一個完整的計畫','你其實很會開始，但卡在「要先跟誰說」、「說了會不會被打槍」。','先公開說一句「我要開始做 ___ 了」，說出口你就會動。'],投射者:['你在等被看見，又不敢先讓人看見','你很會看別人哪裡可以更好，卻常常覺得自己還不夠格。','先分享你的觀察，讓懂你的人找到你，邀請就會出現。'],反映者:['你在等環境對了','換到對的地方、對的人身邊，你的動力會自己出現。','找一個陪你一起做的小圈子，比一個人硬撐有用得多。']};
+const AUTHS={情緒型:'加上你是情緒型：情緒高的時候想做很多、低的時候全部想放棄。不要用當下的心情判斷自己「是不是拖延」，給自己固定的時間做，跟心情脫鉤。',薦骨型:'加上你是薦骨型：你的身體知道答案。問自己「想不想做這個？」如果肚子沒反應，換一個題目，不是你懶。',直覺型:'加上你是直覺型：第一個念頭通常是對的，想太久反而會說服自己不要。'};
+function stuck(H){const T=STUCK[H.type];$('stuckBody').innerHTML=`<p class="big">${T[0]}</p><p>${T[1]}</p><p>${AUTHS[H.auth]||''}</p><p><b class="good">你的第一步：</b>${T[2]}</p>`;$('stuck').hidden=false;$('go').hidden=false}
+function showTab(t){document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);$('tabs').scrollIntoView({block:'start'})});
+
+/* ---- 關係 ---- */
+$('rc').innerHTML=CITY.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');$('rc').value='12';
+const SHENG={木:'火',火:'土',土:'金',金:'水',水:'木'},KE={木:'土',土:'水',水:'火',火:'金',金:'木'};
+const KID={木:'他像一棵小樹，需要空間長高。多讓他自己選、自己試，少說「不可以」，多說「你想怎麼做？」',火:'他像一團小火，需要被看見和讚美。給他舞台、陪他玩，情緒來時先抱抱再講道理。',土:'他像一塊溫暖的土，需要固定的作息和安全感。答應他的事要做到，變動前先預告。',金:'他像一塊小礦石，有自己的原則和自尊。講道理比命令有用，私下提醒比當眾說更好。',水:'他像一條小河，心思細、想像力豐富。多聽他說、陪他畫畫說故事，不要急著打斷。'};
+const REL={同:['同一國的','你們的本質很像，很懂彼此，也容易在同一個點上卡住、互不相讓。'],我生:['你是他的養分','你天生想照顧他、給他能量。小心給太多變成操心，留點空間讓他自己長。'],生我:['他是你的養分','他的存在會讓你充電、被支持。記得說謝謝，也讓他知道你也能照顧他。'],我剋:['你會想管他','你自然會想引導、要求他。用方法代替命令，關係會從緊張變成信任。'],剋我:['他會推你成長','他常讓你有壓力，但也逼你變得更好。把他的要求當成提醒，不是否定。']};
+const TIPS={孩子:{同:'用「我們一起」的語氣跟他說話，讓他覺得是隊友不是被管。',我生:'你很會照顧他，但試著每天留一段「不教他、只陪他」的時間。',生我:'他常常不自覺地療癒你，讓他知道「有你媽媽好開心」。',我剋:'你容易對他要求多，先肯定一件他做好的事，再說要改的。',剋我:'他是來教你放下控制的孩子，放手一點，他會給你驚喜。'},伴侶:{同:'你們像戰友，記得排一點只屬於兩個人的時間，不只是分工。',我生:'你付出很多，把需要說出口，不要等他猜。',生我:'他給你支持，記得也回應他的需要，關係才平衡。',我剋:'少一點糾正、多一點欣賞，他會更願意靠近你。',剋我:'他的直接可能讓你受傷，先確認他的出發點是為了這個家。'},爸媽:{同:'你們很像，所以更容易吵；換個時間再談，不要在氣頭上。',我生:'你常是照顧他的人，也記得照顧自己。',生我:'他是你的靠山，有事記得開口。',我剋:'你們的想法常不同，尊重他的方式，再說你的決定。',剋我:'他的要求來自擔心，跟他報告你的計畫，他會比較安心。'},朋友:{同:'你們聊得來，也要尊重彼此的不同選擇。',我生:'你常是給建議的那個，偶爾也讓他照顧你。',生我:'他帶給你好運和能量，是值得珍惜的朋友。',我剋:'你說話直，他會受傷，多問少評論。',剋我:'他會刺激你成長，聽聽他的意見。'},同事:{同:'分工要清楚，否則容易搶同一件事。',我生:'你適合帶他、教他，他會成為你的好幫手。',生我:'他是你的貴人型夥伴，合作會讓你更省力。',我剋:'你適合當主導的人，給他明確的目標就好。',剋我:'他會給你壓力，但能逼出你的實力，把規則講清楚。'}};
+const HDTIP={生產者:'他做喜歡的事會很有活力。想讓他做什麼，用「要不要？」問他，看他的反應，不要替他決定。',顯示生產者:'他動作快、喜歡同時做很多事，常常跳步驟。讓他先做，再一起修正。',顯示者:'他需要自由發起，最討厭被控制。請他「做之前先告訴你」，而不是事事問准。',投射者:'他需要被看見、被邀請。先肯定他、請他給意見，他會給你很棒的建議；也要讓他多休息。',反映者:'他很受環境影響，給他好的環境和充足的時間，大決定不要逼他馬上回答。'};
+function rel(e){e&&e.preventDefault();if(!CTX||!window.Astronomy)return;
+ const dv=$('rd').value;if(!dv)return;const [Y,M,D]=dv.split('-').map(Number);const noT=$('rnt').checked;const [h0,mi0]=noT?[12,0]:($('rt').value||'12:00').split(':').map(Number);
+ const c=CITY[+$('rc').value]||CITY[0];let u,h=h0,mi=mi0,BY=Y,BM=M,BD=D;
+ try{u=AC.localToUtc(Y,M,D,h0,mi0,c[3]);if(!noT){const sd=new Date(u.getTime()+stdOff(c[3],Y)*60000);h=sd.getUTCHours();mi=sd.getUTCMinutes();BY=sd.getUTCFullYear();BM=sd.getUTCMonth()+1;BD=sd.getUTCDate()}}catch(x){u=new Date(Date.UTC(Y,M-1,D,h0-8,mi0))}
+ const ec=Solar.fromYmdHms(BY,BM,BD,h,mi,0).getLunar().getEightChar();ec.setSect(1);
+ const R=$('rr').value,nm=$('rn').value.trim()||'他';
+ const a=CTX.dm,b=ec.getDayGan(),ea=se(a),eb=se(b);
+ const k=ea==eb?'同':SHENG[ea]==eb?'我生':SHENG[eb]==ea?'生我':KE[ea]==eb?'我剋':'剋我';
+ const az=CTX.P[1][2],bz=ec.getDayZhi(),ay=CTX.P[3][2],by=ec.getYearZhi();
+ let hz=3,zt='';
+ if(HE[az]==bz){hz++;zt=`你們的日支 ${az}${bz} 相合：相處起來有默契，常常不用多說就懂。`}
+ else if(CH[az]==bz){hz--;zt=`你們的日支 ${az}${bz} 相沖：生活節奏不同，容易為小事起摩擦，各退一步就好。`}
+ else if(XG.some(([p,q])=>p==az&&q==bz||p==bz&&q==az)){hz--;zt=`你們的日支 ${az}${bz} 相刑：說話容易刺到對方，語氣放軟最重要。`}
+ else zt='你們的日支沒有特別的合沖，相處靠的是彼此用心。';
+ if(HE[ay]==by)hz++;if(k=='生我'||k=='我生')hz++;
+ const N=AC.natal(u,c[1],c[2]),sa=zs(CTX.sun),sb=zs(N.Sun),EA=ZEL[sa],EB=ZEL[sb];
+ const good=EA==EB||[['火','風'],['土','水']].some(([p,q])=>(EA==p&&EB==q)||(EA==q&&EB==p));if(good)hz++;
+ const H=AC.hd(u);hz=Math.max(1,Math.min(5,hz));
+ $('rtop').innerHTML=`<div class="card"><p class="note">${esc(nm)}是你的${esc(R)}</p><p class="big">${REL[k][0]}</p><p class="hearts">${'♥'.repeat(hz)}${'♡'.repeat(5-hz)}</p><p>${REL[k][1]}</p><p class="note">你是${DM[a][0]}，${esc(nm)}是${DM[b][0]}。</p></div>`;
+ const ml=(x,y)=>{const p=ZEL[zs(x)],q=ZEL[zs(y)];return p==q?2:[['火','風'],['土','水']].some(([m,n])=>(p==m&&q==n)||(p==n&&q==m))?1:0};const NA=AC.natal(CTX.u,CTX.c[1],CTX.c[2]),mo=ml(NA.Moon,N.Moon),me=ml(NA.Mercury,N.Mercury);
+ const focus=R=='同事'?`<b>溝通（水星）</b>你的水星在${ZN[zs(NA.Mercury)]}，${esc(nm)}在${ZN[zs(N.Mercury)]}：${['你們想事情的方式不同，交代事情時寫清楚、講重點，誤會會少很多。','你們的思路可以互補，一個想大方向、一個抓細節，很適合分工。','你們很有默契，一講就通，開會討論特別有效率。'][me]}`:`<b>情緒（月亮）</b>你的月亮在${ZN[zs(NA.Moon)]}，${esc(nm)}在${ZN[zs(N.Moon)]}：${['你們安撫情緒的方式不一樣，他難過時先問「你要我陪你，還是讓你靜一靜？」','你們的情緒能互相補位，一個慌了另一個能穩住。','你們很能感受彼此的心情，常常不用說就知道對方怎麼了。'][mo]}`;
+$('rgrid').innerHTML=`<div class="card" style="grid-column:1/-1"><h3>最重要的相處關鍵</h3><p>${focus}</p></div><div class="card"><h3>${esc(nm)}的本質</h3><p>${esc(DM[b][1].replace(/你/g,nm))}</p></div><div class="card"><h3>日常相處</h3><p>${zt}</p></div><div class="card"><h3>星座</h3><p>你是${ZN[sa]}座（${EA}象），${esc(nm)}是${ZN[sb]}座（${EB}象）。${good?'你們的元素互相幫襯，聊天、做事都容易同步。':'你們的元素不同，一個想往東一個想往西，正好可以互補，但要多溝通。'}</p></div><div class="card"><h3>人類圖</h3><p>${esc(nm)}是<b>${H.type}</b>。${HDTIP[H.type]}</p></div>`;
+ $('rtips').innerHTML=`<h3>和${esc(nm)}相處的三個提醒</h3><ul><li>${TIPS[R][k]}</li>${R=='孩子'?`<li>${KID[eb]}</li>`:`<li>${good?'你們很容易玩在一起，一起出門、一起做一件事，感情會加溫。':'你們的步調不同，約定好時間和方式，比臨時說更順。'}</li>`}<li>他做決定的方式：${AUTH[H.auth]}</li></ul><p class="note">${noT?'沒有出生時間，人類圖與星座細節可能有誤差。':''}想問這段關係的具體問題，可以到「塔羅」分頁抽牌。</p>`}
+$('rf').addEventListener('submit',rel);
+
+/* ---- 塔羅 ---- */
+const TAROT=[['0','愚者','✧','新的開始。放下顧慮，勇敢跨出第一步，旅程會教你需要的東西。','太衝動或沒準備好。出發前再確認一下方向和安全。'],['I','魔術師','∞','你手上的資源已經夠了。現在就是動手的時候。','想得多做得少，或話說太滿。先做一件小事證明給自己看。'],['II','女祭司','☾','答案已經在你心裡。先安靜觀察，相信直覺。','忽略了心裡的聲音，或資訊還不夠。先別急著決定。'],['III','皇后','❀','豐盛、照顧與創造力。用溫柔滋養身邊的人和事。','付出太多忘了自己。先把自己照顧好，愛才流得出去。'],['IV','皇帝','♜','建立規則和秩序，負起責任，你能撐起局面。','控制太多或太固執。給別人一點空間，結構才會穩。'],['V','教皇','✠','向有經驗的人學習，或回到可靠的方法。','規矩綁住了你。是時候找出屬於自己的方式。'],['VI','戀人','♡','真心的連結與選擇。跟隨價值觀做決定。','猶豫、或彼此想要的不一樣。先對齊彼此的期待。'],['VII','戰車','➶','意志力會帶你前進，專注目標就能突破。','方向混亂或用力過猛。先停下來確定要去哪裡。'],['VIII','力量','∾','溫柔的堅持比硬碰硬更有力量。','自我懷疑或情緒失控。先安撫自己，再處理事情。'],['IX','隱者','✦','需要獨處沉澱，向內找答案。','把自己關太久了。出去走走，和信任的人聊聊。'],['X','命運之輪','☸','轉機來了，順著變化走。','時機還沒到，不要硬推，先做準備。'],['XI','正義','⚖','誠實面對，公平處理，種什麼因得什麼果。','覺得不公平，或逃避該負的責任。把事情攤開來談。'],['XII','吊人','⧖','換個角度看，暫停反而會看見新答案。','卡在原地太久，或白白犧牲。是時候做選擇了。'],['XIII','死神','☽','一段結束，是為了讓新的開始。','抗拒改變、捨不得放手。放下會比你想的輕鬆。'],['XIV','節制','⚱','慢慢調和、找到平衡，不急就是最好的速度。','失衡或做過頭。回到中間點，少一點、慢一點。'],['XV','惡魔','⛓','看見綁住你的習慣、慾望或關係模式。','你開始掙脫了。繼續往外走，不要回頭。'],['XVI','高塔','ϟ','突然的改變打掉舊東西，讓真相浮現。','改變被延後，或內心在動盪。與其等它倒，不如自己先調整。'],['XVII','星星','★','希望和療癒正在發生，相信未來。','暫時失去信心，你需要休息和一點鼓勵。'],['XVIII','月亮','☾','事情還不明朗，情緒容易起伏，別急著下結論。','迷霧正在散開，真相會慢慢清楚。'],['XIX','太陽','☀','快樂、坦白與成功，事情往好的方向走。','好事稍微延後，或樂觀過頭。保持笑容但踏實一點。'],['XX','審判','♫','聽見內心的召喚，是時候回應真正想做的事。','對自己太嚴格，或錯過時機。原諒自己，下一次會更好。'],['XXI','世界','◯','完成、圓滿，一個階段結束、下一段要開始。','差最後一步。把手上的事收好尾，再出發。']];
+const TD=[
+['開始・自由・信任','一個年輕人背著小包袱走向懸崖邊，抬頭看天，腳邊有隻小狗。他不是不知道危險，而是選擇相信。','心動就靠近，不用想太多；已有對象的人適合一起做新鮮事。','適合換跑道、試新專案，先做小規模的嘗試。','偶有意外之財，也容易衝動消費，大筆支出先等一天。'],
+['創造・資源・行動','魔術師一手指天一手指地，桌上放著四元素的工具，代表你需要的東西都在手邊。','主動表達、創造相處的機會，關係就會動起來。','你的能力足夠，把想法做成成品並說出來。','靠技能賺錢的好時機，可以開新的收入管道。'],
+['直覺・沉靜・祕密','女祭司坐在黑白兩根柱子中間，手拿卷軸，月亮在腳邊。真相藏在表面之下。','先觀察，別急著確認關係；有些話對方還沒準備好說。','適合研究、學習、做幕後規劃，暫時不用急著曝光。','先別投資看不懂的東西，多收集資訊。'],
+['豐盛・滋養・美感','皇后坐在麥田與森林間，身邊都是花草，象徵大地般的豐收與母性。','溫柔被愛的時期，適合談家庭、懷孕或同居。','創作、美感、照顧人的工作特別順，作品會被喜歡。','收入有成長，花在讓生活變美好的東西上很值得。'],
+['秩序・責任・權威','皇帝坐在石頭寶座上，背後是堅硬的山。他用規則守護自己的領土。','穩定可靠的關係，但別把伴侶當下屬管。','適合建立制度、當主管、把流程定下來。','理財要有紀律，做預算、定目標就會累積。'],
+['學習・傳承・信念','教皇對兩位弟子傳授智慧，代表老師、傳統和可靠的方法。','適合認真交往、見家長；也可能需要長輩的祝福。','跟有經驗的人學習，或去上課、考證照。','穩健的理財方式比較適合你，不追高風險。'],
+['選擇・連結・真心','天使在一對男女上方祝福，畫面裡有一個需要用心做的選擇。','真心相愛的牌，但要確認雙方想要的是同一件事。','遇到合作夥伴或兩個選項，選跟你價值觀一致的。','錢的事要和伴侶或夥伴一起討論，共同決定。'],
+['意志・前進・勝利','戰士駕著由黑白兩隻獸拉的戰車，靠意志力讓兩股力量往同一個方向。','主動追求會有結果，但別把感情當比賽。','目標明確就衝，適合搬遷、出差、拿下案子。','積極爭取收入，但避免為了贏而亂花。'],
+['勇氣・溫柔・自制','一位女子溫柔地合上獅子的嘴，真正的力量是不用蠻力。','用耐心和包容化解衝突，關係會更深。','面對難搞的人或事，柔軟的堅持最有效。','控制衝動消費，慢慢存會比急著賺更穩。'],
+['獨處・智慧・沉澱','隱者提著燈站在雪山上，照亮的只是腳下一步，但已足夠。','需要自己的空間，單身也很好；想清楚再投入。','適合專精一項技能、做研究，或暫停一下想方向。','先守住現有的，暫時不適合擴張。'],
+['轉機・循環・時運','巨大的輪子在空中轉動，有人上有人下，提醒你一切都在變。','緣分來了，可能是突然的相遇或關係的轉折。','機會窗口打開，順勢而為；時機一過就要等下一輪。','財運有起伏，好的時候記得存起來。'],
+['公平・真相・責任','正義女神一手拿劍一手拿天秤，代表誠實與因果。','關係需要平衡，付出和收穫要對等，該談的就談清楚。','合約、法律、文件相關的事情會有公平結果。','帳目要清楚，借貸、合夥寫成文字。'],
+['等待・換位・放下','一個人倒吊在樹上，表情卻很平靜，他從顛倒的角度看見新的世界。','暫時卡住，先別逼對方表態，換位思考。','計畫延遲時，正好重新檢查方向。','先暫停大筆投資，等情勢明朗。'],
+['結束・轉化・重生','騎著白馬的骷髏走過，遠方太陽正在升起。舊的結束，新的才能開始。','一段關係或一種相處模式結束，迎來新的階段。','離職、轉型、結束舊專案的時候到了。','斷捨離，停掉不必要的支出。'],
+['平衡・調和・耐心','天使把水在兩個杯子間緩緩倒來倒去，一腳在水裡一腳在岸上。','慢慢磨合，彼此各讓一步，關係會越來越順。','整合資源、跨領域合作，步調穩定就好。','收支平衡，量入為出。'],
+['慾望・執著・束縛','惡魔腳下鎖著一對男女，但鏈子其實很鬆，他們隨時能離開。','吸引力很強，但要分辨是愛還是習慣與依賴。','小心被高薪或名利綁住，問自己真正想要什麼。','注意衝動購物、賭博式投資和債務。'],
+['巨變・揭露・突破','閃電擊中高塔，塔頂的皇冠被打落，人從塔上跌下。','突然的真相或衝突出現，雖然震撼但能讓關係更真實。','計畫突然被打亂，正是重建的機會。','留一筆緊急預備金，避免高風險操作。'],
+['希望・療癒・靈感','女子在星空下把水倒回池塘和大地，天上有一顆大星星。','受過的傷正在癒合，新的希望出現。','靈感豐富，適合創作、曝光、做長期計畫。','財運慢慢好轉，適合定下長期目標。'],
+['迷惘・直覺・不安','月亮下有一條小路通往遠方，兩隻狗對著月亮叫，水裡爬出小龍蝦。','對方的心意還看不清楚，先別亂猜，觀察行動。','資訊不完整，暫緩重要決定，小心誤會。','看不懂的投資先不要碰。'],
+['快樂・成功・坦白','孩子騎著白馬在大太陽下笑，背後是盛開的向日葵。','開心、公開、被祝福的關係，適合告白或公開。','努力被看見，成果亮眼，很適合曝光和發表。','財運明朗，可以小小獎勵自己。'],
+['覺醒・召喚・重新評估','天使吹響號角，人們從棺木中站起來回應召喚。','舊情或舊緣分可能回來，也是重新看待關係的時候。','聽見內心真正想做的事，可以做重要的人生決定。','檢視過去的財務決定，調整方向。'],
+['完成・圓滿・新循環','舞者在月桂花環中間跳舞，四角是四種守護的生物，代表一個完整的旅程。','關係到了圓滿的階段，可能有結婚或長期承諾。','完成一個大目標，適合出國、拓展到更大的舞台。','收成的時候，財務上會有階段性的成果。']];
+
+const POS=['過去的影響','現在的狀態','給你的建議'];
+const rnd=n=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(x){return Math.floor(Math.random()*n)}};
+const back='<svg viewBox="0 0 120 200"><defs><linearGradient id="tb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2158"/><stop offset="1" stop-color="#120e28"/></linearGradient></defs><rect width="120" height="200" rx="9" fill="url(#tb)"/><rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="#e3c48f" stroke-opacity=".7"/><rect x="11" y="11" width="98" height="178" rx="4" fill="none" stroke="#e3c48f" stroke-opacity=".25"/><circle cx="60" cy="100" r="26" fill="none" stroke="#e3c48f" stroke-opacity=".6"/><path d="M60 70 L64 96 L90 100 L64 104 L60 130 L56 104 L30 100 L56 96Z" fill="#e3c48f" fill-opacity=".8"/><circle cx="60" cy="40" r="2" fill="#e3c48f"/><circle cx="60" cy="160" r="2" fill="#e3c48f"/></svg>';
+const face=t=>`<svg viewBox="0 0 120 200"><defs><radialGradient id="tf${t[0]}" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#3b2d63"/><stop offset="1" stop-color="#140f2c"/></radialGradient></defs><rect width="120" height="200" rx="9" fill="url(#tf${t[0]})"/><rect x="6" y="6" width="108" height="188" rx="6" fill="none" stroke="#e3c48f" stroke-opacity=".8"/><text x="60" y="28" text-anchor="middle" fill="#e3c48f" font-family="Noto Serif TC,serif" font-size="14">${t[0]}</text><circle cx="60" cy="96" r="34" fill="#e3c48f" fill-opacity=".08" stroke="#e3c48f" stroke-opacity=".35"/><text x="60" y="110" text-anchor="middle" fill="#f4eee2" font-size="40">${t[2]}︎</text><text x="60" y="176" text-anchor="middle" fill="#f4eee2" font-family="Noto Serif TC,serif" font-size="17" letter-spacing="2">${t[1]}</text></svg>`;
+let DRAW=[];
+function deal(e){e&&e.preventDefault();const pool=[...Array(22).keys()];DRAW=[0,1,2].map(()=>{const i=pool.splice(rnd(pool.length),1)[0];return{c:TAROT[i],r:rnd(100)<30,open:false}});
+ $('tsum').hidden=true;
+ $('spread').innerHTML=DRAW.map((d,i)=>`<div class="slot"><div class="pos">${POS[i]}</div><button class="tc${d.r?' rev':''}" data-i="${i}" aria-label="翻開第 ${i+1} 張牌"><div class="in"><div class="b">${back}</div><div class="f">${face(d.c)}</div></div></button><div class="tread" id="tr${i}"></div></div>`).join('');
+ $('spread').querySelectorAll('.tc').forEach(b=>b.addEventListener('click',()=>flip(+b.dataset.i)))}
+function flip(i){const d=DRAW[i];if(d.open)return;d.open=true;const el=$('spread').querySelector(`.tc[data-i="${i}"]`);el.classList.add('up');el.setAttribute('aria-label',`${d.c[1]}${d.r?'逆位':'正位'}`);
+ const ix=TAROT.indexOf(d.c),D=TD[ix],tt=+(document.querySelector('input[name=tt]:checked')||{value:0}).value,TN=['','','感情','工作','金錢'];
+ $('tr'+i).innerHTML=`<b>${d.c[1]}</b>　<span class="note">${d.r?'逆位':'正位'}・${D[0]}</span><div>${d.r?d.c[4]:d.c[3]}</div>${tt?`<div style="margin-top:6px"><span class="${d.r?'warn':'good'}">${TN[tt]}：</span>${d.r?'這方面目前不太順，':''}${D[tt]}</div>`:''}<details style="margin-top:6px"><summary>看牌面在說什麼</summary><p class="note">${D[1]}</p>${tt?'':`<p class="note">感情：${D[2]}<br>工作：${D[3]}<br>金錢：${D[4]}</p>`}</details>`;
+ if(DRAW.every(x=>x.open)){const q=$('tq').value.trim(),rv=DRAW.filter(x=>x.r).length;
+  $('tsum').innerHTML=`<h3>整體來看</h3>${q?`<p class="note">你的問題：${esc(q)}</p>`:''}<p>${rv==0?'三張都是正位，能量很順，照著心裡的方向走就對了。':rv==1?'大致順利，只有一個地方需要多留意，就是那張逆位牌提到的事。':rv==2?'現在有些卡住的地方，先處理內在的不安，事情會慢慢鬆開。':'三張都是逆位，代表現在不是硬推的時候，先休息、整理，再重新出發。'}</p><p><b>故事線：</b>過去的「${DRAW[0].c[1]}」（${TD[TAROT.indexOf(DRAW[0].c)][0].split('・')[0]}）把你帶到現在的「${DRAW[1].c[1]}」（${TD[TAROT.indexOf(DRAW[1].c)][0].split('・')[0]}），接下來的關鍵是「${DRAW[2].c[1]}」：${DRAW[2].r?DRAW[2].c[4]:DRAW[2].c[3]}</p>${(()=>{let n=DRAW.reduce((a,x)=>a+TAROT.indexOf(x.c),0);while(n>21)n=String(n).split('').reduce((a,b)=>a+ +b,0);const Q=TAROT[n];return `<p><b>隱藏的主題牌：${Q[1]}</b><br><span class="note">把三張牌的數字加起來（超過 21 就把位數再相加），得到這次問題背後真正的課題。</span><br>${TD[n][0]}。${Q[3]}</p>`})()}<p class="note">想再問一次，可以換個問法重新洗牌。同一個問題一天問一次就好。</p>`;$('tsum').hidden=false}}
+$('tf').addEventListener('submit',deal);deal();try{if(CTX&&CTX.sun)rel()}catch(e){}
+
+let curTab='bazi';document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>curTab=b.dataset.t));
+
+function inter(z,P){const out=[];P.forEach((p,i)=>{if(!p[4])return;const b=p[2];
+ if(CH[z]==b)out.push(['w',`${AREA[i]}有變動（${z}${b}沖），可能搬遷、換跑道或意見不合，提早準備就好`]);
+ else if(HE[z]==b)out.push(['g',`${AREA[i]}有合作與好緣分（${z}${b}合）`]);
+ else if(XG.some(([a,c])=>a==z&&c==b))out.push(['w',`${AREA[i]}注意文件、合約與口角（${z}${b}刑）`]);
+ else if(i==1&&z==b)out.push(['w','舊的課題回來找你，適合整理、收尾']);});
+ return out}
+function rate(gz){const {fav,P,dm}=CTX;let r=3;if(fav.includes(se(gz[0])))r++;if(fav.includes(be(gz[1])))r++;
+ const day=P[1][2];if(CH[gz[1]]==day)r--;if(XG.some(([a,c])=>a==gz[1]&&c==day))r--;if(!fav.includes(se(gz[0]))&&!fav.includes(be(gz[1])))r--;return Math.max(1,Math.min(5,r))}
+const star=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function spec(z,u='年'){const {P,dm,yg}=CTX,o=[];if(TY[dm].includes(z)||TY[yg].includes(z))o.push(`貴人${u}，卡關時有人幫`);
+ [3,1].forEach(ri=>{const g=grp(P[ri][2]);if(g<0)return;if(MA[g]==z)o.push('驛馬動，適合出遠門、搬家、跨國計畫');if(TH[g]==z)o.push('桃花旺，人緣好、適合曝光')});return [...new Set(o)]}
+const LOVE={比肩:'像朋友般相處最舒服，單身的人容易在同好圈遇到對象。',劫財:'容易有競爭或拉扯，多給彼此空間，別為小事爭輸贏。',食神:'甜蜜放鬆的時期，一起吃好吃的、出去玩，感情升溫。',傷官:'說話容易太直，想抱怨前先深呼吸；也適合主動表白。',偏財:'人緣和異性緣都好，邀約變多，已有對象記得守好界線。',正財:'重視實際與承諾，適合一起規劃存錢、買房或家庭大事。',七殺:'容易被有魄力的人吸引，關係有火花也有壓力，慢慢來。',正官:'有被認真對待的感覺，適合談穩定關係、見家長。',偏印:'想要有自己的空間，對方要懂你；別把心事全藏起來。',正印:'被照顧、被包容的時期，家人和伴侶是你的避風港。'};
+const TIER=n=>n>=4?['讚','good']:n==3?['穩','']:['累','warn'];
+function years(){const {dm}=CTX,cy=new Date().getFullYear();
+ $('yl').innerHTML=Array.from({length:10},(_,k)=>{const y=cy+k,gz=Solar.fromYmd(y,6,1).getLunar().getYearInGanZhiByLiChun(),g=god(dm,gz[0]),gb=god(dm,HID[gz[1]][0]);
+  const it=inter(gz[1],CTX.P),sp=spec(gz[1]);
+  return `<div class="yb"><span class="y">${y}<br><span class="note">${g}・${gb}</span></span><span class="gz">${gz}</span><span class="stars"><b class="${TIER(rate(gz))[1]}">${TIER(rate(gz))[0]}</b> ${star(rate(gz))}</span><span class="t"><b>工作</b>　${YR[g]}<br><b>感情</b>　${LOVE[g]}${sp.map(x=>`<br><span class="good">✦ ${x}</span>`).join('')}${it.map(([c,x])=>`<br><span class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</span>`).join('')}</span></div>`}).join('');
+ months()}
+function months(){const {dm}=CTX,n=new Date();
+ $('mt').textContent='未來一年，每個月的提醒';
+ $('mg').innerHTML=Array.from({length:12},(_,k)=>{const dt=new Date(n.getFullYear(),n.getMonth()+k,20),yy=dt.getFullYear(),mm=dt.getMonth()+1,gz=Solar.fromYmd(yy,mm,20).getLunar().getMonthInGanZhiExact(),g=god(dm,gz[0]);
+  const it=inter(gz[1],CTX.P),sp=spec(gz[1],'月').slice(0,1);
+  return `<div class="mc"><div class="h"><b>${yy}・${mm} 月・${gz}</b><span class="stars"><b class="${TIER(rate(gz))[1]}">${TIER(rate(gz))[0]}</b> ${star(rate(gz))}</span></div><div><b>工作</b>　${MON[g]}</div><div><b>感情</b>　${LOVE[g].split('，')[0]}</div>${sp.map(x=>`<div class="good">✦ ${x}</div>`).join('')}${it.map(([c,x])=>`<div class="${c=='w'?'warn':'good'}">${c=='w'?'△':'✦'} ${x}</div>`).join('')}</div>`}).join('')}
+function run(){
+ $('err').hidden=true;
+ const dv=$('d').value;if(!dv){$('err').textContent='請先填生日';$('err').hidden=false;return}
+ const [Y,M,D]=dv.split('-').map(Number);const noT=$('nt').checked;
+ const [h0,mi0]=noT?[12,0]:($('t').value||'12:00').split(':').map(Number);
+ const c=CITY[+$('city').value]||CITY[0];let u=new Date(Date.UTC(Y,M-1,D,h0-8,mi0)),h=h0,mi=mi0;
+ try{u=AC.localToUtc(Y,M,D,h0,mi0,c[3]);if(!noT){const sd=new Date(u.getTime()+stdOff(c[3],Y)*60000);h=sd.getUTCHours();mi=sd.getUTCMinutes()}}catch(e){}
+ let BY=Y,BM=M,BD=D;if(!noT){const sd=new Date(Date.UTC(Y,M-1,D,h0,mi0)+(h*60+mi-h0*60-mi0)*60000);BY=sd.getUTCFullYear();BM=sd.getUTCMonth()+1;BD=sd.getUTCDate()}
+ const male=document.querySelector('input[name=g]:checked').value=='1';
+ let lunar,ec;
+ try{lunar=Solar.fromYmdHms(BY,BM,BD,h,mi,0).getLunar();ec=lunar.getEightChar();ec.setSect(1)}catch(e){$('err').textContent='這個日期無法排盤，請再確認';$('err').hidden=false;return}
+ const P=[['時柱',ec.getTimeGan(),ec.getTimeZhi(),ec.getTimeDiShi(),!noT],['日柱（你）',ec.getDayGan(),ec.getDayZhi(),ec.getDayDiShi(),true,1],['月柱',ec.getMonthGan(),ec.getMonthZhi(),ec.getMonthDiShi(),true],['年柱',ec.getYearGan(),ec.getYearZhi(),ec.getYearDiShi(),true]];
+ const dm=ec.getDayGan();
+ $('pillars').innerHTML=P.map(([lab,g,z,ds,on,me])=>on?`<div class="pil${me?' me':''}"><div class="lab">${lab}</div><div class="ch" style="color:${COL[se(g)]}">${g}</div><div class="gd">${me?'日主':god(dm,g)}</div><div class="ch" style="color:${COL[be(z)]}">${z}</div><div class="gd">${god(dm,HID[z][0])}</div><div class="yun">${tw(ds)}</div></div>`:`<div class="pil off"><div class="lab">${lab}</div><div class="ch">？</div><div class="gd">　</div><div class="ch">？</div><div class="gd">時辰不明</div><div class="yun">　</div></div>`).join('');
+ $('sum').textContent=`國曆 ${Y}/${M}/${D}${noT?'':` ${String(h0).padStart(2,'0')}:${String(mi0).padStart(2,'0')}`}・農曆${tw(lunar.getYearInGanZhiByLiChun())}年${tw(lunar.getMonthInChinese())}月${tw(lunar.getDayInChinese())}・${male?'男':'女'}命・${c[0]}`;
+ const w={木:0,火:0,土:0,金:0,水:0};const sw={木:0,火:0,土:0,金:0,水:0};
+ P.forEach(([,g,z,,on],i)=>{if(!on)return;w[se(g)]+=1;if(i!=1)sw[se(g)]+=1;[...HID[z]].forEach((s,k)=>{const v=[1,.5,.3][k]*(i==2?1.5:1);w[se(s)]+=[1,.5,.3][k];sw[se(s)]+=v})});
+ const mx=Math.max(...Object.values(w));
+ $('els').innerHTML=Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="el"><span style="color:${COL[k]}">${k}</span><span class="bar"><i style="width:${v/mx*100}%;background:${COL[k]}"></i></span><span>${v?v.toFixed(1):'沒有'}</span></div>`).join('');
+ const lacks=Object.keys(w).filter(k=>w[k]<.6);
+ $('lack').textContent=lacks.length?lacks.map(k=>`${w[k]?'偏少':'缺'}${k}：${LACK[k]}`).join(' '):'五行都有，分布算平均。';
+ const di=EL.indexOf(se(dm)),E=k=>EL[(di+k)%5];
+ const sup=sw[E(0)]+sw[E(4)],tot=Object.values(sw).reduce((a,b)=>a+b,0),r=sup/tot;
+ let lab,txt,fav;
+ if(r>.52){lab='能量偏強';fav=[E(1),E(2)].sort((a,b)=>w[a]-w[b]);txt='你的底子厚、主見強，適合把力量「用出去」：表達、創作、做事業。悶著不動反而容易卡住。'}
+ else if(r<.4){lab='能量偏弱';fav=[E(4),E(0)].sort((a,b)=>w[a]-w[b]);txt='你敏感、細膩、很能感受別人，靠學習、貴人和好夥伴，就能把自己放大好幾倍。'}
+ else{lab='五行中和';fav=Object.keys(w).sort((a,b)=>w[a]-w[b]).slice(0,2);txt='你能屈能伸，平衡感好，補上比較少的五行，會讓你更順。'}
+ $('str').textContent=lab;$('strText').innerHTML=esc(txt)+` 幫你的五行：${fav.map(k=>`<span class="tag" style="color:${COL[k]}">${k}</span>`).join('')}`;
+ $('dmName').textContent=DM[dm][0];$('dmText').textContent=DM[dm][1];
+ $('sp').textContent=`你的夫妻宮是「${god(dm,HID[ec.getDayZhi()][0])}」。`+SP[god(dm,HID[ec.getDayZhi()][0])];
+ const yun=ec.getLunar?null:null;
+ const now=new Date(),cy=now.getFullYear();
+ const dys=lunar.getEightChar().getYun(male?1:0).getDaYun();
+ const cur=dys.find(d=>d.getGanZhi()&&d.getStartYear()<=cy&&cy<=d.getEndYear());
+ if(cur){const gz=cur.getGanZhi();$('dy').textContent=`${gz}・${cur.getStartYear()}–${cur.getEndYear()+1}`;$('dyText').textContent=`這十年的主題是「${god(dm,gz[0])}」：`+YR[god(dm,gz[0])]}
+ else{const f=dys.find(d=>d.getGanZhi());$('dy').textContent='還沒起運';$('dyText').textContent=f?`第一步大運 ${f.getGanZhi()} 從 ${f.getStartYear()} 年開始。`:''}
+ const ny=Solar.fromYmd(cy,now.getMonth()+1,now.getDate()).getLunar().getYearInGanZhiByLiChun();
+ $('ly').textContent=`${cy}・${ny}`;$('lyText').textContent=`今年對你是「${god(dm,ny[0])}」年：`+YR[god(dm,ny[0])];
+ const br=P.map(p=>p[4]?p[2]:null),found=[];
+ br.forEach((b,i)=>{if(!b)return;if(TY[dm].includes(b)||TY[ec.getYearGan()].includes(b))found.push('天乙貴人');if(WC[dm]==b)found.push('文昌');
+  [3,1].forEach(ri=>{if(ri==i)return;const g=grp(br[ri]);if(g<0)return;if(MA[g]==b)found.push('驛馬');if(TH[g]==b)found.push('桃花');if(HG[g]==b)found.push('華蓋')})});
+ const uniq=[...new Set(found)];
+ $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
+ CTX={fav,P,dm,yg:ec.getYearGan()};years();
+ try{astro(u,c,noT);hdRender(u,noT);CTX.sun=AC.natal(u,c[1],c[2]).Sun;CTX.u=u;CTX.c=c;rel()}catch(e){console.error(e)}
+ try{window.skyAfter&&window.skyAfter(u,c,noT,{ZK})}catch(e){console.error(e)}
+ $('tabs').hidden=false;/* 收費區暫停：Ruby 12/5 要先全部免費 */showTab(curTab);
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
+$('nt').addEventListener('change',()=>{$('t').disabled=$('nt').checked});
+if(window.Solar&&window.Astronomy)run();else{$('err').textContent='排盤程式載入中，請稍候再按一次';$('err').hidden=false}
+
+const cv=$('cosmos'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,stars=[],dust=[],mets=[],t0=0,next=1000;
+const rs=()=>{const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.25,p:Math.random()*6.28,s:.6+Math.random()*1.8,c:Math.random()<.12?'#8fd6d2':Math.random()<.12?'#eaa2b5':Math.random()<.15?'#d9b47e':'#f4eee2'}));
+ dust=['rgba(120,80,190,','rgba(70,140,170,','rgba(200,110,150,','rgba(90,70,170,'].map(c=>({x:Math.random()*W,y:Math.random()*H,r:(.25+Math.random()*.3)*Math.max(W,H),c,v:(Math.random()-.5)*.012}))};
+let moon=null;const mk=()=>{const R=Math.max(34,Math.min(W,H)*.075),c=document.createElement('canvas'),S=R*6,d=Math.min(devicePixelRatio||1,2);c.width=S*d;c.height=S*d;const m=c.getContext('2d');m.scale(d,d);const g=m.createRadialGradient(S/2,S/2,R*.8,S/2,S/2,S/2);g.addColorStop(0,'rgba(255,236,200,.22)');g.addColorStop(1,'rgba(255,236,200,0)');m.fillStyle=g;m.fillRect(0,0,S,S);const b=m.createLinearGradient(S/2-R,S/2-R,S/2+R,S/2+R);b.addColorStop(0,'#fff7e6');b.addColorStop(1,'#e3c48f');const k=document.createElement('canvas');k.width=S*d;k.height=S*d;const q=k.getContext('2d');q.scale(d,d);q.fillStyle=b;q.beginPath();q.arc(S/2,S/2,R,0,6.283);q.fill();q.globalCompositeOperation='destination-out';q.beginPath();q.arc(S/2+R*.42,S/2-R*.18,R*.92,0,6.283);q.fill();m.setTransform(1,0,0,1,0,0);m.drawImage(k,0,0);moon={c,S}};
+const spawn=()=>{const L=Math.random()<.3,x=L?Math.random()*W*.5:W*(.3+Math.random()*.7),y=Math.random()*H*.45,a=L?.55+Math.random()*.3:Math.PI-.55-Math.random()*.3,sp=9+Math.random()*7;mets.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:55+Math.random()*35,len:120+Math.random()*120})};
+const frame=t=>{const dt=Math.min(t-t0,50);t0=t;cx.clearRect(0,0,W,H);
+ for(const d of dust){d.x+=d.v*dt;if(d.x<-d.r)d.x=W+d.r;if(d.x>W+d.r)d.x=-d.r;const g=cx.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r);g.addColorStop(0,d.c+'.16)');g.addColorStop(1,d.c+'0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ if(moon){const sc=W>760?1:.5;cx.globalAlpha=1;cx.drawImage(moon.c,W*(W>760?.86:.88)-moon.S*sc/2,(W>760?H*.13:44)-moon.S*sc/2,moon.S*sc,moon.S*sc)}for(const s of stars){const a=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s*.6));cx.globalAlpha=a;cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill();if(s.r>1.35){cx.globalAlpha=a*.35;cx.fillRect(s.x-s.r*3,s.y-.3,s.r*6,.6);cx.fillRect(s.x-.3,s.y-s.r*3,.6,s.r*6)}}
+ cx.globalAlpha=1;if(!still){next-=dt;if(next<=0){spawn();next=1800+Math.random()*3800}}
+ mets=mets.filter(m=>{m.life+=dt/16;m.x+=m.vx*dt/16;m.y+=m.vy*dt/16;const k=Math.sin(Math.PI*m.life/m.max),sp=Math.hypot(m.vx,m.vy),tx=m.x-m.vx/sp*m.len,ty=m.y-m.vy/sp*m.len,g=cx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,`rgba(255,250,235,${.95*k})`);g.addColorStop(.3,`rgba(143,214,210,${.45*k})`);g.addColorStop(1,'rgba(143,214,210,0)');cx.strokeStyle=g;cx.lineWidth=1.8;cx.beginPath();cx.moveTo(m.x,m.y);cx.lineTo(tx,ty);cx.stroke();cx.globalAlpha=k;cx.fillStyle='#fffaf0';cx.beginPath();cx.arc(m.x,m.y,1.8,0,6.283);cx.fill();cx.globalAlpha=1;return m.life<m.max});
+ if(!still)requestAnimationFrame(frame)};
+rs();mk();addEventListener('resize',()=>{rs();mk()});if(still)frame(0);else requestAnimationFrame(t=>{t0=t;frame(t)});
+}
+</script>
+
+<script>
+{
+const $g=id=>document.getElementById(id);
+const STUCK={idea:"你不是沒東西分享，只是太熟了，所以覺得「這也算嗎？」。算，而且別人正需要。",
+delay:"拖著不是因為懶，是因為第一步太大。我們把它切到 5 分鐘，小到沒有理由不做。",
+shy:"不想被看見也沒關係，我做銀樓直播的時候也沒露臉。今天這一步，連發出去都不用。"};
+const TASK={answer:"打開手機備忘錄，寫下 3 個別人最常問你的問題。只寫問題，不用寫答案。",
+photo:"從相簿挑 1 張最近拍的照片，在備忘錄寫一句：「拍這張的時候，我在想＿＿」。",
+pick:"寫下 1 樣你最近買了覺得「早知道就早點買」的東西，加一句為什麼。",
+care:"想 1 個你最近安慰過、或幫過的人，寫下你跟他說的那一句話。"};
+const TIME={"5":"5 分鐘就夠，做完今天就收工。","30":"做完還有時間的話，可以接著做下面挑戰的第 1 天。","60":"你的時間夠，做完可以一路做到挑戰第 2 天。"};
+const pick={};
+document.querySelectorAll('#go .go-q').forEach(q=>q.querySelectorAll('.go-o').forEach(o=>o.onclick=()=>{
+ q.querySelectorAll('.go-o').forEach(x=>x.setAttribute('aria-pressed',x===o));pick[q.dataset.q]=o.dataset.v;
+ if(pick.stuck&&pick.time&&pick.good){const a=$g('goAns');
+  a.innerHTML=`<p>${STUCK[pick.stuck]}</p><p style="margin-top:10px"><b>今天的 5 分鐘小任務</b><br>${TASK[pick.good]}</p><p style="margin-top:10px">${TIME[pick.time]}做完了，就到下面點亮第 1 顆星。</p>`;
+  if(a.hidden){a.hidden=false;a.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+}));
+const DAYS=["寫下 3 件別人常問你、或常找你幫忙的事。","從裡面挑 1 件，用手機拍一張跟它有關的照片（不用拍臉，拍手、拍桌面都可以）。","把那件事寫成 3 句話：發生什麼、你怎麼做、別人可以怎麼用。不用發。","把照片加上第 3 天那 3 句，發成一則限動。怕的話，先設成只給摯友看。","看看誰回了你、誰看了，挑一個人回一句話。","把同一件事改寫成一篇短短的脆文或貼文，換一個開頭。","回頭看這 7 天，把你最喜歡的那一則傳到 LINE 給我。"];
+const PTS=[[20,80],[65,45],[110,70],[155,28],[200,60],[250,38],[300,82]];
+const KEY='ruby-sky-7';let done=[];try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function draw(){const on=PTS.filter((p,i)=>done[i]);
+ $g('skyLine').setAttribute('points',on.map(p=>p.join(',')).join(' '));
+ $g('skyStars').innerHTML=PTS.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${done[i]?5:3}" fill="${done[i]?'var(--sand)':'var(--line)'}"/>`).join('');
+ document.querySelectorAll('#goDays li').forEach((li,i)=>li.classList.toggle('on',!!done[i]));
+ $g('skyDone').hidden=done.filter(Boolean).length<7}
+$g('goDays').innerHTML=DAYS.map((d,i)=>`<li><label><input type="checkbox" data-i="${i}"><span><small>第 ${i+1} 天</small>${d}</span></label></li>`).join('');
+$g('goDays').querySelectorAll('input').forEach(c=>{c.checked=!!done[c.dataset.i];c.onchange=()=>{done[c.dataset.i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}draw()}});
+draw();
+}
+</script>
+<script src="sky.js?v=1"></script>
+</body>
+</html>
