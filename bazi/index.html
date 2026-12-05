@@ -396,7 +396,7 @@ function run(){
  $('ss').innerHTML=uniq.length?uniq.map(k=>`<p><span class="tag" style="color:var(--aqua)">${k}</span>${SS[k]}</p>`).join(''):'<p>簡版查的五顆星（天乙、文昌、驛馬、桃花、華蓋）都沒有落在你的命盤，完整版會看更多細節。</p>';
  CTX={fav,P,dm,yg:ec.getYearGan()};years();
  try{astro(u,c,noT);hdRender(u,noT)}catch(e){console.error(e)}
- $('tabs').hidden=false;$('more').hidden=false;showTab(curTab);
+ $('tabs').hidden=false;/* 收費區暫停：Ruby 12/5 要先全部免費 */showTab(curTab);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();run();$('pillars').scrollIntoView({behavior:'smooth',block:'center'})});
 $('nt').addEventListener('change',()=>{$('t').disabled=$('nt').checked});
