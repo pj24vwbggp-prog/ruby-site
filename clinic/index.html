@@ -168,16 +168,17 @@ async function country(lat,lon){
 async function search(lat,lon){
   me=[lat,lon];initMap();map.setView(me,13);data=[];renderList();
   $("status").textContent=t("finding");country(lat,lon);
-  for(const r of[5,15,40]){
+  const EP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  async function ask(q){for(const u of EP){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const res=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal});clearTimeout(tm);if(res.ok)return await res.json()}catch(e){}}throw 0}
+  for(const r of[2,6,20]){
     R=r;const m=r*1000;
-    const q=`[out:json][timeout:25];(nwr["amenity"~"^(hospital|clinic|doctors|pharmacy)$"](around:${m},${lat},${lon});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](around:${m},${lat},${lon}););out center tags 300;`;
+    const q=`[out:json][timeout:18];(nwr["amenity"~"^(hospital|clinic|doctors|pharmacy)$"](around:${m},${lat},${lon});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](around:${m},${lat},${lon}););out center tags 150;`;
     try{
-      const res=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)});
-      if(!res.ok)throw 0;const j=await res.json();const seen=new Set();
+      const j=await ask(q);const seen=new Set();
       data=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{lat:la,lon:lo,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(lat,lon,la,lo)}})
         .filter(d=>{if(d.lat==null)return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
-      if(data.length>=8||r===40)break;
-    }catch(e){$("status").textContent=t("err");return}
+      if(data.length>=8&&data.some(d=>d.k==="hospital")||r===20)break;
+    }catch(e){if(data.length)break;$("status").textContent=t("err");return}
   }
   renderList();
   const s=shown();if(s.length){map.fitBounds(L_.latLngBounds(s.slice(0,12).map(d=>[d.lat,d.lon]).concat([me])),{padding:[24,24]})}
