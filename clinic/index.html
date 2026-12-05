@@ -46,6 +46,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .acts a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);min-height:36px}
 .note{font-size:13px;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}
+.lh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.lh summary{cursor:pointer;font-weight:600;min-height:28px}
+.icard{background:#fff;color:#111;border:3px solid var(--blue);border-radius:14px;padding:14px;font-size:20px;margin-top:8px}.icard b{font-size:26px;display:block}
 .status{font-size:14px;margin:6px 0;color:var(--soft)}
 h2{font-size:17px;margin:14px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -70,6 +72,7 @@ h2{font-size:17px;margin:14px 0 6px}
   <div class="tabs"><button id="tb_find" data-p="find"></button><button id="tb_tri" data-p="tri" class="ghost"></button><button id="tb_card" data-p="card" class="ghost"></button></div>
   <div class="sos" id="sos"></div>
   <div class="where" id="where"></div>
+  <details class="lh" id="lh"><summary id="lh_h"></summary><div id="lh_b"></div></details>
 
   <div id="p_find">
     <div class="bar">
@@ -104,6 +107,7 @@ h2{font-size:17px;margin:14px 0 6px}
 </div>
 <script src="i18n.js"></script>
 <script src="triage.js"></script>
+<script src="langhelp.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -124,6 +128,14 @@ function renderSos(){
   else h+=`<a href="tel:112"><b>112</b>${esc(t("unknown"))}</a>`;
   $("sos").innerHTML=h;
 }
+function renderLH(){
+  $("lh_h").textContent=tr(LH.ui.head);
+  const ll=CLANG[ctry]||"en",li=ix(ll);
+  let h=(LH.c[ctry]||[]).map(([k,tel,url])=>`<div class="acts">${tel?`<a href="tel:${encodeURIComponent(tel.replace(/[\s-]/g,""))}">📞 <span dir="ltr">${esc(tel)}</span></a>`:""}${url?`<a href="${url}" target="_blank" rel="noopener">🔗</a>`:""}<span class="meta" style="align-self:center">${esc(tr(LH.lab[k]))}</span></div>`).join("");
+  h+=`<p class="meta">${esc(tr(LH.ui.ask))}</p><div class="icard" dir="${RTL.includes(ll)?"rtl":"ltr"}" lang="${ll}">${esc(LH.ui.need[li])}<b>${esc(LANGS[ix(L)][1])}${ll!=="en"&&L!=="en"?" ("+esc(T.en.langName||LANGNAME_EN[L])+")":""}</b></div>`;
+  $("lh_b").innerHTML=h;
+}
+const LANGNAME_EN={zh:"Chinese (Mandarin)",en:"English",hi:"Hindi",es:"Spanish",fr:"French",ar:"Arabic",bn:"Bengali",pt:"Portuguese",ru:"Russian",ur:"Urdu",ja:"Japanese",ko:"Korean"};
 function setPage(p){page=p;["find","tri","card"].forEach(x=>{$("p_"+x).hidden=x!==p;$("tb_"+x).className=x===p?"":"ghost"});if(p==="find"&&map)setTimeout(()=>map.invalidateSize(),50)}
 function ui(){
   const h=document.documentElement;h.lang=L==="zh"?"zh-Hant":L;h.dir=RTL.includes(L)?"rtl":"ltr";
@@ -138,7 +150,7 @@ function ui(){
   $("t_show").textContent=t("show");$("t_priv").textContent=t("privacy");
   $("showLang").innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   $("showLang").value=CLANG[ctry]||L;
-  renderSos();renderList();renderPeople();
+  renderSos();renderLH();renderList();renderPeople();
   if(!me)$("status").textContent=t("start");
 }
 // ---- 找附近 ----
@@ -146,6 +158,7 @@ function kind(tg){const a=tg.amenity||"",h=tg.healthcare||"";if(a==="hospital"||
 const isPeds=tg=>/paediatric|pediatric/i.test((tg["healthcare:speciality"]||"")+" "+(tg.name||"")+" "+(tg["name:en"]||""))||/小児|小兒|兒科|儿科|소아/.test(tg.name||"");
 function dist(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return 6371*Math.hypot(x,y)}
 function nameOf(tg){return tg["name:"+L]||(L==="zh"?(tg["name:zh-Hant"]||tg["name:zh-TW"]||tg["name:zh"]):null)||tg.name||tg["name:en"]||t(kind(tg))}
+function langs(tg){return Object.keys(tg).filter(k=>/^language:[a-z]{2,3}$/.test(k)&&tg[k]==="yes").map(k=>k.slice(9)).join(" ")}
 function shown(){if(filter==="peds"){const p=data.filter(d=>d.pd);return p.length?p:data.filter(d=>d.k!=="pharmacy")}return data.filter(d=>filter==="all"||d.k===filter)}
 function renderList(){
   if(!me){$("list").innerHTML="";return}
@@ -157,27 +170,27 @@ function renderList(){
     const tg=d.tg,ph=(tg.phone||tg["contact:phone"]||"").split(";")[0],web=tg.website||tg["contact:website"]||"";
     const addr=[tg["addr:housenumber"],tg["addr:street"],tg["addr:city"]].filter(Boolean).join(" ");
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}`;
-    return `<div class="item"><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(t(d.k))}</span>${d.er?`<span class="tag er">${esc(t("er"))}</span>`:""}${d.pd?`<span class="tag pd">${esc(tr(TRI.ui.peds))}</span>`:""}<span dir="ltr">${d.km.toFixed(1)} ${esc(t("km"))}</span>${addr?" · "+esc(addr):""}</div>${tg.opening_hours?`<div class="meta">${esc(t("open"))}: <span dir="ltr">${esc(tg.opening_hours)}</span></div>`:""}<div class="acts"><a href="${nav}" target="_blank" rel="noopener">🧭 ${esc(t("nav"))}</a>${ph?`<a href="tel:${esc(ph.replace(/[^+\d]/g,""))}">📞 <span dir="ltr">${esc(ph)}</span></a>`:""}${/^https?:\/\//.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">🔗 ${esc(t("web"))}</a>`:""}</div></div>`}).join("");
+    return `<div class="item"><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(t(d.k))}</span>${d.er?`<span class="tag er">${esc(t("er"))}</span>`:""}${langs(tg)?`<span class="tag pd" title="${esc(tr(LH.ui.osm))}">🗣️ ${esc(langs(tg))}</span>`:""}${d.pd?`<span class="tag pd">${esc(tr(TRI.ui.peds))}</span>`:""}<span dir="ltr">${d.km.toFixed(1)} ${esc(t("km"))}</span>${addr?" · "+esc(addr):""}</div>${tg.opening_hours?`<div class="meta">${esc(t("open"))}: <span dir="ltr">${esc(tg.opening_hours)}</span></div>`:""}<div class="acts"><a href="${nav}" target="_blank" rel="noopener">🧭 ${esc(t("nav"))}</a>${ph?`<a href="tel:${esc(ph.replace(/[^+\d]/g,""))}">📞 <span dir="ltr">${esc(ph)}</span></a>`:""}${/^https?:\/\//.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">🔗 ${esc(t("web"))}</a>`:""}</div></div>`}).join("");
   $("status").textContent=data.length?t("found",{n:rows.length,r:R}):t("none",{r:R});
 }
 const L_=window.L;
 function initMap(){if(map)return;map=L_.map("map").setView([20,0],2);L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L_.layerGroup().addTo(map)}
 async function country(lat,lon){
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();renderLH();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
 }
 async function search(lat,lon){
   me=[lat,lon];initMap();map.setView(me,13);data=[];renderList();
   $("status").textContent=t("finding");country(lat,lon);
   const EP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
   async function ask(q){for(const u of EP){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const res=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal});clearTimeout(tm);if(res.ok)return await res.json()}catch(e){}}throw 0}
-  for(const r of[2,6,20]){
+  for(const r of[2,10,30]){
     R=r;const m=r*1000;
     const q=`[out:json][timeout:18];(nwr["amenity"~"^(hospital|clinic|doctors|pharmacy)$"](around:${m},${lat},${lon});nwr["healthcare"~"^(hospital|clinic|doctor|pharmacy)$"](around:${m},${lat},${lon}););out center tags 150;`;
     try{
       const j=await ask(q);const seen=new Set();
       data=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{lat:la,lon:lo,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(lat,lon,la,lo)}})
         .filter(d=>{if(d.lat==null)return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
-      if(data.length>=8&&data.some(d=>d.k==="hospital")||r===20)break;
+      if(data.length>=8&&data.some(d=>d.k==="hospital")||r===30)break;
     }catch(e){if(data.length)break;$("status").textContent=t("err");return}
   }
   renderList();
