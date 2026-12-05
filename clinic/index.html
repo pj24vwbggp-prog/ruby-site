@@ -234,8 +234,8 @@ async function geocode(v){
   if(!res.length){$("status").textContent=t("notfound");return}
   lastQ=v;
   res=res.filter((x,i)=>i===0||dist(+res[0].lat,+res[0].lon,+x.lat,+x.lon)>3);
-  if(res.length>1){$("cands").innerHTML=res.slice(0,5).map((x,i)=>`<button class="ghost" data-i="${i}">📍 ${esc(x.display_name)}</button>`).join("");$("cands").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=res[+b.dataset.i];$("cands").innerHTML="";search(+x.lat,+x.lon)}}
-  search(+res[0].lat,+res[0].lon);
+  if(res.length>1){$("cands").innerHTML=res.slice(0,5).map((x,i)=>`<button class="ghost" data-i="${i}">📍 ${esc(x.display_name)}</button>`).join("");$("cands").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=res[+b.dataset.i];$("cands").innerHTML="";search(+x.lat,+x.lon);$("where").textContent=t("where",{p:x.display_name})}}
+  search(+res[0].lat,+res[0].lon);$("where").textContent=t("where",{p:res[0].display_name});
 }
 // ---- 症狀分流 ----
 function triage(){
