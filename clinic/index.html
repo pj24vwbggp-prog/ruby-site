@@ -192,7 +192,7 @@ async function search(lat,lon){
     try{
       const j=await ask(q);if(my!==sid)return;const seen=new Set();
       data=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{lat:la,lon:lo,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(lat,lon,la,lo)}})
-        .filter(d=>{if(d.lat==null)return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
+        .filter(d=>{if(d.lat==null||/停止營業|已歇業|歇業|閉院|閉店|permanently closed|\(closed\)/i.test(d.tg.name||""))return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
       if(data.length>=5&&data.some(d=>d.k==="hospital"))break;
       if(r===5&&data.length){renderList();$("status").textContent+=" · "+t("finding")}
     }catch(e){if(my!==sid)return;if(data.length)break;$("status").textContent=t("err");return}
