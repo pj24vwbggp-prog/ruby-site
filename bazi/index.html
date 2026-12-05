@@ -264,6 +264,15 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 <p class="note" style="margin-top:14px">使用 22 張大阿爾克那牌，正位與逆位各有意思；選好問題類型，解牌會針對感情、工作或金錢。塔羅是幫你整理思緒的鏡子，答案最後還是在你心裡。</p>
 </div></section>
 
+<section class="band" id="stuck" hidden><div class="wrap">
+<div class="card" style="border-color:var(--gold)">
+<h2>你的盤裡，藏著你為什麼一直拖</h2>
+<div id="stuckBody"></div>
+<p style="margin-top:14px"><a class="cta" href="../guide/">領一份免費的開始指南</a></p>
+<p class="note">不用想好才開始。從一件你平常就做得很順手的事，用一小時做出第一篇。</p>
+</div>
+</div></section>
+
 <section class="band" id="more" hidden><div class="wrap">
 <div class="card lock" style="border-color:var(--rose)">
 <h2>想看完整的一生解讀？</h2>
@@ -381,13 +390,17 @@ function astro(u,c,noT){if(!window.Astronomy){$('aNote').textContent='星座程�
  $('sky').innerHTML=sk('太陽',N.Sun)+(noT?'':sk('上升',N.asc));
  if(!noT){const jh=hs(N.Jupiter,N.asc);$('elNote').textContent+=` 你天生的木星在第 ${jh+1} 宮（${HOUSE[jh]}），這是你一輩子最容易被幸運眷顧的領域。`}
 }
-function hdRender(u,noT){if(!window.Astronomy)return;const H=AC.hd(u);
+function hdRender(u,noT){if(!window.Astronomy)return;const H=AC.hd(u);try{stuck(H)}catch(e){}
  $('hNote').textContent=noT?'不知道出生時間時以中午計算，月亮與爻線可能有誤差，類型通常不受影響。':'';
  const pl=H.profile.split('/').map(Number);
  $('hdTop').innerHTML=`<div class="card"><h3>類型</h3><p class="big">${H.type}</p><p class="note">${TYPE[H.type][0]}</p><p>${TYPE[H.type][1]}</p></div><div class="card"><h3>內在權威（做決定的方式）</h3><p class="big">${H.auth}</p><p>${AUTH[H.auth]}</p></div><div class="card"><h3>人生角色</h3><p class="big">${H.profile}</p><p><b>意識：</b>${LINE[pl[0]-1]}。<br><b>潛意識：</b>${LINE[pl[1]-1]}。</p></div><div class="card"><h3>定義</h3><p class="big">${H.defn}</p><p>${{無定義:'你沒有固定的能量迴路，對環境非常敏感。',一分人:'你的能量連成一片，自己就能消化事情，不太需要別人補位。',二分人:'你的能量分成兩塊，常會被能把兩塊接起來的人吸引，和人互動時特別有感覺。',三分人:'你的能量分成三塊，需要在不同的人和場合之間走動，才能把想法串起來。',四分人:'你的能量分成四塊，慢慢來、多換環境，會讓你更清楚。'}[H.defn]}</p></div>`;
  $('cen').innerHTML=Object.keys(AC.CENTERS).map(c=>{const on=H.def.includes(c);return `<div class="chip${on?' on':''}"><b>${c}中心</b>　<span class="note">${on?'有定義':'開放'}</span><div>${CEN[c][on?0:1]}</div></div>`}).join('');
  $('chs').innerHTML=H.chans.length?H.chans.map(([a,b])=>`<div class="chip on"><b>${a}-${b}</b><div>${CHN[a+'-'+b]}</div></div>`).join(''):'<p>你沒有完整的通道，是很少見的反映者設計。</p>';
  $('gtb').innerHTML=Object.keys(H.per).map(k=>`<tr><th class="l">${k}</th><td>${H.per[k].gate}.${H.per[k].line}</td><td>${H.des[k].gate}.${H.des[k].line}</td></tr>`).join('')}
+
+const STUCK={生產者:['你在等「感覺對了」才動','你的能量要被點燃才會持續，但點燃你的通常不是計畫，而是有人問你、有事找上你。','先回應一件小事：今天有人問你什麼？就從那個題目做第一篇。'],顯示生產者:['你想做的太多，每件都開了頭','你很快，也很容易覺得「這個不對」就換下一個，結果每件都只做一半。','允許自己先做一個粗糙版本，跳步驟沒關係，發出去再修。'],顯示者:['你在等一個完整的計畫','你其實很會開始，但卡在「要先跟誰說」、「說了會不會被打槍」。','先公開說一句「我要開始做 ___ 了」，說出口你就會動。'],投射者:['你在等被看見，又不敢先讓人看見','你很會看別人哪裡可以更好，卻常常覺得自己還不夠格。','先分享你的觀察，讓懂你的人找到你，邀請就會出現。'],反映者:['你在等環境對了','換到對的地方、對的人身邊，你的動力會自己出現。','找一個陪你一起做的小圈子，比一個人硬撐有用得多。']};
+const AUTHS={情緒型:'加上你是情緒型：情緒高的時候想做很多、低的時候全部想放棄。不要用當下的心情判斷自己「是不是拖延」，給自己固定的時間做，跟心情脫鉤。',薦骨型:'加上你是薦骨型：你的身體知道答案。問自己「想不想做這個？」如果肚子沒反應，換一個題目，不是你懶。',直覺型:'加上你是直覺型：第一個念頭通常是對的，想太久反而會說服自己不要。'};
+function stuck(H){const T=STUCK[H.type];$('stuckBody').innerHTML=`<p class="big">${T[0]}</p><p>${T[1]}</p><p>${AUTHS[H.auth]||''}</p><p><b class="good">你的第一步：</b>${T[2]}</p>`;$('stuck').hidden=false}
 function showTab(t){document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);$('tabs').scrollIntoView({block:'start'})});
 
