@@ -120,7 +120,7 @@ function pickLang(){const s=ls.get("nc_lang",null);if(s&&T[s])return s;const n=(
 function nums(){return N[ctry]||(EU.includes(ctry)?["112","112"]:null)}
 function renderSos(){
   const n=nums();let h="";
-  if(n){h+=`<a href="tel:${n[0]}"><b>${n[0]}</b>${esc(t("emerg"))}</a>`;if(n[1]!==n[0])h+=`<a href="tel:${n[1]}"><b>${n[1]}</b>${esc(t("police"))}</a>`;if(n[2])h+=`<a class="alt" href="tel:${n[2].replace(/\s/g,"")}"><b>${n[2]}</b>${esc(t("advice"))}</a>`}
+  if(n){h+=`<a href="tel:${n[0]}"><b>${n[0]}</b>${esc(t("emerg"))}</a>`;if(n[1]!==n[0])h+=`<a href="tel:${n[1]}"><b>${n[1]}</b>${esc(t("police"))}</a>`;if(n[2])h+=`<a class="alt" href="tel:${encodeURIComponent(n[2].replace(/\s/g,""))}"><b>${n[2]}</b>${esc(t("advice"))}</a>`}
   else h+=`<a href="tel:112"><b>112</b>${esc(t("unknown"))}</a>`;
   $("sos").innerHTML=h;
 }
@@ -146,7 +146,7 @@ function kind(tg){const a=tg.amenity||"",h=tg.healthcare||"";if(a==="hospital"||
 const isPeds=tg=>/paediatric|pediatric/i.test((tg["healthcare:speciality"]||"")+" "+(tg.name||"")+" "+(tg["name:en"]||""))||/小児|小兒|兒科|儿科|소아/.test(tg.name||"");
 function dist(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return 6371*Math.hypot(x,y)}
 function nameOf(tg){return tg["name:"+L]||(L==="zh"?(tg["name:zh-Hant"]||tg["name:zh-TW"]||tg["name:zh"]):null)||tg.name||tg["name:en"]||t(kind(tg))}
-function shown(){return data.filter(d=>filter==="all"||(filter==="peds"?d.pd:d.k===filter))}
+function shown(){if(filter==="peds"){const p=data.filter(d=>d.pd);return p.length?p:data.filter(d=>d.k!=="pharmacy")}return data.filter(d=>filter==="all"||d.k===filter)}
 function renderList(){
   if(!me){$("list").innerHTML="";return}
   const rows=shown();
@@ -196,7 +196,7 @@ function triage(){
   const f=lv>=2?"hospital":lv===1?(kid?"peds":"clinic"):"pharmacy";
   const n=nums(),num=n?n[0]:"112";
   let acts=lv===3?`<a href="tel:${num}">📞 <span dir="ltr">${num}</span></a>`:"";
-  if(lv<3&&n&&n[2])acts+=`<a href="tel:${n[2].replace(/\s/g,"")}">☎️ ${esc(t("advice"))} <span dir="ltr">${esc(n[2])}</span></a>`;
+  if(lv<3&&n&&n[2])acts+=`<a href="tel:${encodeURIComponent(n[2].replace(/\s/g,""))}">☎️ ${esc(t("advice"))} <span dir="ltr">${esc(n[2])}</span></a>`;
   acts+=`<button id="triGo" class="ghost">${esc(tr(TRI.ui.find))}</button>`;
   $("triRes").innerHTML=`<div class="res r${lv}">${esc(tr(TRI.lv[3-lv]))}<div class="acts">${acts}</div></div>`;
   $("triGo").onclick=()=>{filter=f;[...$("filters").children].forEach(x=>x.classList.toggle("on",x.dataset.f===f));setPage("find");if(!me)locate();else renderList()};
