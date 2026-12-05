@@ -232,6 +232,7 @@ async function geocode(v){
   if(!res.length){try{const r=await fetch(`https://photon.komoot.io/api/?limit=5&q=${encodeURIComponent(v)}`);const j=await r.json();res=j.features.map(f=>({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],display_name:[f.properties.name,f.properties.housenumber,f.properties.street,f.properties.city,f.properties.state,f.properties.country].filter(Boolean).join(", ")}))}catch(e){}}
   if(!res.length){$("status").textContent=t("notfound");return}
   lastQ=v;
+  res=res.filter((x,i)=>i===0||dist(+res[0].lat,+res[0].lon,+x.lat,+x.lon)>3);
   if(res.length>1){$("cands").innerHTML=res.slice(0,5).map((x,i)=>`<button class="ghost" data-i="${i}">📍 ${esc(x.display_name)}</button>`).join("");$("cands").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=res[+b.dataset.i];$("cands").innerHTML="";search(+x.lat,+x.lon)}}
   search(+res[0].lat,+res[0].lon);
 }
