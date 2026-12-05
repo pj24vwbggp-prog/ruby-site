@@ -169,7 +169,7 @@ function merge(list){
     if(o){Object.assign(o.tg,d.tg);Object.assign(o,mk(o.lat,o.lon,o.tg))}else data.push(d)}
   data.sort((a,b)=>a.km-b.km);
 }
-function shown(){if(filter==="peds"){const p=data.filter(d=>d.pd);return p.length?p:data.filter(d=>d.k!=="pharmacy")}return data.filter(d=>filter==="all"||d.k===filter)}
+function shown(){if(filter==="peds"){return data.filter(d=>d.pd).concat(data.filter(d=>!d.pd&&d.k!=="pharmacy"))}return data.filter(d=>filter==="all"||d.k===filter)}
 const L_=window.L;
 function initMap(){if(map)return;map=L_.map("map").setView([20,0],2);L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L_.layerGroup().addTo(map)}
 function renderList(fit){
