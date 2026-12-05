@@ -48,6 +48,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{font-size:13px;color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}
 .lh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.lh summary{cursor:pointer;font-weight:600;min-height:28px}
 .icard{background:#fff;color:#111;border:3px solid var(--blue);border-radius:14px;padding:14px;font-size:20px;margin-top:8px}.icard b{font-size:26px;display:block}
+.big{display:block;width:100%;margin-top:14px;font-size:18px;padding:14px;background:var(--red)}
+#syms{max-height:260px;overflow:auto}
 .status{font-size:14px;margin:6px 0;color:var(--soft)}
 h2{font-size:17px;margin:14px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -69,29 +71,27 @@ h2{font-size:17px;margin:14px 0 6px}
   <select id="lang" aria-label="Language"></select>
 </header>
 <div class="wrap">
-  <div class="tabs"><button id="tb_find" data-p="find"></button><button id="tb_tri" data-p="tri" class="ghost"></button><button id="tb_card" data-p="card" class="ghost"></button></div>
+  <div class="tabs"><button id="tb_find" data-p="find"></button><button id="tb_card" data-p="card" class="ghost"></button></div>
   <div class="sos" id="sos"></div>
-  <div class="where" id="where"></div>
-  <details class="lh" id="lh"><summary id="lh_h"></summary><div id="lh_b"></div></details>
 
   <div id="p_find">
+    <h2 id="t_where"></h2>
     <div class="bar">
-      <button id="gps"></button>
+      <button id="gps" class="ghost"></button>
       <input id="q" type="search" autocomplete="off" enterkeyhint="search">
-      <button id="go" class="ghost"></button>
     </div>
-    <div class="filters" id="filters"></div>
+    <div class="where" id="where"></div>
+    <h2 id="t_opt"></h2>
+    <div class="chips" id="ages"></div>
+    <div class="chips" id="syms" style="margin-top:8px"></div>
+    <button id="big" class="big"></button>
+    <div id="triRes"></div>
     <div class="status" id="status"></div>
+    <div class="filters" id="filters"></div>
     <div id="map"></div>
     <div class="list" id="list"></div>
-  </div>
-
-  <div id="p_tri" hidden>
-    <h2 id="t_age"></h2><div class="chips" id="ages"></div>
-    <h2 id="t_sym"></h2><div class="chips" id="syms"></div>
-    <div style="margin-top:12px"><button id="t_check"></button></div>
-    <div id="triRes"></div>
     <div class="note" id="t_disc"></div>
+    <details class="lh" id="lh"><summary id="lh_h"></summary><div id="lh_b"></div></details>
   </div>
 
   <div id="p_card" hidden>
@@ -114,110 +114,136 @@ h2{font-size:17px;margin:14px 0 6px}
 const LK=LANGS.map(x=>x[0]),ix=l=>LK.indexOf(l);
 const N={us:["911","911"],ca:["911","911","811"],mx:["911","911"],gb:["999","999","111"],ie:["112","112"],au:["000","000","1800 022 222"],nz:["111","111","0800 611 116"],jp:["119","110","#7119"],kr:["119","112"],tw:["119","110"],cn:["120","110"],hk:["999","999"],mo:["999","999"],sg:["995","999"],my:["999","999"],th:["1669","191"],vn:["115","113"],ph:["911","911"],id:["118","110"],in:["112","112"],br:["192","190"],ar:["107","911"],cl:["131","133"],za:["10177","10111"],ae:["998","999"],sa:["997","999"],tr:["112","112"],il:["101","100"],eg:["123","122"],ru:["112","112"],ch:["144","117"],no:["113","112"]};
 const EU=["at","be","bg","hr","cy","cz","dk","ee","fi","fr","de","gr","hu","it","lv","lt","lu","mt","nl","pl","pt","ro","sk","si","es","se","is"];
-let L="zh",map,layer,me=null,ctry="",data=[],filter="all",R=5,page="find",age="kid",sel=new Set(),people=[],cur=0;
+const LANGNAME_EN={zh:"Chinese (Mandarin)",en:"English",hi:"Hindi",es:"Spanish",fr:"French",ar:"Arabic",bn:"Bengali",pt:"Portuguese",ru:"Russian",ur:"Urdu",ja:"Japanese",ko:"Korean"};
+let L="zh",map,layer,me=null,ctry="",data=[],filter="all",age="kid",sel=new Set(),people=[],cur=0,sid=0,lastQ="";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=(k,o={})=>((T[L]&&T[L][k])||T.en[k]||k).replace(/\{(\w)\}/g,(m,x)=>o[x]??m);
 const tr=a=>a[ix(L)]||a[1];
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const telh=n=>"tel:"+encodeURIComponent(String(n).replace(/[\s-]/g,""));
 function pickLang(){const s=ls.get("nc_lang",null);if(s&&T[s])return s;const n=(navigator.language||"en").toLowerCase();if(n.startsWith("zh"))return"zh";for(const k of LK)if(n.startsWith(k))return k;return"en"}
 function nums(){return N[ctry]||(EU.includes(ctry)?["112","112"]:null)}
 function renderSos(){
   const n=nums();let h="";
-  if(n){h+=`<a href="tel:${n[0]}"><b>${n[0]}</b>${esc(t("emerg"))}</a>`;if(n[1]!==n[0])h+=`<a href="tel:${n[1]}"><b>${n[1]}</b>${esc(t("police"))}</a>`;if(n[2])h+=`<a class="alt" href="tel:${encodeURIComponent(n[2].replace(/\s/g,""))}"><b>${n[2]}</b>${esc(t("advice"))}</a>`}
+  if(n){h+=`<a href="${telh(n[0])}"><b>${n[0]}</b>${esc(t("emerg"))}</a>`;if(n[1]!==n[0])h+=`<a href="${telh(n[1])}"><b>${n[1]}</b>${esc(t("police"))}</a>`;if(n[2])h+=`<a class="alt" href="${telh(n[2])}"><b>${esc(n[2])}</b>${esc(t("advice"))}</a>`}
   else h+=`<a href="tel:112"><b>112</b>${esc(t("unknown"))}</a>`;
   $("sos").innerHTML=h;
 }
 function renderLH(){
   $("lh_h").textContent=tr(LH.ui.head);
   const ll=CLANG[ctry]||"en",li=ix(ll);
-  let h=(LH.c[ctry]||[]).map(([k,tel,url])=>`<div class="acts">${tel?`<a href="tel:${encodeURIComponent(tel.replace(/[\s-]/g,""))}">📞 <span dir="ltr">${esc(tel)}</span></a>`:""}${url?`<a href="${url}" target="_blank" rel="noopener">🔗</a>`:""}<span class="meta" style="align-self:center">${esc(tr(LH.lab[k]))}</span></div>`).join("");
-  h+=`<p class="meta">${esc(tr(LH.ui.ask))}</p><div class="icard" dir="${RTL.includes(ll)?"rtl":"ltr"}" lang="${ll}">${esc(LH.ui.need[li])}<b>${esc(LANGS[ix(L)][1])}${ll!=="en"&&L!=="en"?" ("+esc(T.en.langName||LANGNAME_EN[L])+")":""}</b></div>`;
+  let h=(LH.c[ctry]||[]).map(([k,tel,url])=>`<div class="acts">${tel?`<a href="${telh(tel)}">📞 <span dir="ltr">${esc(tel)}</span></a>`:""}${url?`<a href="${url}" target="_blank" rel="noopener">🔗</a>`:""}<span class="meta" style="align-self:center">${esc(tr(LH.lab[k]))}</span></div>`).join("");
+  h+=`<p class="meta">${esc(tr(LH.ui.ask))}</p><div class="icard" dir="${RTL.includes(ll)?"rtl":"ltr"}" lang="${ll}">${esc(LH.ui.need[li])}<b>${esc(LANGS[ix(L)][1])}${L!=="en"?" ("+esc(LANGNAME_EN[L])+")":""}</b></div>`;
   $("lh_b").innerHTML=h;
 }
-const LANGNAME_EN={zh:"Chinese (Mandarin)",en:"English",hi:"Hindi",es:"Spanish",fr:"French",ar:"Arabic",bn:"Bengali",pt:"Portuguese",ru:"Russian",ur:"Urdu",ja:"Japanese",ko:"Korean"};
-function setPage(p){page=p;window.scrollTo(0,0);["find","tri","card"].forEach(x=>{$("p_"+x).hidden=x!==p;$("tb_"+x).className=x===p?"":"ghost"});if(p==="find"&&map)setTimeout(()=>map.invalidateSize(),50)}
+function setPage(p){window.scrollTo(0,0);["find","card"].forEach(x=>{$("p_"+x).hidden=x!==p;$("tb_"+x).className=x===p?"":"ghost"});if(p==="find"&&map)setTimeout(()=>map.invalidateSize(),50)}
 function ui(){
   const h=document.documentElement;h.lang=L==="zh"?"zh-Hant":L;h.dir=RTL.includes(L)?"rtl":"ltr";
   $("t_title").textContent=t("title");document.title=t("title");
-  $("tb_find").textContent=t("tabFind");$("tb_tri").textContent=tr(TRI.ui.tab);$("tb_card").textContent=t("tabCard");
-  $("gps").textContent=t("gps");$("q").placeholder=t("ph");$("go").textContent=t("go");$("note").textContent=t("note");
-  $("filters").innerHTML=["all","hospital","peds","clinic","pharmacy"].map(k=>`<button class="ghost ${filter===k?"on":""}" data-f="${k}">${esc(k==="peds"?tr(TRI.ui.peds):t(k))}</button>`).join("");
-  $("t_age").textContent=tr(TRI.ui.age);$("t_sym").textContent=tr(TRI.ui.sym);$("t_check").textContent=tr(TRI.ui.check);$("t_disc").textContent=tr(TRI.ui.disc);
+  $("tb_find").textContent=t("tabFind");$("tb_card").textContent=t("tabCard");
+  $("t_where").textContent=tr(TRI.ui.whereQ);$("t_opt").textContent=tr(TRI.ui.opt);$("big").textContent=tr(TRI.ui.big);
+  $("gps").textContent=t("gps");$("q").placeholder=t("ph");$("note").textContent=t("note");$("t_disc").textContent=tr(TRI.ui.disc);
+  renderFilters();
   $("ages").innerHTML=Object.keys(TRI.ages).map(k=>`<label><input type="radio" name="age" value="${k}" ${age===k?"checked":""}>${esc(tr(TRI.ages[k]))}</label>`).join("");
   $("syms").innerHTML=TRI.sx.map(s=>`<label class="l${s[0]}"><input type="checkbox" value="${s[1]}" ${sel.has(s[1])?"checked":""}>${esc(tr(s[2]))}</label>`).join("");
-  $("triRes").innerHTML="";
   $("t_show").textContent=t("show");$("t_priv").textContent=t("privacy");
   $("showLang").innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   $("showLang").value=CLANG[ctry]||L;
   renderSos();renderLH();renderList();renderPeople();
-  if(!me)$("status").textContent=t("start");
+  if(!me)$("status").textContent="";
 }
-// ---- 找附近 ----
+function renderFilters(){$("filters").innerHTML=me?["all","hospital","peds","clinic","pharmacy"].map(k=>`<button class="ghost ${filter===k?"on":""}" data-f="${k}">${esc(k==="peds"?tr(TRI.ui.peds):t(k))}</button>`).join(""):""}
+// ---- 資料 ----
 function kind(tg){const a=tg.amenity||"",h=tg.healthcare||"";if(a==="hospital"||h==="hospital")return"hospital";if(a==="pharmacy"||h==="pharmacy")return"pharmacy";return"clinic"}
 const isPeds=tg=>/paediatric|pediatric/i.test((tg["healthcare:speciality"]||"")+" "+(tg.name||"")+" "+(tg["name:en"]||""))||/小児|小兒|兒科|儿科|소아/.test(tg.name||"");
+const closed=n=>/停止營業|已歇業|歇業|閉院|閉店|permanently closed|\(closed\)/i.test(n||"");
+function langs(tg){return Object.keys(tg).filter(k=>/^language:[a-z]{2,3}$/.test(k)&&tg[k]==="yes").map(k=>k.slice(9)).join(" ")}
 function dist(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return 6371*Math.hypot(x,y)}
 function nameOf(tg){return tg["name:"+L]||(L==="zh"?(tg["name:zh-Hant"]||tg["name:zh-TW"]||tg["name:zh"]):null)||tg.name||tg["name:en"]||t(kind(tg))}
-function langs(tg){return Object.keys(tg).filter(k=>/^language:[a-z]{2,3}$/.test(k)&&tg[k]==="yes").map(k=>k.slice(9)).join(" ")}
+function mk(lat,lon,tg){return{lat,lon,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(me[0],me[1],lat,lon)}}
+function merge(list){
+  for(const d of list){if(d.lat==null||closed(d.tg.name))continue;
+    const o=data.find(x=>(x.tg.name&&x.tg.name===d.tg.name&&Math.abs(x.lat-d.lat)<.003&&Math.abs(x.lon-d.lon)<.003));
+    if(o){Object.assign(o.tg,d.tg);Object.assign(o,mk(o.lat,o.lon,o.tg))}else data.push(d)}
+  data.sort((a,b)=>a.km-b.km);
+}
 function shown(){if(filter==="peds"){const p=data.filter(d=>d.pd);return p.length?p:data.filter(d=>d.k!=="pharmacy")}return data.filter(d=>filter==="all"||d.k===filter)}
-function renderList(){
+const L_=window.L;
+function initMap(){if(map)return;map=L_.map("map").setView([20,0],2);L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L_.layerGroup().addTo(map)}
+function renderList(fit){
+  renderFilters();
   if(!me){$("list").innerHTML="";return}
   const rows=shown();
   layer.clearLayers();
   L_.circleMarker(me,{radius:9,color:"#fff",weight:3,fillColor:"#24212b",fillOpacity:1}).addTo(layer);
-  rows.forEach(d=>{const c=d.k==="hospital"?"#d64545":d.k==="pharmacy"?"#2f8a5b":"#2f6db3";L_.circleMarker([d.lat,d.lon],{radius:8,color:"#fff",weight:2,fillColor:c,fillOpacity:1}).bindPopup(esc(d.name)).addTo(layer)});
+  rows.slice(0,80).forEach(d=>{const c=d.k==="hospital"?"#d64545":d.k==="pharmacy"?"#2f8a5b":"#2f6db3";L_.circleMarker([d.lat,d.lon],{radius:8,color:"#fff",weight:2,fillColor:c,fillOpacity:1}).bindPopup(esc(d.name)).addTo(layer)});
   $("list").innerHTML=rows.slice(0,60).map(d=>{
     const tg=d.tg,ph=(tg.phone||tg["contact:phone"]||"").split(";")[0],web=tg.website||tg["contact:website"]||"";
-    const addr=[tg["addr:housenumber"],tg["addr:street"],tg["addr:city"]].filter(Boolean).join(" ");
+    const addr=tg._addr||[tg["addr:housenumber"],tg["addr:street"],tg["addr:city"]].filter(Boolean).join(" ");
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lon}`;
-    return `<div class="item"><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(t(d.k))}</span>${d.er?`<span class="tag er">${esc(t("er"))}</span>`:""}${langs(tg)?`<span class="tag pd" title="${esc(tr(LH.ui.osm))}">🗣️ ${esc(langs(tg))}</span>`:""}${d.pd?`<span class="tag pd">${esc(tr(TRI.ui.peds))}</span>`:""}<span dir="ltr">${d.km.toFixed(1)} ${esc(t("km"))}</span>${addr?" · "+esc(addr):""}</div>${tg.opening_hours?`<div class="meta">${esc(t("open"))}: <span dir="ltr">${esc(tg.opening_hours)}</span></div>`:""}<div class="acts"><a href="${nav}" target="_blank" rel="noopener">🧭 ${esc(t("nav"))}</a>${ph?`<a href="tel:${esc(ph.replace(/[^+\d]/g,""))}">📞 <span dir="ltr">${esc(ph)}</span></a>`:""}${/^https?:\/\//.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">🔗 ${esc(t("web"))}</a>`:""}</div></div>`}).join("");
-  $("status").textContent=data.length?t("found",{n:rows.length,r:R}):t("none",{r:R});
+    const lg=langs(tg);
+    return `<div class="item"><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(t(d.k))}</span>${d.er?`<span class="tag er">${esc(t("er"))}</span>`:""}${d.pd?`<span class="tag pd">${esc(tr(TRI.ui.peds))}</span>`:""}${lg?`<span class="tag pd">🗣️ ${esc(lg)}</span>`:""}<span dir="ltr">${d.km.toFixed(1)} ${esc(t("km"))}</span>${addr?" · "+esc(addr):""}</div>${tg.opening_hours?`<div class="meta">${esc(t("open"))}: <span dir="ltr">${esc(tg.opening_hours)}</span></div>`:""}<div class="acts"><a href="${nav}" target="_blank" rel="noopener">🧭 ${esc(t("nav"))}</a>${ph?`<a href="${telh(ph.replace(/[^+\d]/g,""))}">📞 <span dir="ltr">${esc(ph)}</span></a>`:""}${/^https?:\/\//.test(web)?`<a href="${esc(web)}" target="_blank" rel="noopener">🔗 ${esc(t("web"))}</a>`:""}</div></div>`}).join("");
+  if(fit&&rows.length)map.fitBounds(L_.latLngBounds(rows.slice(0,12).map(d=>[d.lat,d.lon]).concat([me])),{padding:[24,24],maxZoom:16});
 }
-const L_=window.L;
-function initMap(){if(map)return;map=L_.map("map").setView([20,0],2);L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);layer=L_.layerGroup().addTo(map)}
+const AL=()=>L==="zh"?"zh-TW":L;
 async function country(lat,lon,my){
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();if(my!==undefined&&my!==sid)return;ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();renderLH();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat=${lat}&lon=${lon}&accept-language=${AL()}`);const j=await r.json();if(my!==sid)return;ctry=(j.address&&j.address.country_code)||"";$("where").textContent=t("where",{p:j.display_name||""});ls.set("nc_ctry",ctry);renderSos();renderLH();$("showLang").value=CLANG[ctry]||L;renderCard()}catch(e){}
 }
-let sid=0;
-async function search(lat,lon){
-  const my=++sid;
-  me=[lat,lon];initMap();map.setView(me,14);data=[];renderList();
-  $("status").textContent=t("finding");country(lat,lon,my);
-  const EP=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-  const one=(u,q)=>new Promise((ok,no)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(tm);ok(j)}).catch(no)});
-  const ask=q=>Promise.any(EP.map(u=>one(u,q)));
-  for(const r of[5,30]){
-    R=r;const m=r*1000,A=`(around:${m},${lat},${lon})`;
-    const q=`[out:json][timeout:25];(node["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};way["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};node["healthcare"~"^(hospital|clinic|doctor)$"]${A};);out center ${r===5?200:120};`;
-    try{
-      const j=await ask(q);if(my!==sid)return;const seen=new Set();
-      data=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,tg=e.tags||{};return{lat:la,lon:lo,tg,k:kind(tg),er:tg.emergency==="yes",pd:isPeds(tg),name:nameOf(tg),km:dist(lat,lon,la,lo)}})
-        .filter(d=>{if(d.lat==null||/停止營業|已歇業|歇業|閉院|閉店|permanently closed|\(closed\)/i.test(d.tg.name||""))return false;const key=d.name+"|"+d.lat.toFixed(3);if(seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>a.km-b.km);
-      if(data.length>=5&&data.some(d=>d.k==="hospital"))break;
-      if(r===5&&data.length){renderList();$("status").textContent+=" · "+t("finding")}
-    }catch(e){if(my!==sid)return;if(data.length)break;$("status").textContent=t("err");return}
+// 快速：Nominatim 依類別找（每秒最多 1 次）；完整：Overpass（電話、營業時間、急診標記）
+async function quick(lat,lon,my){
+  const d=0.06,vb=`${lon-d},${lat+d},${lon+d},${lat-d}`;
+  for(const a of["hospital","clinic","doctors","pharmacy"]){
+    if(my!==sid)return;
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&amenity=${a}&viewbox=${vb}&bounded=1&limit=40&extratags=1&addressdetails=1&accept-language=${AL()}`);
+      const j=await r.json();if(my!==sid)return;
+      merge(j.map(x=>{const tg=Object.assign({},x.extratags||{},{amenity:x.type||a,name:x.name||""});const ad=x.address||{};tg._addr=[ad.house_number,ad.road,ad.suburb||ad.city_district||ad.city].filter(Boolean).join(" ");return mk(+x.lat,+x.lon,tg)}));
+      renderList(data.length<=40);$("status").textContent=t("found",{n:shown().length,r:7});
+    }catch(e){}
+    await sleep(1100);
   }
-  if(my!==sid)return;
-  renderList();
-  const s=shown();if(s.length){map.fitBounds(L_.latLngBounds(s.slice(0,12).map(d=>[d.lat,d.lon]).concat([me])),{padding:[24,24]})}
 }
-function locate(){$("q").value="";if(!navigator.geolocation){$("status").textContent=t("denied");return}$("status").textContent=t("locating");navigator.geolocation.getCurrentPosition(p=>search(p.coords.latitude,p.coords.longitude),()=>{$("status").textContent=t("denied")},{enableHighAccuracy:true,timeout:15000})}
-async function geocode(){const v=$("q").value.trim();if(!v)return;$("status").textContent=t("locating");try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(v)}&accept-language=${L==="zh"?"zh-TW":L}`);const j=await r.json();if(!j[0]){$("status").textContent=t("notfound");return}search(+j[0].lat,+j[0].lon)}catch(e){$("status").textContent=t("err")}}
+async function full(lat,lon,my){
+  const EP=["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  const one=(u,q)=>new Promise((ok,no)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),35000);fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),signal:ac.signal}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{clearTimeout(tm);ok(j)}).catch(no)});
+  const A=`(around:6000,${lat},${lon})`;
+  const q=`[out:json][timeout:30];(node["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};way["amenity"~"^(hospital|clinic|doctors|pharmacy)$"]${A};node["healthcare"~"^(hospital|clinic|doctor)$"]${A};);out center 250;`;
+  try{const j=await Promise.any(EP.map(u=>one(u,q)));if(my!==sid)return;
+    merge(j.elements.map(e=>mk(e.lat??e.center?.lat,e.lon??e.center?.lon,e.tags||{})));renderList(false);
+  }catch(e){}
+}
+async function search(lat,lon,fit){
+  const my=++sid;me=[lat,lon];data=[];initMap();map.setView(me,14);renderList();
+  $("status").textContent=t("finding");country(lat,lon,my);
+  await Promise.all([quick(lat,lon,my),full(lat,lon,my)]);
+  if(my!==sid)return;
+  $("status").textContent=data.length?t("found",{n:shown().length,r:7}):t("none",{r:7});
+  if(!data.length)$("status").textContent+=" "+t("err");
+}
+function locate(){return new Promise(res=>{if(!navigator.geolocation){$("status").textContent=t("denied");return res(false)}$("status").textContent=t("locating");navigator.geolocation.getCurrentPosition(p=>{res(true);lastQ="";search(p.coords.latitude,p.coords.longitude)},()=>{$("status").textContent=t("denied");res(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})})}
+async function geocode(v){$("status").textContent=t("locating");try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(v)}&accept-language=${AL()}`);const j=await r.json();if(!j[0]){$("status").textContent=t("notfound");return}lastQ=v;await sleep(1000);search(+j[0].lat,+j[0].lon)}catch(e){$("status").textContent=t("err")}}
 // ---- 症狀分流 ----
 function triage(){
-  if(!sel.size){$("triRes").innerHTML=`<div class="res r1">${esc(tr(TRI.ui.pick))}</div>`;return}
+  $("triRes").innerHTML="";
+  if(!sel.size)return"all";
   let lv=Math.max(...TRI.sx.filter(s=>sel.has(s[1])).map(s=>s[0]));
-  const kid=age!=="adult";
   if(age==="inf0"&&(sel.has("mfever")||sel.has("fever3")))lv=Math.max(lv,2);
   if(age==="inf0"&&lv===0)lv=1;
   if(age==="inf"&&sel.has("mfever"))lv=Math.max(lv,1);
-  const f=lv>=2?"hospital":lv===1?(kid?"peds":"clinic"):"pharmacy";
   const n=nums(),num=n?n[0]:"112";
-  let acts=lv===3?`<a href="tel:${num}">📞 <span dir="ltr">${num}</span></a>`:"";
-  if(lv<3&&n&&n[2])acts+=`<a href="tel:${encodeURIComponent(n[2].replace(/\s/g,""))}">☎️ ${esc(t("advice"))} <span dir="ltr">${esc(n[2])}</span></a>`;
-  acts+=`<button id="triGo" class="ghost">${esc(tr(TRI.ui.find))}</button>`;
-  $("triRes").innerHTML=`<div class="res r${lv}">${esc(tr(TRI.lv[3-lv]))}<div class="acts">${acts}</div></div>`;
-  $("triGo").onclick=()=>{filter=f;[...$("filters").children].forEach(x=>x.classList.toggle("on",x.dataset.f===f));setPage("find");if(!me)locate();else renderList()};
+  let acts=lv===3?`<a href="${telh(num)}">📞 <span dir="ltr">${num}</span></a>`:"";
+  if(lv<3&&n&&n[2])acts+=`<a href="${telh(n[2])}">☎️ ${esc(t("advice"))} <span dir="ltr">${esc(n[2])}</span></a>`;
+  $("triRes").innerHTML=`<div class="res r${lv}">${esc(tr(TRI.lv[3-lv]))}${acts?`<div class="acts">${acts}</div>`:""}</div>`;
+  return lv>=2?"hospital":lv===1?(age!=="adult"?"peds":"clinic"):"pharmacy";
+}
+async function go(){
+  filter=triage();
+  const v=$("q").value.trim();
+  if(v&&v!==lastQ)await geocode(v);
+  else if(!me){await locate()}
+  else renderList(true);
+  $("triRes").scrollIntoView({behavior:"smooth",block:"start"});
 }
 // ---- 醫療卡 ----
 const BL=["A+","A-","B+","B-","O+","O-","AB+","AB-"];
@@ -259,11 +285,12 @@ $("addP").onclick=()=>{people.push(blank());cur=people.length-1;save();renderPeo
 $("delP").onclick=()=>{const b=$("delP");if(b.dataset.armed){people.splice(cur,1);cur=0;save();renderPeople();b.dataset.armed="";b.textContent="🗑"}else{b.dataset.armed="1";b.textContent="🗑 ?";setTimeout(()=>{b.dataset.armed="";b.textContent="🗑"},3000)}};
 $("showLang").onchange=renderCard;
 // ---- 事件 ----
-$("gps").onclick=locate;$("go").onclick=geocode;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")geocode()});
-$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;[...$("filters").children].forEach(x=>x.classList.toggle("on",x===b));renderList()});
+$("gps").onclick=()=>{$("q").value="";lastQ="";locate()};
+$("big").onclick=go;
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("q").blur();go()}});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;renderList(true)});
 $("ages").addEventListener("change",e=>{age=e.target.value;ls.set("nc_age",age)});
 $("syms").addEventListener("change",e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value)});
-$("t_check").onclick=triage;
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setPage(b.dataset.p)});
 $("lang").innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
 $("lang").onchange=e=>{L=e.target.value;ls.set("nc_lang",L);data.forEach(d=>d.name=nameOf(d.tg));ui()};

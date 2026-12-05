@@ -1,6 +1,9 @@
 // 症狀分流（不是診斷）：依紅旗徵兆決定去哪裡。順序同 LANGS：zh,en,hi,es,fr,ar,bn,pt,ru,ur,ja,ko
 window.TRI={
 ui:{
+whereQ:["① 你在哪裡？","① Where are you?","① आप कहाँ हैं?","① ¿Dónde estás?","① Où êtes-vous ?","① أين أنت؟","① আপনি কোথায়?","① Onde você está?","① Где вы находитесь?","① آپ کہاں ہیں؟","① 今どこにいますか？","① 지금 어디에 있나요?"],
+opt:["② 有什麼症狀？（可以不選，直接搜尋）","② Any symptoms? (optional, you can search right away)","② कोई लक्षण? (वैकल्पिक, सीधे खोज सकते हैं)","② ¿Síntomas? (opcional, puedes buscar ya)","② Des symptômes ? (facultatif, vous pouvez chercher tout de suite)","② أي أعراض؟ (اختياري، يمكنك البحث مباشرة)","② কোনো লক্ষণ? (ঐচ্ছিক, সরাসরি খুঁজতে পারেন)","② Algum sintoma? (opcional, pode buscar já)","② Есть симптомы? (необязательно, можно сразу искать)","② کوئی علامات؟ (اختیاری، سیدھا تلاش کر سکتے ہیں)","② 症状は？（選ばずにすぐ検索もできます）","② 증상이 있나요? (선택 사항, 바로 검색 가능)"],
+big:["🔍 搜尋附近可以去的地方","🔍 Search nearby care","🔍 पास में इलाज खोजें","🔍 Buscar atención cercana","🔍 Chercher des soins à proximité","🔍 ابحث عن رعاية قريبة","🔍 কাছাকাছি চিকিৎসা খুঁজুন","🔍 Buscar atendimento perto","🔍 Найти помощь рядом","🔍 قریبی علاج تلاش کریں","🔍 近くの医療機関を探す","🔍 주변 의료기관 검색"],
 tab:["🩺 症狀→去哪裡","🩺 Symptoms → where to go","🩺 लक्षण → कहाँ जाएँ","🩺 Síntomas → adónde ir","🩺 Symptômes → où aller","🩺 الأعراض ← إلى أين","🩺 লক্ষণ → কোথায় যাবেন","🩺 Sintomas → aonde ir","🩺 Симптомы → куда идти","🩺 علامات → کہاں جائیں","🩺 症状→どこへ","🩺 증상 → 어디로"],
 age:["誰不舒服？","Who is sick?","कौन बीमार है?","¿Quién está enfermo?","Qui est malade ?","من المريض؟","কে অসুস্থ?","Quem está doente?","Кто болен?","کون بیمار ہے؟","誰が具合が悪い？","누가 아픈가요?"],
 sym:["勾選症狀","Check the symptoms","लक्षण चुनें","Marca los síntomas","Cochez les symptômes","اختر الأعراض","লক্ষণ বাছুন","Marque os sintomas","Отметьте симптомы","علامات منتخب کریں","症状を選ぶ","증상을 선택하세요"],
