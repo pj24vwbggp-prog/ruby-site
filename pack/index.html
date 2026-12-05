@@ -55,6 +55,11 @@ h2{font-size:1.5rem}
 .how li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:10px}
 .how li::before{content:counter(h);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pink);font-family:var(--hand)}
 .note{color:var(--mute);font-size:.9rem}
+#buyform{display:grid;gap:8px;max-width:340px;margin:0 auto;width:100%}
+#buyform[hidden]{display:none}
+#buyform input{font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+#buyform input:focus{outline:2px solid var(--lilac)}
+#buyform button{border:0;cursor:pointer}
 footer{text-align:center;color:var(--mute);font-family:var(--hand)}
 footer a{color:var(--mute)}
 .card a:not(.btn){color:var(--lilac)}
@@ -109,16 +114,27 @@ footer a{color:var(--mute)}
   <h2 id="buy">一次購買，隨時回來看</h2>
   <p class="num">NT$990</p>
   <p>手機、電腦都能看</p>
-  <div><a class="btn" href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">加 Ruby 的 LINE 購買</a></div>
+  <form id="buyform" hidden>
+    <input name="name" placeholder="妳的名字" required autocomplete="name">
+    <input name="email" type="email" placeholder="Email（授權碼會寄到這裡）" required autocomplete="email">
+    <button class="btn" type="submit">前往付款</button>
+    <p class="note" id="buymsg" role="status">付款完成，畫面和 Email 都會馬上給妳專屬授權碼。</p>
+  </form>
+  <div id="linebuy"><a class="btn" href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">加 Ruby 的 LINE 購買</a></div>
 </section>
 
 <section class="card" aria-labelledby="how">
   <h2 id="how">怎麼買</h2>
-  <ol class="how">
+  <ol class="how" id="howline">
     <li><div>加 Ruby 的 LINE，傳「我要買引導包」。</div></li>
     <li><div>我會私訊妳付款方式。</div></li>
     <li><div>付款完成，我會傳給妳一組專屬授權碼。</div></li>
     <li><div>打開<a href="learn/">引導包頁面</a>，輸入授權碼，就能從第 1 步開始。</div></li>
+  </ol>
+  <ol class="how" id="howauto" hidden>
+    <li><div>在上面填名字和 Email，按「前往付款」。</div></li>
+    <li><div>選信用卡、Apple Pay、街口或 ATM 付款。</div></li>
+    <li><div>付款完成，畫面上馬上出現妳的專屬授權碼，按一下就開始第 1 步。授權碼也會寄到妳的 Email。</div></li>
   </ol>
   <p class="note">授權碼一人一組，請不要分享給別人唷。</p>
   <div><a class="btn ghost" href="learn/">已經有授權碼？從這裡進去</a></div>
@@ -126,5 +142,26 @@ footer a{color:var(--mute)}
 
 <footer>每天一小時，慢慢來也會到。<br><a href="../">回 Ruby 的網站</a></footer>
 </main>
+<script>
+/* 綠界／LINE Pay 後台網址：Apps Script 部署好之後貼在這裡，空白就維持「加 LINE 購買」 */
+var BUY_API='';
+(function(){
+  if(!BUY_API) return;
+  var f=document.getElementById("buyform"), msg=document.getElementById('buymsg');
+  f.hidden=false; document.getElementById('linebuy').hidden=true;
+  document.getElementById('howline').hidden=true; document.getElementById('howauto').hidden=false;
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); var btn=f.querySelector('button'); btn.disabled=true; msg.textContent='正在前往付款…';
+    var q='?a=buy&name='+encodeURIComponent(f.name.value)+'&email='+encodeURIComponent(f.email.value);
+    fetch(BUY_API+q).then(function(r){return r.json()}).then(function(o){
+      if(o.error){msg.textContent=o.error;btn.disabled=false;return}
+      if(o.go){location.href=o.go;return}
+      var g=document.createElement('form');g.method='post';g.action=o.post;
+      Object.keys(o.fields).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=o.fields[k];g.appendChild(i)});
+      document.body.appendChild(g);g.submit();
+    }).catch(function(){msg.textContent='付款頁面暫時打不開，請稍後再試，或傳 LINE 給 Ruby。';btn.disabled=false});
+  });
+})();
+</script>
 </body>
 </html>
