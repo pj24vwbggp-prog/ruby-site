@@ -145,6 +145,22 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 .seg label{border-radius:4px;border-color:var(--hair)}
 .seg label:has(input:checked){border-color:var(--gold);background:rgba(227,196,143,.12)}
 .guess{border-left-color:var(--gold)}
+#go .go-card h2{margin-bottom:8px}
+#go .go-q{display:grid;gap:8px;margin-top:18px}
+#go .go-l{font-weight:700;margin:0}
+#go .go-o{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:var(--ink);font:16px/1.6 "Noto Sans TC",sans-serif}
+#go .go-o:hover{border-color:var(--rose)}
+#go .go-o:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#go .go-o[aria-pressed="true"]{border-color:var(--rose);background:rgba(234,162,181,.16)}
+#go .go-ans{margin-top:18px;padding:16px 18px;border-radius:14px;border:1px solid var(--sand);background:rgba(217,180,126,.08)}
+#go .go-ans b{color:var(--sand)}
+#go .go-sky{width:100%;max-width:420px;display:block;margin:14px 0}
+#go .go-days{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#go .go-days li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+#go .go-days li.on{border-color:var(--aqua);background:rgba(143,214,210,.08)}
+#go .go-days label{display:contents;cursor:pointer}
+#go .go-days input{width:20px;height:20px;margin-top:4px;accent-color:var(--aqua)}
+#go .go-days small{color:var(--aqua);font-weight:700;display:block}
 </style>
 </head>
 <body>
@@ -273,6 +289,37 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 </div>
 </div></section>
 
+<section class="band" id="go" hidden><div class="wrap">
+<div class="card go-card">
+<h2>不用準備好，先做一件 5 分鐘的小事</h2>
+<p>三題就好，點完給你一個今天就能做的小任務。不用露臉、不用發出去，做完就算數。</p>
+<div class="go-q" data-q="stuck"><p class="go-l">1．你現在最卡的是哪一個？</p>
+<button type="button" class="go-o" data-v="idea">不知道自己有什麼可以分享</button>
+<button type="button" class="go-o" data-v="delay">想很久，一直沒有真的開始</button>
+<button type="button" class="go-o" data-v="shy">怕被看見、怕被認識的人說話</button></div>
+<div class="go-q" data-q="time"><p class="go-l">2．一天可以留給自己多久？</p>
+<button type="button" class="go-o" data-v="5">5 分鐘，真的很忙</button>
+<button type="button" class="go-o" data-v="30">30 分鐘左右</button>
+<button type="button" class="go-o" data-v="60">有一小時</button></div>
+<div class="go-q" data-q="good"><p class="go-l">3．哪一件事你平常做得最順手？</p>
+<button type="button" class="go-o" data-v="answer">回答別人的問題、給建議</button>
+<button type="button" class="go-o" data-v="photo">拍照、記錄生活</button>
+<button type="button" class="go-o" data-v="pick">比較、挑東西、找好物</button>
+<button type="button" class="go-o" data-v="care">照顧人、陪人聊天</button></div>
+<div class="go-ans" id="goAns" hidden aria-live="polite"></div>
+</div>
+
+<div class="card go-card" id="sky" style="margin-top:18px">
+<h2>7 天小宇宙挑戰</h2>
+<p>一天點亮一顆星，7 天連成你自己的星座。每個任務 5～10 分鐘，全程可以不露臉，進度存在你的手機裡，不用註冊。</p>
+<svg class="go-sky" viewBox="0 0 320 120" role="img" aria-label="已點亮的星星"><polyline id="skyLine" fill="none" stroke="var(--aqua)" stroke-width="1.2" stroke-dasharray="3 4"/><g id="skyStars"></g></svg>
+<ol class="go-days" id="goDays"></ol>
+<p class="note" id="skyDone" hidden>7 顆星都亮了！把這週你做的那一則傳到 LINE，我會本人回你。</p>
+<a class="cta" href="https://line.me/R/ti/p/@443zadmu">加 LINE，做完傳給我</a>
+<p class="note">LINE ID：@443zadmu，傳「挑戰第幾天」加上你做的東西就好。</p>
+</div>
+</div></section>
+
 <section class="band" id="more" hidden><div class="wrap">
 <div class="card lock" style="border-color:var(--rose)">
 <h2>想看完整的一生解讀？</h2>
@@ -287,7 +334,7 @@ input,select{border-radius:4px;border-color:var(--hair);background:rgba(10,8,24,
 </div></section>
 
 <footer class="band"><div class="wrap">
-<p><a href="../" style="color:var(--gold)">← 回到每天一小時首頁</a></p>
+<p><a href="../" style="color:var(--gold)">← 回到造自己的宇宙首頁</a></p>
 <p>排盤以節氣定月、立春換年、晚上 11 點換日。命理是傳統文化的參考，不是定論；日子怎麼過，還是你自己決定。</p>
 </div></footer>
 
@@ -400,7 +447,7 @@ function hdRender(u,noT){if(!window.Astronomy)return;const H=AC.hd(u);try{stuck(
 
 const STUCK={生產者:['你在等「感覺對了」才動','你的能量要被點燃才會持續，但點燃你的通常不是計畫，而是有人問你、有事找上你。','先回應一件小事：今天有人問你什麼？就從那個題目做第一篇。'],顯示生產者:['你想做的太多，每件都開了頭','你很快，也很容易覺得「這個不對」就換下一個，結果每件都只做一半。','允許自己先做一個粗糙版本，跳步驟沒關係，發出去再修。'],顯示者:['你在等一個完整的計畫','你其實很會開始，但卡在「要先跟誰說」、「說了會不會被打槍」。','先公開說一句「我要開始做 ___ 了」，說出口你就會動。'],投射者:['你在等被看見，又不敢先讓人看見','你很會看別人哪裡可以更好，卻常常覺得自己還不夠格。','先分享你的觀察，讓懂你的人找到你，邀請就會出現。'],反映者:['你在等環境對了','換到對的地方、對的人身邊，你的動力會自己出現。','找一個陪你一起做的小圈子，比一個人硬撐有用得多。']};
 const AUTHS={情緒型:'加上你是情緒型：情緒高的時候想做很多、低的時候全部想放棄。不要用當下的心情判斷自己「是不是拖延」，給自己固定的時間做，跟心情脫鉤。',薦骨型:'加上你是薦骨型：你的身體知道答案。問自己「想不想做這個？」如果肚子沒反應，換一個題目，不是你懶。',直覺型:'加上你是直覺型：第一個念頭通常是對的，想太久反而會說服自己不要。'};
-function stuck(H){const T=STUCK[H.type];$('stuckBody').innerHTML=`<p class="big">${T[0]}</p><p>${T[1]}</p><p>${AUTHS[H.auth]||''}</p><p><b class="good">你的第一步：</b>${T[2]}</p>`;$('stuck').hidden=false}
+function stuck(H){const T=STUCK[H.type];$('stuckBody').innerHTML=`<p class="big">${T[0]}</p><p>${T[1]}</p><p>${AUTHS[H.auth]||''}</p><p><b class="good">你的第一步：</b>${T[2]}</p>`;$('stuck').hidden=false;$('go').hidden=false}
 function showTab(t){document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);$('tabs').scrollIntoView({block:'start'})});
 
@@ -571,5 +618,36 @@ rs();mk();addEventListener('resize',()=>{rs();mk()});if(still)frame(0);else requ
 }
 </script>
 
+<script>
+{
+const $g=id=>document.getElementById(id);
+const STUCK={idea:"你不是沒東西分享，只是太熟了，所以覺得「這也算嗎？」。算，而且別人正需要。",
+delay:"拖著不是因為懶，是因為第一步太大。我們把它切到 5 分鐘，小到沒有理由不做。",
+shy:"不想被看見也沒關係，我做銀樓直播的時候也沒露臉。今天這一步，連發出去都不用。"};
+const TASK={answer:"打開手機備忘錄，寫下 3 個別人最常問你的問題。只寫問題，不用寫答案。",
+photo:"從相簿挑 1 張最近拍的照片，在備忘錄寫一句：「拍這張的時候，我在想＿＿」。",
+pick:"寫下 1 樣你最近買了覺得「早知道就早點買」的東西，加一句為什麼。",
+care:"想 1 個你最近安慰過、或幫過的人，寫下你跟他說的那一句話。"};
+const TIME={"5":"5 分鐘就夠，做完今天就收工。","30":"做完還有時間的話，可以接著做下面挑戰的第 1 天。","60":"你的時間夠，做完可以一路做到挑戰第 2 天。"};
+const pick={};
+document.querySelectorAll('#go .go-q').forEach(q=>q.querySelectorAll('.go-o').forEach(o=>o.onclick=()=>{
+ q.querySelectorAll('.go-o').forEach(x=>x.setAttribute('aria-pressed',x===o));pick[q.dataset.q]=o.dataset.v;
+ if(pick.stuck&&pick.time&&pick.good){const a=$g('goAns');
+  a.innerHTML=`<p>${STUCK[pick.stuck]}</p><p style="margin-top:10px"><b>今天的 5 分鐘小任務</b><br>${TASK[pick.good]}</p><p style="margin-top:10px">${TIME[pick.time]}做完了，就到下面點亮第 1 顆星。</p>`;
+  if(a.hidden){a.hidden=false;a.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+}));
+const DAYS=["寫下 3 件別人常問你、或常找你幫忙的事。","從裡面挑 1 件，用手機拍一張跟它有關的照片（不用拍臉，拍手、拍桌面都可以）。","把那件事寫成 3 句話：發生什麼、你怎麼做、別人可以怎麼用。不用發。","把照片加上第 3 天那 3 句，發成一則限動。怕的話，先設成只給摯友看。","看看誰回了你、誰看了，挑一個人回一句話。","把同一件事改寫成一篇短短的脆文或貼文，換一個開頭。","回頭看這 7 天，把你最喜歡的那一則傳到 LINE 給我。"];
+const PTS=[[20,80],[65,45],[110,70],[155,28],[200,60],[250,38],[300,82]];
+const KEY='ruby-sky-7';let done=[];try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function draw(){const on=PTS.filter((p,i)=>done[i]);
+ $g('skyLine').setAttribute('points',on.map(p=>p.join(',')).join(' '));
+ $g('skyStars').innerHTML=PTS.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${done[i]?5:3}" fill="${done[i]?'var(--sand)':'var(--line)'}"/>`).join('');
+ document.querySelectorAll('#goDays li').forEach((li,i)=>li.classList.toggle('on',!!done[i]));
+ $g('skyDone').hidden=done.filter(Boolean).length<7}
+$g('goDays').innerHTML=DAYS.map((d,i)=>`<li><label><input type="checkbox" data-i="${i}"><span><small>第 ${i+1} 天</small>${d}</span></label></li>`).join('');
+$g('goDays').querySelectorAll('input').forEach(c=>{c.checked=!!done[c.dataset.i];c.onchange=()=>{done[c.dataset.i]=c.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}draw()}});
+draw();
+}
+</script>
 </body>
 </html>
