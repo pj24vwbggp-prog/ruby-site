@@ -668,7 +668,7 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
 /* ---- 自我介紹、看懂這張盤、頁尾 ---- */
 (function extras(){
  const css=`#intro .q{font-size:15px;opacity:.9;margin:-4px 0 18px;letter-spacing:.08em}#intro .q span{display:block;font-size:12px;opacity:.7;margin-top:4px}
-#hello{margin:18px 0 22px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:20px 22px}
+#hello{margin:18px auto 22px;max-width:640px;text-align:center;padding:24px 22px}#hello blockquote{text-align:center}
 #hello .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#f9d7e6,#d9d3ff 55%,#c9efe6);box-shadow:0 6px 18px rgba(160,120,200,.25)}
 #hello h3{margin:0 0 6px;font-size:18px}#hello p{margin:0 0 8px;line-height:1.85}
 #hello blockquote{margin:12px 0 0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px dashed rgba(170,140,210,.45);font-size:16px}
@@ -681,7 +681,7 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
 .sig{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}.sig a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(190,170,220,.45);text-decoration:none;color:inherit}`;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const lede=document.querySelector('.lede');
- if(lede&&!document.getElementById('hello')){lede.insertAdjacentHTML('afterend',`<div class="card" id="hello"><div class="av">✦</div><div>
+ if(lede&&!document.getElementById('hello')){lede.insertAdjacentHTML('afterend',`<div class="card" id="hello"><div>
 <h3>寫給你｜安榛 Ruby</h3>
 <p>我是安榛，也有人叫我 Ruby。做過不露臉的銀樓直播、開過美業工作室，現在拍短影音、做團購，也用 AI 做自己真的用得到的小工具。</p>
 <p>做這片星空，是想陪你換個角度看看自己。命盤不是答案，比較像一張地圖：先看見你本來就有的光，再由你決定往哪裡走。</p>
@@ -713,4 +713,46 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
  if(foot&&!document.getElementById('dict')){foot.insertAdjacentHTML('beforebegin',`<section class="band" id="dict"><div class="wrap"><h2>看懂這張盤的小字典</h2><p class="lede">頁面上出現的名詞，這裡用白話說一次。點開想看的那一組就好。</p>${D.map(([t,r],i)=>`<details><summary>${t}</summary><dl>${r.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`).join('')}</div></section>`);
   const w=foot.querySelector('.wrap');if(w&&!w.querySelector('.sig'))w.insertAdjacentHTML('beforeend',`<p>這片星空由安榛 Ruby 設計製作。所有解讀都是象徵和參考，不是預言，也不能取代醫療、法律或財務的專業意見。</p><div class="sig"><a href="https://www.instagram.com/rubys.li/" target="_blank" rel="noopener">✦ IG @rubys.li</a><a href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">✦ LINE @443zadmu</a></div><p style="font-size:12px;opacity:.6">© 造自己的宇宙・頁面文字與音樂皆為原創</p>`)}
  try{if(typeof ic==='function'){const h=document.querySelector('#dict h2');h&&!h.querySelector('.ic')&&h.insertAdjacentHTML('afterbegin',ic('key','l'))}}catch(e){}
+})();
+
+/* ---- 抽一張天使卡（原創牌組，每天一張） ---- */
+(function angel(){
+ const A=[
+ ['米迦勒','Michael','勇氣與守護','你比自己以為的更勇敢。今天做一件有點怕、但一直想做的小事，你不是一個人。','把那件事寫下來，先做 5 分鐘就好。','#7aa7ff','#c9b8ff'],
+ ['拉斐爾','Raphael','療癒與休息','先照顧好身體，答案常常在好好休息之後才出現。','今晚提早 30 分鐘放下手機。','#6fd3b5','#bfeedd'],
+ ['加百列','Gabriel','表達與訊息','你的聲音值得被聽見。把心裡的話，溫柔但清楚地說出來。','分享一段你最近的心得，給一個人或一群人。','#f2c46d','#ffe7b8'],
+ ['烏列爾','Uriel','智慧之光','其實你已經知道答案了，只是還在等自己相信。','寫下腦中第一個浮現的念頭，不要急著否定。','#f5a35c','#ffd9b0'],
+ ['喬菲爾','Jophiel','看見美','美會帶你回到自己。讓身邊一個小角落變得好看一點。','整理桌面或換一束花，拍一張照片留給自己。','#f39cc0','#ffd6e6'],
+ ['夏彌爾','Chamuel','愛與關係','愛不用很用力。先對自己溫柔，關係也會跟著變柔軟。','對自己說一句「你已經很努力了」。','#ff9fa8','#ffd9dc'],
+ ['薩基爾','Zadkiel','放下與寬心','放下一件舊事，不是原諒誰，而是讓自己走得輕一點。','寫下一件想放下的事，然後把紙撕掉。','#a78bfa','#e1d6ff'],
+ ['拉吉爾','Raziel','直覺與奧秘','留意今天重複出現的數字、句子或巧合，那是宇宙在對你眨眼。','把今天的小巧合記在手機備忘錄。','#8b7cf6','#d5cffd'],
+ ['哈尼爾','Haniel','月亮與節奏','跟著自己的節奏走，慢一點也會到，月亮也是一點一點變圓的。','今晚抬頭找一次月亮。','#9fb4d8','#dde6f5'],
+ ['梅塔特隆','Metatron','成長與新開始','你正在長出新的樣子。允許自己還在學、還會犯錯。','開始一件新事情的「第一步」，只做第一步。','#5fc4d8','#c4eef5'],
+ ['艾瑞爾','Ariel','豐盛與大自然','你值得被好好對待，也值得為自己的付出收到回報。','出門走 10 分鐘，看看天空和樹。','#7cc98a','#d3f0d8'],
+ ['聖德芬','Sandalphon','祈願與音樂','你的心願有被聽見。先讓心安靜下來，答案會慢慢浮上來。','放一首喜歡的歌，閉上眼睛聽完。','#d79be8','#f2dbf8']];
+ const KEY='sky-angel',today=new Date().toLocaleDateString('sv');
+ const wing='<svg viewBox="0 0 64 40" width="64" height="40" aria-hidden="true"><path fill="currentColor" opacity=".9" d="M32 30c-4-10-14-16-28-14 6 2 9 5 10 8-4-1-7 0-9 2 6 0 10 2 13 5-3 0-5 1-6 3 9-1 16-1 20-4zM32 30c4-10 14-16 28-14-6 2-9 5-10 8 4-1 7 0 9 2-6 0-10 2-13 5 3 0 5 1 6 3-9-1-16-1-20-4z"/><circle cx="32" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ const css=`#angel{text-align:center}#angel .lede{margin-left:auto;margin-right:auto;max-width:560px}
+#angel .deck{display:flex;justify-content:center;margin:26px auto 10px;height:190px;max-width:560px;position:relative}
+#angel .back{width:96px;height:150px;margin:0 -26px;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 50% 40%,#fff6 0,transparent 40%),linear-gradient(160deg,#c9b8ff,#f7c6dc 55%,#bfeedd);box-shadow:0 8px 22px rgba(140,110,190,.28);cursor:pointer;color:#fff;display:grid;place-items:center;transition:transform .35s,box-shadow .35s;transform:rotate(var(--r)) translateY(var(--y));padding:0}
+#angel .back:hover,#angel .back:focus-visible{transform:rotate(var(--r)) translateY(calc(var(--y) - 16px));box-shadow:0 14px 30px rgba(140,110,190,.4);z-index:2}
+#angel .back svg{width:46px;opacity:.95}#angel button.back{border-radius:16px!important;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55) 0,transparent 42%),linear-gradient(160deg,#b9a6ff,#f4b6d2 55%,#a9e6d4)!important;color:#fff!important;padding:0!important;min-height:0!important;min-width:0!important;border:2px solid rgba(255,255,255,.9)!important;flex:0 0 auto}#angel .back svg{filter:drop-shadow(0 1px 3px rgba(90,60,140,.35))}
+#angel .picked{max-width:340px;margin:18px auto 8px;perspective:1000px}
+#angel .face{border-radius:26px;padding:28px 24px 26px;background:linear-gradient(170deg,#fff,var(--c2) 140%);border:2px solid #fff;box-shadow:0 18px 40px rgba(140,110,190,.3),inset 0 0 0 6px rgba(255,255,255,.6);animation:aflip .9s cubic-bezier(.2,.7,.2,1) both;color:#4b3c63}
+@keyframes aflip{from{transform:rotateY(90deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+#angel .face .wg2{color:var(--c1);margin-bottom:6px}#angel .face h3{margin:4px 0 0;font-size:24px;letter-spacing:.1em}
+#angel .face .en{font-size:12px;letter-spacing:.3em;opacity:.6;text-transform:uppercase}
+#angel .face .kw{display:inline-block;margin:12px 0 14px;padding:4px 14px;border-radius:999px;background:var(--c1);color:#fff;font-size:14px}
+#angel .face p{line-height:1.9;margin:0 0 12px;font-size:16px}#angel .face .do{font-size:14px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.75)}
+@media(prefers-reduced-motion:reduce){#angel .face{animation:none}#angel .back{transition:none}}`;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+ function show(i,box){const c=A[i];box.innerHTML=`<div class="picked"><div class="face" style="--c1:${c[5]};--c2:${c[6]}"><div class="wg2">${wing}</div><div class="en">${c[1]}</div><h3>${c[0]}</h3><div class="kw">${c[2]}</div><p>${c[3]}</p><div class="do">今天的小行動：${c[4]}</div></div></div><p class="note">這是你今天的天使卡，明天再回來抽一張新的 ✦</p>`}
+ function build(){const foot=document.getElementById('dict')||document.querySelector('footer');if(!foot||document.getElementById('angel'))return;
+  foot.insertAdjacentHTML('beforebegin',`<section class="band" id="angel"><div class="wrap"><h2>抽一張今天的天使卡</h2><p class="lede">看完自己的盤，深呼吸三次，想著一件最近放在心上的事，再憑感覺選一張。</p><div id="aBox"></div><p class="note" style="font-size:12px;opacity:.7">「星光天使卡」為本站原創牌組，訊息是陪伴與提醒，不是預言。</p></div></section>`);
+  const box=document.getElementById('aBox'),s=load();
+  if(s.d===today&&A[s.i]){show(s.i,box);return}
+  const n=7;box.innerHTML='<div class="deck">'+Array.from({length:n},(_,k)=>{const r=(k-(n-1)/2)*7,y=Math.abs(k-(n-1)/2)*6;return `<button type="button" class="back" style="--r:${r}deg;--y:${y}px" aria-label="選第 ${k+1} 張牌">${wing}</button>`}).join('')+'</div>';
+  box.querySelectorAll('.back').forEach(b=>b.onclick=()=>{const i=Math.floor(Math.random()*A.length);try{localStorage.setItem(KEY,JSON.stringify({d:today,i}))}catch(e){}show(i,box)})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
