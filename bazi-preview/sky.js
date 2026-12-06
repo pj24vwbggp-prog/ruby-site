@@ -129,8 +129,6 @@ button,.tabs button,.seg label{border-radius:999px!important}
 :root{color-scheme:light;--bg:#fbf7fa;--bg2:rgba(255,255,255,.72);--ink:#3b3050;--mute:#7a6f8c;--line:#e7dcee;--sand:#c09356;--gold:#b48546;--hair:rgba(180,133,70,.26);--rose:#d4728f;--aqua:#3f9c97;--wood:#4b8c5c;--fire:#cf634d;--earth:#b48546;--metal:#8f8063;--water:#4680b6}
 body{background:radial-gradient(80% 55% at 12% 0%,#efe2fb 0%,rgba(239,226,251,0) 60%),radial-gradient(70% 50% at 96% 6%,#ffe8df 0%,rgba(255,232,223,0) 60%),radial-gradient(90% 60% at 50% 100%,#dff2ef 0%,rgba(223,242,239,0) 65%),#fbf7fa!important;background-attachment:fixed!important;background-repeat:no-repeat!important;min-height:100vh;color:var(--ink)!important}
 html{background:#fbf7fa}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#c9a46a 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#b9a2d8 50%,transparent 51%),radial-gradient(1.6px 1.6px at 86% 46%,#e3a6b8 50%,transparent 51%),radial-gradient(1px 1px at 32% 64%,#c9a46a 50%,transparent 51%),radial-gradient(1.2px 1.2px at 58% 82%,#8ccfc9 50%,transparent 51%),radial-gradient(1px 1px at 8% 88%,#b9a2d8 50%,transparent 51%);background-size:420px 420px;animation:dawnTw 7s ease-in-out infinite alternate}
-@keyframes dawnTw{to{opacity:.25}}
 #cosmos{display:none!important}
 h1{background:linear-gradient(120deg,#7d5aa8 10%,#c48a5e 90%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 h2{color:#4a3a66}
@@ -165,7 +163,7 @@ th,td{border-bottom-color:rgba(180,133,70,.18)!important}
 
 /* 小圖示：圓圓的粉彩底 */
 .ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;vertical-align:middle;margin-right:10px}
-.ic svg{width:22px;height:22px}
+.ic svg{width:25px;height:25px}
 h2 .ic{margin-right:4px}
 .tabs .ic{width:22px;height:22px;margin-right:6px;background:none!important}
 .tabs .ic svg{width:17px;height:17px}
@@ -246,6 +244,45 @@ if(!musicOff){setMusic(true);
  const wake=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#skyMusic'))return;['pointerdown','touchstart','keydown'].forEach(t=>removeEventListener(t,wake,true));if(Music.on)Music.start()};
  ['pointerdown','touchstart','keydown'].forEach(t=>addEventListener(t,wake,true))}
 document.body.appendChild(mbtn);
+
+
+/* ---------- 晨曦星河：淺色背景上的神秘動畫（原創 canvas） ---------- */
+(function dawnSky(){
+ const cv=document.createElement('canvas');cv.id='dawnSky';cv.setAttribute('aria-hidden','true');
+ cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block';
+ const ref=document.getElementById('cosmos');(ref&&ref.parentNode?ref.parentNode.insertBefore(cv,ref):document.body.prepend(cv));
+ const x=cv.getContext('2d');let W,H,D,stars=[],orbs=[],mets=[],t0=0,next=2500,moon;
+ const COL=['#c9a46a','#b59ad6','#e29ab0','#7fc4be','#d8b37a'];
+ function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
+  stars=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.4,p:Math.random()*6.28,s:.5+Math.random()*1.5,c:COL[Math.floor(Math.random()*COL.length)],big:Math.random()<.08}));
+  orbs=[['rgba(190,160,235,',.32],['rgba(255,190,200,',.28],['rgba(150,215,210,',.26],['rgba(250,215,160,',.22]].map(([c,a],i)=>({c,a,x:Math.random()*W,y:Math.random()*H,r:(.35+Math.random()*.25)*Math.max(W,H),vx:(Math.random()-.5)*.012,vy:(Math.random()-.5)*.008,ph:i*1.7}));
+  moon={x:W*(W>760?.86:.82),y:W>760?H*.16:70,r:Math.max(26,Math.min(W,H)*.05)};
+  const S=moon.r*3,mc=document.createElement('canvas');mc.width=S*D;mc.height=S*D;const q=mc.getContext('2d');q.scale(D,D);const c0=S/2,r=moon.r;
+  const mg=q.createLinearGradient(c0-r,c0-r,c0+r,c0+r);mg.addColorStop(0,'#fff6e6');mg.addColorStop(1,'#ecc996');q.shadowColor='rgba(225,180,120,.7)';q.shadowBlur=16;q.fillStyle=mg;q.beginPath();q.arc(c0,c0,r,0,6.283);q.fill();
+  q.shadowBlur=0;q.globalCompositeOperation='destination-out';q.beginPath();q.arc(c0+r*.48,c0-r*.22,r*.9,0,6.283);q.fill();moon.c=mc}
+ function sparkle(sx,sy,r,a,c){x.globalAlpha=a;x.fillStyle=c;x.beginPath();x.moveTo(sx,sy-r*4);x.quadraticCurveTo(sx,sy,sx+r*4,sy);x.quadraticCurveTo(sx,sy,sx,sy+r*4);x.quadraticCurveTo(sx,sy,sx-r*4,sy);x.quadraticCurveTo(sx,sy,sx,sy-r*4);x.fill()}
+ function frame(t){const dt=Math.min(t-t0,50);t0=t;x.clearRect(0,0,W,H);
+  // 流動極光
+  for(const o of orbs){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<-o.r)o.x=W+o.r;if(o.x>W+o.r)o.x=-o.r;if(o.y<-o.r)o.y=H+o.r;if(o.y>H+o.r)o.y=-o.r;
+   const a=o.a*(.75+.25*Math.sin(t/4000+o.ph)),g=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,o.c+a+')');g.addColorStop(1,o.c+'0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H)}
+  // 慢慢轉的星座環
+  const R=Math.min(W,H)*.42,cx=W*.5,cy=H*.55,rot=t/90000;x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=.16;x.strokeStyle='#b48546';x.lineWidth=1;
+  x.beginPath();x.arc(0,0,R,0,6.283);x.stroke();x.setLineDash([2,8]);x.beginPath();x.arc(0,0,R*.86,0,6.283);x.stroke();x.setLineDash([]);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(Math.cos(a)*R*.86,Math.sin(a)*R*.86);x.lineTo(Math.cos(a)*R,Math.sin(a)*R);x.stroke();
+   x.globalAlpha=.22;x.fillStyle='#9b7bc4';x.font=`${Math.round(R*.07)}px "Apple Symbols","Segoe UI Symbol",serif`;x.textAlign='center';x.textBaseline='middle';const b=a+Math.PI/12;x.fillText('♈♉♊♋♌♍♎♏♐♑♒♓'[i]+'︎',Math.cos(b)*R*.93,Math.sin(b)*R*.93);x.globalAlpha=.16}
+  x.restore();
+  // 月亮（淡淡的珍珠色）
+  const m=moon;
+  if(m.c)x.drawImage(m.c,m.x-m.r*1.5,m.y-m.r*1.5,m.r*3,m.r*3);
+  // 星光
+  for(const s of stars){const a=.25+.75*Math.abs(Math.sin(s.p+t/1000*s.s*.6));if(s.big)sparkle(s.x,s.y,s.r*.9,a*.8,s.c);else{x.globalAlpha=a*.8;x.fillStyle=s.c;x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}}
+  // 流星
+  next-=dt;if(next<=0){const L=Math.random()<.5,sp=7+Math.random()*5,a=L?.5+Math.random()*.3:Math.PI-.5-Math.random()*.3;mets.push({x:L?Math.random()*W*.5:W*(.5+Math.random()*.5),y:Math.random()*H*.4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0,max:60+Math.random()*30,len:110+Math.random()*90});next=3500+Math.random()*5000}
+  mets=mets.filter(mt=>{mt.life+=dt/16;mt.x+=mt.vx*dt/16;mt.y+=mt.vy*dt/16;const k=Math.sin(Math.PI*mt.life/mt.max),sp=Math.hypot(mt.vx,mt.vy),tx=mt.x-mt.vx/sp*mt.len,ty=mt.y-mt.vy/sp*mt.len,g=x.createLinearGradient(mt.x,mt.y,tx,ty);
+   g.addColorStop(0,`rgba(214,160,90,${.9*k})`);g.addColorStop(.35,`rgba(181,154,214,${.5*k})`);g.addColorStop(1,'rgba(181,154,214,0)');x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=1.6;x.beginPath();x.moveTo(mt.x,mt.y);x.lineTo(tx,ty);x.stroke();sparkle(mt.x,mt.y,1.1,k,'#e0b070');return mt.life<mt.max});
+  x.globalAlpha=1;if(!reduce)requestAnimationFrame(frame)}
+ size();addEventListener('resize',size);if(reduce)frame(0);else requestAnimationFrame(tt=>{t0=tt;frame(tt)});
+})();
 
 /* ---------- 開場星空（同一次瀏覽只出現一次） ---------- */
 (function intro(){
@@ -366,28 +403,79 @@ function buildAI(){
 <label><input type="checkbox" value="gift">我的天賦問答</label></div>
 <label>你想問 AI 什麼（選填）<textarea id="aiQ" maxlength="300" placeholder="例：用我的盤看，我適合用什麼方式開始做自己的作品？"></textarea></label>
 <div class="acts"><button type="button" data-go="chatgpt">複製並打開 ChatGPT</button><button type="button" data-go="claude">複製並打開 Claude</button><button type="button" class="ghost" data-go="">只複製</button></div>
+<details style="margin-top:12px"><summary>要 AI 回答的 15 題（可以勾選）</summary><div id="aiQs"></div></details>
 <p id="aiMsg" role="status"></p>
 <details><summary>先看看會複製什麼</summary><pre id="aiPre"></pre></details></div></div>`;
  after.after(s);
  s.querySelectorAll('#aiOpts input,#aiQ').forEach(i=>i.addEventListener('input',()=>{$('aiPre').textContent=prompt()}));
- s.querySelector('details').addEventListener('toggle',()=>{$('aiPre').textContent=prompt()});
+ s.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{buildQPick();$('aiPre').textContent=prompt()}));
  s.querySelectorAll('.acts button').forEach(b=>b.addEventListener('click',()=>send(b.dataset.go)))}
 
 function flat(el){if(!el)return'';const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const a=[];let n;while(n=w.nextNode()){const t=n.nodeValue.replace(/\s+/g,' ').trim();if(t)a.push(t)}return a.join(' ').replace(/︎/g,'')}
 function rows(sel){return[...document.querySelectorAll(sel)].map(flat).filter(Boolean).map(t=>'・'+t).join('\n')}
+const AQS=[
+['天賦','我身上有哪些「我覺得理所當然、別人卻覺得很難」的能力？我為什麼容易忽略它們？','第 1、3、5、10 宮與宮主星，太陽、水星；八字日主'],
+['天賦','我的安全感和自我價值，建立在什麼上面？什麼時候最容易覺得自己不夠好？','第 2、4 宮，月亮、土星；八字身強身弱'],
+['天賦','我適合用什麼方式學習，知識才會真的變成我的？','第 3、9 宮，水星、木星；人類圖人生角色'],
+['天賦','我的能力可以先用什麼「小規模」的方式，變成作品或多一份收入？','第 2、5、10 宮與宮主星，金星；八字財星與大運'],
+['熱情','什麼樣的環境、節奏和人，最能把我的創造力打開？','第 5、11 宮，月亮、金星、火星；人類圖類型'],
+['熱情','我怎麼分辨自己是真的喜歡，還是只是想被肯定？','第 5、10、11 宮，太陽、月亮'],
+['熱情','為什麼我常常想得很多、卻卡在開始？第一步可以怎麼跨？','火星、土星、第 6 宮；人類圖內在權威'],
+['熱情','我累的時候，用什麼方式充電最有效？','月亮、第 4、12 宮；八字喜用五行'],
+['方向','我走過的哪些經驗，最值得整理成幫助別人的內容？','第 9、10 宮，土星所在宮位，木星'],
+['方向','我比較適合一個人做、找夥伴一起做，還是帶一個小社群？','第 7、11 宮，人類圖類型與定義'],
+['方向','如果不用金錢和成就來衡量，我真正想過的是什麼樣的生活？','第 4、9、10 宮，月亮、太陽'],
+['方向','方向還不確定時，我可以先試哪三件小事？每件怎麼看出適不適合？','第 6、10 宮與宮主星，太陽、土星'],
+['平衡','在家人、伴侶、工作之間，我最容易在哪裡失去平衡？可以怎麼調整？','第 4、7、10 宮，月亮、金星；八字夫妻宮'],
+['時機','依我的八字大運和今年流年，這一年適合把力氣放在哪裡？要留意什麼？','八字大運、流年；不預測具體事件'],
+['時機','依照這個月的星空（太陽、新月、滿月落在我第幾宮），這個月可以怎麼安排一個小目標？','頁面上的「這個月的星空」']];
+const DOM_={Sun:[4],Moon:[3],Mercury:[2,5],Venus:[1,6],Mars:[0,7],Jupiter:[8,11],Saturn:[9,10]},EXA={Sun:0,Moon:1,Mercury:5,Venus:11,Mars:9,Jupiter:3,Saturn:6};
+function dign(b,s){if(!DOM_[b])return'';if(DOM_[b].includes(s))return'（入廟）';if(EXA[b]===s)return'（擢升）';if(DOM_[b].some(d=>(d+6)%12===s))return'（落陷）';if((EXA[b]+6)%12===s)return'（失勢）';return''}
+function chartText(){const N=W8.N;if(!N)return'';const bs=sgn(W8.base),hof=l=>(sgn(l)-bs+12)%12,L=[];
+ L.push(W8.noT?'宮位：不知道出生時間，用太陽星座當第一宮（太陽宮位法），宮位只供參考':`上升：${ZNm[sgn(N.asc)]}座 ${dg(N.asc)}；天頂：${ZNm[sgn(N.mc)]}座 ${dg(N.mc)}（宮位用整宮制）`);
+ L.push('十二宮：');for(let h=0;h<12;h++){const sg=(bs+h)%12,r=RUL[sg],p=PL.find(x=>x[0]===r),rh=hof(N[r]);L.push(`第${h+1}宮（${HOUSES[h]}）：${ZNm[sg]}座｜宮主星${p[2]}在${ZNm[sgn(N[r])]}座，${rh===h?'落在本宮':'飛入第'+(rh+1)+'宮'}`)}
+ L.push('行星：');PL.filter(p=>typeof N[p[0]]==='number').forEach(p=>{const s=sgn(N[p[0]]);L.push(`${p[2]}：${ZNm[s]}座 ${dg(N[p[0]])}、第${hof(N[p[0]])+1}宮${dign(p[0],s)}`)});
+ const el={火:0,土:0,風:0,水:0};['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(b=>el[ELN[sgn(N[b])%4]]++);L.push('元素（七顆傳統行星）：'+Object.entries(el).map(e=>e[0]+e[1]).join('、'));
+ L.push('相位：未提供，請不要做相位分析。');return L.join('\n')}
+function buildQPick(){const box=$('aiQs');if(!box||box.dataset.ok)return;box.dataset.ok=1;
+ box.innerHTML='<p class="note">預設全部勾選；只想問幾題就把其他取消。</p>'+AQS.map((q,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" value="${i}" checked style="width:18px;height:18px;margin-top:4px;accent-color:var(--aqua)"><span>${String(i+1).padStart(2,'0')}．${esc(q[1])}</span></label>`).join('');
+ box.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{$('aiPre').textContent=prompt()}))}
 function prompt(){
  const pick=[...document.querySelectorAll('#aiOpts input:checked')].map(i=>i.value);const q=($('aiQ')||{}).value||'';
- const out=['請你當一位溫柔、實際的自我探索陪伴者。以下是我在「造自己的宇宙」星空命盤頁排出的資料。請用白話、具體、不宿命論的方式回答，最後給我這週就能做的 1～3 個小行動。'];
+ const qs=[...document.querySelectorAll('#aiQs input:checked')].map(i=>+i.value);const QL=($('aiQs')&&$('aiQs').dataset.ok)?qs:AQS.map((_,i)=>i);
+ const out=['# 造自己的宇宙｜我的天賦說明書',
+ '請你當一位懂八字、西洋占星和人類圖，也很懂人、很會用生活例子說話的朋友。下面是我在「造自己的宇宙」星空命盤頁排出的資料，以及我自己回答的問題。請幫我把這些資料翻成白話，回答我勾選的題目，最後整理成一份「天賦說明書」。目的不是算命，而是讓我更認識自己、找到可以開始的下一步。'];
  out.push('【基本資料】'+flat($('sum')));
  if(pick.includes('bazi'))out.push('【四柱八字】\n'+rows('#pillars > *')+'\n'+rows('#res .card'));
- if(pick.includes('astro')&&W8.N){const N=W8.N,bs=sgn(W8.base);
-  out.push('【星座本命盤】\n'+rows('#trio .card')+'\n'+PL.filter(p=>typeof N[p[0]]==='number').map(p=>{const s=sgn(N[p[0]]);return `・${p[2]}：${ZNm[s]}座 ${dg(N[p[0]])}，第 ${(s-bs+12)%12+1} 宮`}).join('\n')+(W8.noT?'\n（不知道出生時間，宮位用太陽星座起算）':`\n・上升：${ZNm[sgn(N.asc)]}座 ${dg(N.asc)}（整宮制）`)+'\n'+flat($('elNote')))}
+ if(pick.includes('astro')&&W8.N)out.push('【西洋星盤】\n'+chartText());
  if(pick.includes('hd'))out.push('【人類圖】\n'+rows('#hdTop .card')+'\n通道：'+flat($('chs')));
  if(pick.includes('rel')&&flat($('rtop')))out.push('【關係合盤】\n'+flat($('rtop'))+'\n'+rows('#rgrid .card'));
- if(pick.includes('tarot')){const c=[...document.querySelectorAll('#spread .tc.up')].map(e=>e.getAttribute('aria-label')).filter(Boolean);if(c.length)out.push('【塔羅】'+(flat($('tsum'))||c.join('、')))}
- if(pick.includes('gift')){const o=gload(),Q=GQ.length?GQ:gbuild();const a=Q.map(x=>gval(o,x)?`・${x.q}\n  ${gval(o,x)}`:'').filter(Boolean),b=Q.map(x=>o['ai_'+x.id]&&!gval(o,x)?`・${x.q}（盤的提示：${x.h.trim()}）`:'').filter(Boolean);if(a.length)out.push('【我的天賦問答】\n'+a.join('\n'));if(b.length)out.push('【這幾題我想不到，請你根據我的盤先幫我想 2～3 個可能的答案，標明是推測，讓我自己選】\n'+b.join('\n'))}
- out.push(q.trim()?'【我想問】'+q.trim():'【我想問】請先幫我整理：我的天賦、容易卡住的地方，以及現在最適合的下一步。');
+ if(pick.includes('tarot')){const c=[...document.querySelectorAll('#spread .tc.up')].map(e=>e.getAttribute('aria-label')).filter(Boolean);if(c.length)out.push('【這次抽的塔羅】'+(flat($('tsum'))||c.join('、')))}
+ if($('mCards')&&flat($('mCards')))out.push('【這個月的星空】\n'+rows('#mCards .card'));
+ if(pick.includes('gift')){const o=gload(),Q=GQ.length?GQ:gbuild();const a=Q.map(x=>gval(o,x)?`・${x.q}\n  ${gval(o,x)}`:'').filter(Boolean),b=Q.map(x=>o['ai_'+x.id]&&!gval(o,x)?`・${x.q}`:'').filter(Boolean);
+  if(a.length)out.push('【我自己的回答】\n以下是我真實的經驗，請拿來對照，讓解讀更貼近我，但不要延伸成我沒說過的事。\n'+a.join('\n'));
+  if(b.length)out.push('【這幾題我想不到，請先幫我想】\n請根據我的盤，每題先列出 2～3 個「可能的答案」並標明是推測，放在最前面讓我挑，挑完再往下寫。\n'+b.join('\n'))}
+ out.push(`【解讀守則】
+1. 只用上面給的資料。沒有給的行星、相位、時辰，不要自己補算；缺的就略過。
+2. 每一句話分清楚來源：是「命盤的象徵」，還是「我自己說的」。不要把象徵說成事實。
+3. 不預言事件、不說「你注定、你一定、你天生不適合」，不給婚期、財富數字、疾病判斷或投資建議。可以說「值得留意」「可以試試」「如果你有過這種感覺，可以這樣理解」。
+4. 宮主星飛入是兩個生活領域的象徵連結，不代表時間或必然結果。
+5. 不要編造我的職業、家庭、感情或過去經歷；我沒說的就不要寫成事實。
+6. 不用一直解釋什麼是宮位、十神、通道，直接講放到生活裡是什麼樣子。`);
+ out.push(`【語氣】
+繁體中文、台灣日常口吻，溫柔、真誠、具體，像朋友坐下來聊天。多用生活裡會發生的小場景，少用形容詞和術語。不要說「宇宙要告訴你」「你的靈魂注定」這類話。每題開頭不要都一樣。`);
+ if(QL.length)out.push('【請回答這幾題】\n每題約 150～250 字，寫成三段：先用一兩句直接回答；再說這個傾向在生活裡可能怎麼出現、有哪些拉扯；最後給一個生活例子或可以馬上試的小調整。每題至少用到一兩項真正相關的命盤資訊（括號裡是參考方向）。\n'+QL.map((i,n)=>`${String(n+1).padStart(2,'0')}．［${AQS[i][0]}］${AQS[i][1]}\n　參考：${AQS[i][2]}`).join('\n'));
+ if(q.trim())out.push('【我另外想問】'+q.trim());
+ out.push(`【最後整理成「我的天賦說明書」】
+1. 一段溫暖的開場：用三句話說出這份資料裡最明顯的主題。
+2. 我的天賦：本來就會的、讓我發光的、我想給世界的，各寫一段，對照我自己的回答。
+3. 八字、星盤、人類圖三套說法哪裡互相呼應、哪裡有拉扯。
+4. 三個值得試試的方向，每個附一個「怎麼小規模試、怎麼看出適不適合」。
+5. 一個表格：天賦｜容易卡住的地方｜適合的做法｜這週可以做的一件小事。
+如果一次寫不完，請在某一題結束時停下，等我說「繼續」再往下寫，不要為了寫完而縮短。`);
+ out.push('【寫完前請自己檢查】是否都根據我給的資料？有沒有分清楚命盤象徵和我的真實經驗？有沒有避開預言和診斷？每題有沒有生活場景？');
  return out.join('\n\n')}
+
 
 function copy(t){let ok=false;try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);ok=document.execCommand('copy');a.remove()}catch(e){}
  if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});return ok||!!navigator.clipboard}
@@ -552,8 +640,9 @@ function gresult(o){const T=GQ.length,n=GQ.filter(q=>gdone(o,q)).length,aiN=GQ.f
 
 
 /* ---------- 原創小圖示（線條、圓角） ---------- */
-const ICP={star:'<path d="M12 3.5l2.1 5.2 5.4.5-4.1 3.6 1.3 5.4L12 15.4 7.3 18.2l1.3-5.4L4.5 9.2l5.4-.5z"/>',moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',planet:'<circle cx="12" cy="12" r="5"/><path d="M3.5 15.5c1.5 1.6 8-.4 12.5-3.8S21.9 6 20.5 4.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',heart:'<path d="M12 19.5s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.3c0 4.9-7 9.2-7 9.2z"/>',key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M20 12v2"/>',cards:'<rect x="5" y="4" width="10" height="15" rx="2"/><path d="M15 7l3.5 1-3 11.5-3.5-1"/>',chat:'<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',sprout:'<path d="M12 20v-8M12 12c0-3.5-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5zM12 14c0-3 2.2-5 5.5-5 0 3-2.2 5-5.5 5z"/>',people:'<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M14.5 15c2.6-.3 4.8 1 5.5 3.5"/>',lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',calendar:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>',yin:'<circle cx="12" cy="12" r="8"/><path d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8"/>',body:'<circle cx="12" cy="5.5" r="2"/><path d="M12 8v6M8 10.5l4 1.5 4-1.5M9 20l3-6 3 6"/>'};
-const ic=(k,c)=>`<span class="ic ${c||''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICP[k]}</svg></span>`;
+const ICP={star:'<path d="M12 3.5l2.1 5.2 5.4.5-4.1 3.6 1.3 5.4L12 15.4 7.3 18.2l1.3-5.4L4.5 9.2l5.4-.5z"/>',moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',planet:'<circle cx="12" cy="12" r="5"/><path fill="none" stroke="#e98fae" stroke-width="1.8" d="M3.5 15.5c1.5 1.6 8-.4 12.5-3.8S21.9 6 20.5 4.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path fill="none" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',heart:'<path d="M12 19.5s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.3c0 4.9-7 9.2-7 9.2z"/>',key:'<circle cx="8" cy="12" r="3.5"/><path fill="none" d="M11.5 12H20M17 12v3M20 12v2"/>',cards:'<rect x="5" y="4" width="10" height="15" rx="2"/><path fill="#f5b8cf" d="M15 7l3.5 1-3 11.5-3.5-1"/>',chat:'<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5z"/><path fill="none" stroke-width="2.2" d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',sprout:'<path fill="none" d="M12 20v-8"/><path d="M12 12c0-3.5-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5zM12 14c0-3 2.2-5 5.5-5 0 3-2.2 5-5.5 5z"/>',people:'<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5" fill="#a9d2ff" stroke="#3f7fc6"/><path fill="none" d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M14.5 15c2.6-.3 4.8 1 5.5 3.5"/>',lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path fill="none" d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',calendar:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path fill="none" d="M8 3.5v4M16 3.5v4M4 10h16"/>',yin:'<circle cx="12" cy="12" r="8"/><path fill="#8a6a3a" d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8a8 8 0 0 0 0-16z"/>',body:'<circle cx="12" cy="5.5" r="2"/><path fill="none" d="M12 8v6M8 10.5l4 1.5 4-1.5M9 20l3-6 3 6"/>'};
+const ICF={star:['#ffd46b','#d9962b'],moon:['#ffe28a','#c99a2e'],planet:['#c7a8f0','#8a5fc9'],sun:['#ffb86b','#e0782e'],heart:['#ff9db5','#d9557a'],key:['#ffd27a','#b98420'],cards:['#b9a6f5','#6e55c8'],chat:['#9fe3d6','#2f9c88'],sprout:['#a8e29a','#4a9a3c'],people:['#ffc4a3','#d9774a'],lock:['#ffb3c6','#c95479'],calendar:['#a9d2ff','#3f7fc6'],yin:['#ffe9c7','#8a6a3a'],body:['#9fe3d6','#2f8f86']};
+const ic=(k,c)=>{const f=ICF[k]||['#f3d9a6','#b48546'];return `<span class="ic ${c||''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="${f[0]}" stroke="${f[1]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICP[k]}</svg></span>`};
 function decorate(){
  const H={astro:['planet','l'],hdp:['body','s'],res:['yin','t'],fut:['calendar','b'],relp:['people','p'],tarotp:['cards','l'],stuck:['key','t'],go:['sprout','s'],more:['lock','p'],month:['moon','b'],aiTalk:['chat','p'],gift:['star','t']};
  Object.entries(H).forEach(([id,[k,c]])=>{const h=document.querySelector(`#${id} h2`);if(h&&!h.querySelector('.ic'))h.insertAdjacentHTML('afterbegin',ic(k,c))});
