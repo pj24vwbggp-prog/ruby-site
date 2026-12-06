@@ -100,14 +100,16 @@ summary{cursor:pointer;color:var(--gold)}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.4vw,28px);margin-top:22px;max-width:760px}
 .slot{text-align:center}
 .slot .pos{color:var(--gold);letter-spacing:.12em;font-size:15px;margin-bottom:8px}
-.tc{all:unset;box-sizing:border-box;display:block;width:100%;aspect-ratio:3/5;perspective:900px;cursor:pointer}
+.tc{box-sizing:border-box;display:block;width:100%;aspect-ratio:3/5;-webkit-perspective:900px;perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .tc:focus-visible{outline:2px solid var(--aqua);outline-offset:4px;border-radius:10px}
-.tc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.tc .in{position:relative;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
 .tc.up .in{transform:rotateY(180deg)}
 .tc .f,.tc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden}
-.tc .f{transform:rotateY(180deg)}
+.tc .f{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.tc .b{-webkit-transform:rotateY(0deg);transform:rotateY(0deg)}
 .tc svg{width:100%;height:100%;display:block}
 .tc.rev .f svg{transform:rotate(180deg)}
+@supports not (aspect-ratio:3/5){.tc{position:relative;height:0;padding-top:166.67%}.tc .in{position:absolute;top:0;left:0}}
 .tread{margin-top:10px;font-size:15px;text-align:left}
 .tread b{font-family:"Noto Serif TC",serif;font-size:18px;color:var(--gold)}
 .tsum{margin-top:22px}
@@ -516,8 +518,8 @@ const face=t=>`<svg viewBox="0 0 120 200"><defs><radialGradient id="tf${t[0]}" c
 let DRAW=[];
 function deal(e){e&&e.preventDefault();const pool=[...Array(22).keys()];DRAW=[0,1,2].map(()=>{const i=pool.splice(rnd(pool.length),1)[0];return{c:TAROT[i],r:rnd(100)<30,open:false}});
  $('tsum').hidden=true;
- $('spread').innerHTML=DRAW.map((d,i)=>`<div class="slot"><div class="pos">${POS[i]}</div><button class="tc${d.r?' rev':''}" data-i="${i}" aria-label="翻開第 ${i+1} 張牌"><div class="in"><div class="b">${back}</div><div class="f">${face(d.c)}</div></div></button><div class="tread" id="tr${i}"></div></div>`).join('');
- $('spread').querySelectorAll('.tc').forEach(b=>b.addEventListener('click',()=>flip(+b.dataset.i)))}
+ $('spread').innerHTML=DRAW.map((d,i)=>`<div class="slot"><div class="pos">${POS[i]}</div><div class="tc${d.r?' rev':''}" role="button" tabindex="0" data-i="${i}" aria-label="翻開第 ${i+1} 張牌"><div class="in"><div class="b">${back}</div><div class="f">${face(d.c)}</div></div></div><div class="tread" id="tr${i}"></div></div>`).join('');
+ $('spread').querySelectorAll('.tc').forEach(b=>{b.addEventListener('click',()=>flip(+b.dataset.i));b.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip(+b.dataset.i)}})})}
 function flip(i){const d=DRAW[i];if(d.open)return;d.open=true;const el=$('spread').querySelector(`.tc[data-i="${i}"]`);el.classList.add('up');el.setAttribute('aria-label',`${d.c[1]}${d.r?'逆位':'正位'}`);
  const ix=TAROT.indexOf(d.c),D=TD[ix],tt=+(document.querySelector('input[name=tt]:checked')||{value:0}).value,TN=['','','感情','工作','金錢'];
  $('tr'+i).innerHTML=`<b>${d.c[1]}</b>　<span class="note">${d.r?'逆位':'正位'}・${D[0]}</span><div>${d.r?d.c[4]:d.c[3]}</div>${tt?`<div style="margin-top:6px"><span class="${d.r?'warn':'good'}">${TN[tt]}：</span>${d.r?'這方面目前不太順，':''}${D[tt]}</div>`:''}<details style="margin-top:6px"><summary>看牌面在說什麼</summary><p class="note">${D[1]}</p>${tt?'':`<p class="note">感情：${D[2]}<br>工作：${D[3]}<br>金錢：${D[4]}</p>`}</details>`;
