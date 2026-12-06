@@ -796,3 +796,112 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
   pickUI(document.getElementById('aBox'),null)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
+
+/* ---- 我的使用說明書：紫微斗數＋八字＋星盤＋人類圖，Ruby 的口吻（原創解讀；紫微排盤用開源 iztro，MIT） ---- */
+(function manual(){
+ const IZ=window.IZTRO_SRC||'https://cdn.jsdelivr.net/npm/iztro@2.6.5/dist/iztro.min.js';
+ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ // 十四主星：[傳統稱號, 天生配備, 最好的使用方式, 容易當機, 充電方式, 適合發展, 金錢使用, 相處]
+ const S={
+ '紫微':['尊星，古書說它「化氣為尊」','有主見、有格局，習慣把事情扛起來，帶著大家往前走。','給自己一個可以作主的位置。被信任、被授權的時候，你的能力會放大好幾倍。','被否定、沒面子，或什麼都自己扛到累垮。','被尊重、被需要的感覺；也需要一段安靜、自己做決定的時間。','帶團隊、做品牌、當主理人或管理者，適合「從自己開始」的事業。','錢跟著格局走。你願意為品質花錢，也適合做有品味、單價高一點的生意。','你需要被尊重的伴侶；也記得偶爾放下身段，讓對方照顧你。'],
+ '天機':['善星，古書說它「化氣為善」','腦袋轉得很快、點子多，善於規劃、分析和找方法。','讓自己負責「想辦法」：策劃、研究、整理流程，你會是團隊裡的軍師。','想太多、一直改計畫、焦慮到睡不著。','學新東西、看書、和聊得來的人腦力激盪。','企劃、顧問、研究、資訊、教學、幕僚，或任何需要動腦的專業。','靠腦袋和專業賺錢，收入可能有好幾個來源、也比較會變動，記得固定留一筆。','你需要能聊天、能交流想法的伴侶；小心自己腦補太多。'],
+ '太陽':['貴星，古書說它「化氣為貴」','熱情、大方，願意照亮別人，天生有站在前面的魅力。','站到前面、公開分享。你越被看見，越有能量。','付出沒有被看見，或照顧別人照顧到燒乾自己。','曬太陽、運動、被感謝；白天比晚上更有精神。','教學、公眾服務、傳播、品牌代言，任何能「被看見」的位置。','名先於利：先累積影響力，錢會跟上來。小心太愛面子、太常請客。','你很會照顧對方，但你也需要被肯定、被說「謝謝」。'],
+ '武曲':['財星，古書說它「化氣為財」','實際、果斷、執行力強，對錢和數字特別敏銳。','給自己明確的目標和數字，你會說到做到、使命必達。','太硬、太急，只看結果，忘了照顧感受（包括自己的）。','完成一件事、看見成果或存款變多、流汗運動。','財務、金融、技術、實業，或需要果斷做決定的工作。','你很會賺，也很會管，適合長期、穩穩地累積。','你用行動表達愛；記得也把愛說出口。'],
+ '天同':['福星，古書說它「化氣為福」','溫和、隨和，懂得享受生活，人緣好，能讓緊繃的氣氛放鬆。','給自己舒服的環境和自在的步調，你的創意和溫度會自然流出來。','拖延、逃避壓力、只想待在舒適圈。','美食、休息、喜歡的小事；生活裡的小確幸就是你的電池。','服務、療癒、生活美學、餐飲、兒童、創作，讓人開心的事。','錢多半花在生活品質上，容易「有就花」，設一個自動存款最適合你。','你重感覺、很浪漫，也需要被寵一點。'],
+ '廉貞':['囚星，古書說它「化氣為囚」，代表很強的自律','有原則、自尊心強、才華多，觀察力和社交手腕都很好。','給自己一個能發揮才華、又有清楚規則的舞台。','鑽牛角尖、跟自己過不去，明明事情過去了心裡還在繞。','美的東西、表演或創作，把心裡的結說出來或寫出來。','公關、行銷、設計、表演、制度與法務，或需要精準的專業。','靠專業和人脈賺錢；注意情緒來時的衝動花費。','你愛恨分明，練習放鬆一點對自己、對對方的要求。'],
+ '天府':['南斗主星，古書稱它為「財庫」','穩重、包容，擅長守成、管理資源，讓人安心。','把一個系統、一個團隊、一筆資源穩穩管好，你會越做越大。','太保守、怕改變，或為了面子硬撐。','整理、存錢、好好吃一頓，安全感就是你的電池。','管理、行政、財務、實體經營、可以長期累積的事業。','守財能力很好，適合穩健累積和不動產。','你給人安全感；偶爾也讓別人看見你的脆弱。'],
+ '太陰':['富星，古書說它「化氣為富」','細膩、溫柔、敏感，有美感，也很會照顧人。','用柔軟、安靜的方式做事，你能把細節做到別人做不到的程度。','情緒藏在心裡、悶著，晚上想很多。','夜晚、月光、獨處、家、泡澡。','設計、美業、房地產、照護、文字，或幕後細緻的工作。','慢慢累積型，和「家」與女性客群特別有緣。','你需要細膩的陪伴和安全感。'],
+ '貪狼':['桃花星，古書說它「化氣為桃花」','多才多藝、好奇心強，人緣和魅力都很好，很會玩也很會學。','讓自己接觸各種人事物、多方嘗試，你的才藝會在其中長出來。','想要的太多、分心，什麼都做一點卻沒做完。','社交、娛樂、運動、學新才藝。','業務、娛樂、美學、社群經營、餐飲，或多角經營。','機會財多，但記得把力氣集中在一兩件事上。','你很有魅力，需要新鮮感；也練習專一地經營一段關係。'],
+ '巨門':['暗星，古書說它「化氣為暗」，代表看得見暗處的洞察力','口才好、觀察入微，擅長研究和說服，常看見別人沒看到的問題。','用說話、研究、分析深入一個領域，你會成為「講得最清楚的那個人」。','懷疑、抱怨、陷入口舌是非。','把心裡話說出來、寫下來，或深入研究一件事。','講師、教學、諮詢、媒體、研究、法律、口碑行銷。','靠嘴巴和專業賺錢；合作時把約定說清楚、寫下來。','溝通是關係的關鍵，練習把話說得溫柔一點。'],
+ '天相':['印星，古書說它「化氣為印」','公正、有責任感、會協調，是大家信任的好幫手。','負責協調、把關、輔佐，你會讓整個團隊運作得更順。','太在意別人的看法、猶豫不決。','整齊美好的環境和穿著、被信任的感覺。','秘書、行政、人資、公關、品管、法律相關。','有信用就有財，適合穩定的收入。','你溫柔體貼、重視承諾。'],
+ '天梁':['蔭星，古書說它「化氣為蔭」，代表庇蔭與貴人','有長者風範，喜歡照顧、保護別人，遇到困難常有貴人出現。','當顧問、老師、照顧者，做「幫人解決問題」的事。','愛說教、操心太多，總想當救火隊。','哲學、信仰、幫助人之後的踏實感，一個人安靜的時間。','醫療、教育、社福、保險、顧問、公益。','不要為了錢而賺錢，因為幫到人而有回報；避免投機。','你會照顧伴侶，小心照顧變成管教。'],
+ '七殺':['南斗將星','勇敢、有魄力、獨立，敢闖也敢衝。','給自己挑戰、目標和開疆闢土的空間。','衝太快、硬碰硬，或一個人孤軍奮戰。','運動、冒險、完成一個挑戰。','創業、業務、開發新市場，或需要衝鋒的工作。','賺得快也花得快，記得設停損、留後路。','你喜歡有個性的人；相處時學著柔軟一點。'],
+ '破軍':['耗星，古書說它「化氣為耗」，代表破舊立新','敢打破舊的、開創新的，有改革和重新來過的勇氣。','讓自己從零開始、改造、開新局。','一不開心就全部推翻，衝動地消耗自己。','換環境、旅行、大掃除，一個新的開始。','創業、改革、開發新事業、設計、拆解再重組。','先破後成，花錢豪爽，適合有計畫地投資自己。','關係裡常有變化，彼此都需要空間。']};
+ const BR={'廟':'力量很足','旺':'力量很足','得':'發揮得不錯','利':'發揮得不錯','平':'力量中等','不':'需要多練習','陷':'需要多練習'};
+ const SHA={'擎羊':'做事很衝、很直，說話容易太快','陀羅':'容易反覆想、拖住自己','火星':'急，脾氣來得快也去得快','鈴星':'悶在心裡、慢慢燒','地空':'想法天馬行空，得失心要放下','地劫':'容易突然打亂計畫，要留一點彈性'};
+ const PT={'命宮':'你自己','兄弟':'手足與合作夥伴','夫妻':'伴侶與親密關係','子女':'孩子、學生與作品','財帛':'賺錢的方式','疾厄':'身體與作息','遷移':'出外、移動與外面的世界','僕役':'朋友、團隊與人脈','官祿':'事業與工作','田宅':'家、房子與安定感','福德':'內心、興趣與享受','父母':'長輩、上司與學習'};
+ const DEC={'命宮':'重新認識自己、建立自己的樣子','兄弟':'合作夥伴與手足的關係、現金流','夫妻':'伴侶與合作關係是這十年的重點','子女':'孩子、學生、作品與創作','財帛':'賺錢方式和金錢觀','疾厄':'照顧身體、調整作息','遷移':'向外發展、移動，甚至出國','僕役':'朋友、團隊與人脈','官祿':'事業衝刺、累積成就','田宅':'家庭、房子與安定','福德':'內心、興趣，學會享受人生','父母':'長輩、上司，學習與文書'};
+ const MU={'祿':['化祿','是你的福氣和資源，在這裡比較容易有收穫'],'權':['化權','是你有掌控力、想作主的地方'],'科':['化科','會帶給你好名聲和貴人'],'忌':['化忌','是你最在意、也最容易卡住的地方。它不是壞事，是這輩子要多花心思的功課']};
+ const DM={'甲':['甲木參天，脫胎要火','像一棵大樹，正直、向上，需要一個舞台才會發光'],'乙':['乙木雖柔，刲羊解牛','像藤蔓花草，看起來柔軟，其實很有韌性、很懂得借力'],'丙':['丙火猛烈，欺霜侮雪','像太陽，熱情直接，很有感染力'],'丁':['丁火柔中，內性昭融','像燭光，溫暖細膩，內在很明亮'],'戊':['戊土固重，既中且正','像高山，穩重可靠，讓人安心'],'己':['己土卑濕，中正蓄藏','像田園的土，低調、包容，很會累積'],'庚':['庚金帶煞，剛健為最','像刀劍，果斷、有魄力'],'辛':['辛金軟弱，溫潤而清','像珠寶，細緻、有品味，重視質感'],'壬':['壬水通河，能洩金氣','像江河，聰明靈活，流動有力量'],'癸':['癸水至弱，達於天津','像雨露，溫柔安靜，卻能滋潤很遠的地方']};
+ const HDW={'生產者':'做讓你身體有「嗯！」反應的事，能量會源源不絕','顯示生產者':'可以同時做好幾件事，先回應、再快速行動','投射者':'等被邀請再出手，你的眼光會被珍惜','顯示者':'想做什麼先告知身邊的人，你就是那個開頭的人','反映者':'重大決定給自己一個月亮週期（約 28 天）再決定'};
+ const HN=['早子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥','晚子'];
+ const HR=['00:00–00:59','01:00–02:59','03:00–04:59','05:00–06:59','07:00–08:59','09:00–10:59','11:00–12:59','13:00–14:59','15:00–16:59','17:00–18:59','19:00–20:59','21:00–22:59','23:00–23:59'];
+ const css=`#manual .wrap{max-width:760px}#manual .intro{text-align:center}
+#manual .who{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:14px 0}
+#manual .who input,#manual .who select{border-radius:999px;padding:9px 16px;border:1px solid rgba(190,170,220,.55);background:rgba(255,255,255,.85);font:inherit;max-width:220px}
+#manual .warn{font-size:13px;padding:10px 14px;border-radius:16px;background:rgba(255,243,214,.8);margin:8px auto;max-width:560px}
+#manual table{width:100%;border-collapse:separate;border-spacing:0 8px;margin:8px 0}#manual td{padding:12px 14px;background:rgba(255,255,255,.72);vertical-align:top;line-height:1.75}
+#manual td:first-child{border-radius:16px 0 0 16px;white-space:nowrap;font-weight:700;color:#7a5fa8;width:6.5em}#manual td:last-child{border-radius:0 16px 16px 0}
+#manual .ch{margin:22px 0;padding:22px 22px 18px;border-radius:26px;background:rgba(255,255,255,.7);border:1px solid rgba(190,170,220,.35);box-shadow:0 8px 26px rgba(150,120,200,.12)}
+#manual .ch h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:20px}
+#manual .ch h3 b{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#e6dcff,#ffdbe8);color:#6b4fa0;font-size:17px;flex:0 0 auto}
+#manual .ch p{line-height:1.95;margin:0 0 10px}#manual .src{font-size:12.5px;opacity:.7;margin-top:6px;line-height:1.7}
+#manual .cq{margin:10px 0;padding:10px 14px;border-left:3px solid #c9b3f0;background:rgba(246,240,255,.7);border-radius:0 14px 14px 0;font-size:14.5px}
+#manual .cq small{display:block;opacity:.65;font-size:12px}
+#manual .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}`;
+ let st=null;const put=()=>{if(st)return;st=document.createElement('style');st.textContent=css;document.head.appendChild(st)};
+ const nameKey='sky-name',hourKey='sky-zw-hour';
+ const LS={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+ function birth(){const d=(document.getElementById('d')||{}).value||'';const noT=(document.getElementById('nt')||{}).checked;const t=(document.getElementById('t')||{}).value||'12:00';
+  const g=(document.querySelector('input[name=g]:checked')||{}).value==='1'?'男':'女';const [h,mi]=t.split(':').map(Number);
+  const idx=h===23?12:Math.floor((h+1)/2);const near=(h%2===1&&mi<20)?(idx===0?null:idx-1):(h%2===0&&mi>=40)?(h===22?12:idx+1):null;
+  return{d,noT,h,mi,g,idx,near}}
+ function load(cb){if(window.iztro)return cb();const s=document.createElement('script');s.src=IZ;s.onload=cb;s.onerror=()=>{const b=document.getElementById('mBody');if(b)b.innerHTML='<p class="note">紫微排盤工具載入失敗，請檢查網路後重新整理。</p>'};document.head.appendChild(s)}
+ function stars(p){return p.majorStars.filter(s=>S[s.name])}
+ function fmtStars(p){return p.majorStars.map(s=>s.name+(s.brightness?`（${s.brightness}）`:'')+(s.mutagen?`化${s.mutagen}`:'')).join('、')}
+ function lead(A,name){const i=A.palaces.findIndex(p=>p.name===name);let p=A.palaces[i],own=stars(p),borrowed=false;
+  if(!own.length){p=A.palaces[(i+6)%12];own=stars(p);borrowed=true}return{p0:A.palaces[i],p,own,borrowed}}
+ function src(L){return `${L.p0.name}在${L.p0.earthlyBranch}${L.borrowed?`，沒有主星，借對面${L.p.name}的${fmtStars(L.p)}來看`:`：${fmtStars(L.p)}`}`}
+ function pick(L,k){return L.own.map(s=>S[s.name][k]).join('<br>')}
+ function render(){const box=document.getElementById('mBody');if(!box)return;const B=birth(),nm=LS.get(nameKey),call=nm?esc(nm):'你';
+  if(!B.d){box.innerHTML='<p class="note">請先在上面輸入生日排盤。</p>';return}
+  const saved=LS.get(hourKey),idx=saved!==''&&!isNaN(+saved)?+saved:B.idx;
+  const sel=document.getElementById('mHour');if(sel)sel.value=String(idx);
+  let A;try{A=window.iztro.astro.bySolar(B.d.replace(/-0?/g,'-').replace(/^-/,''),idx,B.g,true,'zh-TW')}catch(e){console.error(e);box.innerHTML='<p class="note">這個生日暫時排不出紫微盤，請再確認日期。</p>';return}
+  const X=window.SKYX||{},cx=X.ctx?X.ctx():{},W=X.W8||{};
+  const dmc=(cx.dm||'').charAt(0),dq=DM[dmc];
+  let sun='',asc='';try{if(W.N){sun=X.ZNm[X.sgn(W.N.Sun)];asc=W.noT?'':X.ZNm[X.sgn(W.base)]}}catch(e){}
+  const hd=cx.hd||'';
+  const M=lead(A,'命宮'),F=lead(A,'福德'),G=lead(A,'官祿'),C=lead(A,'財帛'),P=lead(A,'夫妻'),Fr=lead(A,'僕役');
+  const mu={};A.palaces.forEach(p=>[...p.majorStars,...p.minorStars].forEach(s=>{if(s.mutagen&&!mu[s.mutagen])mu[s.mutagen]={p:p.name,s:s.name}}));
+  const sha=A.palaces.find(p=>p.name==='命宮').minorStars.filter(s=>SHA[s.name]).map(s=>s.name);
+  const by=+B.d.slice(0,4),age=new Date().getFullYear()-by+1;
+  const decs=A.palaces.map(p=>({p,r:p.decadal.range})).sort((a,b)=>a.r[0]-b.r[0]);const ci=decs.findIndex(x=>age>=x.r[0]&&age<=x.r[1]);
+  const top=M.own.map(s=>s.name).join('、');
+  const bright=M.own.map(s=>{const b=M.p.majorStars.find(x=>x.name===s.name).brightness;return b&&BR[b]?`${s.name}在這裡${BR[b]}`:''}).filter(Boolean).join('，');
+  const q=(t,w)=>`<div class="cq">「${t}」<small>— ${w}</small></div>`;
+  const ch=(n,t,body,s)=>`<div class="ch"><h3><b>${n}</b>${t}</h3>${body}<p class="src">根據：${s}</p></div>`;
+  const decLine=x=>x?`<b>${x.r[0]}–${x.r[1]} 歲</b>（${x.p.heavenlyStem}${x.p.earthlyBranch}・${x.p.name}${stars(x.p).length?'・'+stars(x.p).map(s=>s.name).join('、'):''}）：${DEC[x.p.name]}。`:'';
+  const cur=decs[ci],prev=decs[ci-1],next=decs[ci+1];
+  let html=`<p>${call}，Ruby 想跟你說：你的命宮在「${M.p0.earthlyBranch}」，${M.borrowed?`這一宮沒有主星，像一間留白的房間，借對面的${top}來看。留白的人可塑性很高，環境和身邊的人對你影響很大。`:`住著${top}。`}${dq?`八字裡，你是「${cx.dm}」。`:''}這份說明書不是在告訴你命運，而是像一本產品說明書：告訴你自己是怎麼運作的、怎麼用最順。</p>
+<table><tr><td>天生配備</td><td>${M.own.map(s=>S[s.name][1]).join('')}</td></tr><tr><td>最好的用法</td><td>${M.own.map(s=>S[s.name][2]).join('')}</td></tr><tr><td>發展方向</td><td>${G.own.map(s=>S[s.name][5]).join('')}</td></tr><tr><td>金錢</td><td>${C.own.map(s=>S[s.name][6]).join('')}</td></tr><tr><td>這十年</td><td>${cur?`${cur.r[0]}–${cur.r[1]} 歲，${DEC[cur.p.name]}`:'—'}</td></tr></table>`;
+  html+=ch('壹','天生配備',`<p>${call}，${M.own.map(s=>`${s.name}是${S[s.name][0]}。`).join('')}${pick(M,1)}${bright?`（${bright}。）`:''}</p>${dq?q(dq[0],'《滴天髓》')+`<p>你的日主是${cx.dm}，${dq[1]}。</p>`:''}${sun?`<p>星盤上，你的太陽在${sun}座${asc?`、上升在${asc}座`:''}，這是你「想成為的樣子」${asc?'和「別人第一眼看到的你」':''}。</p>`:''}${hd?`<p>人類圖上你是${hd}：${HDW[hd]||''}。</p>`:''}`,`紫微 ${src(M)}${dq?`｜八字 日主${cx.dm}`:''}${sun?`｜星盤 太陽${sun}${asc?'、上升'+asc:''}`:''}${hd?`｜人類圖 ${hd}`:''}`);
+  html+=ch('貳','最好的使用方式',`<p>${pick(M,2)}</p>${hd&&HDW[hd]?`<p>再加上人類圖的提醒：${HDW[hd]}。</p>`:''}`,`紫微 ${src(M)}${hd?`｜人類圖 ${hd}`:''}`);
+  html+=ch('參','能量來源與充電',`<p>${pick(M,4)}</p><p>你的福德宮（內心、享受）${F.borrowed?'沒有主星，借對面來看':''}有${F.own.map(s=>s.name).join('、')}：${pick(F,4)}</p>`,`紫微 ${src(M)}｜${src(F)}`);
+  html+=ch('肆','容易當機的時候，和重開機的方法',`<p>${pick(M,3)}</p>${sha.length?`<p>你的命宮還有${sha.join('、')}：${sha.map(s=>SHA[s]).join('；')}。這些不是缺點，是你需要多照顧自己的地方。</p>`:''}${mu['忌']?`<p>你的${MU['忌'][0]}在「${PT[mu['忌'].p]||mu['忌'].p}」（${mu['忌'].s}化忌），這${MU['忌'][1]}。</p>`:''}<p><b>重開機方法：</b>先停下來，做一件能幫你充電的事（${pick(M,4).replace(/<br>/g,'；').replace(/。$/,'')}），再回來處理問題。</p>`,`紫微 ${src(M)}${sha.length?'、'+sha.join('、'):''}${mu['忌']?`｜生年化忌 ${mu['忌'].s}在${mu['忌'].p}`:''}`);
+  html+=ch('伍','適合發展的方向',`<p>你的官祿宮（事業）${G.borrowed?'沒有主星，借對面的星來看，':''}有${G.own.map(s=>s.name).join('、')}：${pick(G,5)}</p>${mu['權']?`<p>你的${MU['權'][0]}在「${PT[mu['權'].p]||mu['權'].p}」，這${MU['權'][1]}。</p>`:''}${mu['科']?`<p>${MU['科'][0]}在「${PT[mu['科'].p]||mu['科'].p}」，這件事${MU['科'][1]}。</p>`:''}<p>${call}可以從這裡挑一個方向，先用「小規模試試看」的方式開始，做了有沒有開心、有沒有人來問你，就是最好的答案。</p>`,`紫微 ${src(G)}${mu['權']?`｜化權 ${mu['權'].s}在${mu['權'].p}`:''}${mu['科']?`｜化科 ${mu['科'].s}在${mu['科'].p}`:''}`);
+  html+=ch('陸','金錢使用方式',`<p>${pick(C,6)}</p>${mu['祿']?`<p>你的${MU['祿'][0]}在「${PT[mu['祿'].p]||mu['祿'].p}」，這裡${MU['祿'][1]}。</p>`:''}`,`紫微 ${src(C)}${mu['祿']?`｜化祿 ${mu['祿'].s}在${mu['祿'].p}`:''}`);
+  html+=ch('柒','和人相處的說明',`<p><b>親密關係：</b>${pick(P,7)}</p><p><b>朋友與團隊：</b>你的僕役宮有${Fr.own.map(s=>s.name).join('、')}，你身邊容易出現${Fr.own.map(s=>S[s.name][1].split('，')[0]).join('、')}的朋友。</p>`,`紫微 ${src(P)}｜${src(Fr)}`);
+  html+=ch('捌','這十年的節奏',`<p>紫微斗數每十年換一個「大限」，像人生換季。以下用虛歲：</p><p>${[prev,cur,next].filter(Boolean).map(x=>(x===cur?'👉 ':'')+decLine(x)).join('<br>')}</p><p>${call}，現在這十年的重點是「${cur?DEC[cur.p.name]:''}」。不用一次做到，每個月挑一件小事往這個方向走就好，可以搭配上面「這個月的星空」一起看。</p>`,`紫微 大限｜目前虛歲 ${age} 歲`);
+  html+=`<div class="acts"><button type="button" class="mGo" data-go="chatgpt">帶去 ChatGPT，寫成更完整的說明書</button><button type="button" class="mGo ghost" data-go="claude">帶去 Claude</button></div><p class="note" id="mMsg" role="status" style="text-align:center"></p><p class="note" style="font-size:12px;opacity:.7;text-align:center">說明書是象徵和參考，不是預言；健康、法律、投資的事請找專業。古書原文出自《滴天髓》，星曜稱號出自紫微斗數傳統說法。</p>`;
+  box.innerHTML=html;
+  box.querySelectorAll('.mGo').forEach(b=>b.onclick=()=>{const t=`# 我的使用說明書（請幫我寫得更完整）\n\n以下是「造自己的宇宙」依照我的紫微斗數、八字、星盤和人類圖整理的使用說明書。請用溫柔、白話的繁體中文，稱呼我「${nm||'你'}」，幫我：\n1. 每一章再寫深一點，加上生活中的例子。\n2. 把四套系統互相呼應和有拉扯的地方說清楚。\n3. 最後給我「三個適合的發展方向」，每個附一個這個月就能試的小行動。\n4. 寫完問我三個問題，幫我更認識自己。\n不要預言、不要做醫療或投資判斷；不要自己補算沒給的資料。\n\n${box.innerText.replace(/帶去 ChatGPT[\s\S]*$/,'').trim()}`;
+   const ok=X.copy?X.copy(t):false;window.open({chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/new'}[b.dataset.go],'_blank','noopener');document.getElementById('mMsg').textContent=ok?'已經複製好了，在新開的對話框貼上就好。':'這個瀏覽器不讓我自動複製，請長按選取上面的文字。'});
+ }
+ function open(){put();const B=birth();const w=document.getElementById('mWarn');
+  if(w){w.hidden=!(B.near!=null||B.noT);w.innerHTML=B.noT?'紫微斗數要用出生時辰排，你勾了「不知道出生時間」，可以先在下面選一個大概的時辰。':`你出生在 ${String(B.h).padStart(2,'0')}:${String(B.mi).padStart(2,'0')}，剛好在兩個時辰的交界。如果有老師幫你定過時辰，或覺得內容不像你，可以在上面切換成「${HN[B.near]}時」看看。`}
+  load(render)}
+ function build(){if(document.getElementById('manual'))return;const tabs=document.getElementById('tabs'),hdp=document.getElementById('hdp');if(!tabs||!hdp)return;
+  const b=document.createElement('button');b.setAttribute('role','tab');b.dataset.t='manual';b.setAttribute('aria-selected','false');b.innerHTML='📖 使用說明書';tabs.appendChild(b);
+  const s=document.createElement('section');s.className='band';s.id='manual';s.dataset.tab='manual';s.hidden=true;
+  s.innerHTML=`<div class="wrap"><div class="intro"><h2>我的使用說明書</h2><p class="lede">用紫微斗數、八字、星盤和人類圖，整理出「你是怎麼運作的、怎麼用最順」。</p>
+<div class="who"><input id="mName" maxlength="12" placeholder="想被怎麼稱呼？（只存在你的手機）"><select id="mHour" aria-label="出生時辰">${HN.map((n,i)=>`<option value="${i}">${n}時 ${HR[i]}</option>`).join('')}</select></div><p class="warn" id="mWarn" hidden></p></div><div id="mBody"><p class="note" style="text-align:center">說明書準備中…</p></div></div>`;
+  (document.getElementById('gift')||hdp).after(s);
+  const nm=document.getElementById('mName');nm.value=LS.get(nameKey);nm.addEventListener('change',()=>{LS.set(nameKey,nm.value.trim());if(window.iztro)render()});
+  document.getElementById('mHour').addEventListener('change',e=>{LS.set(hourKey,e.target.value);if(window.iztro)render()});
+  b.addEventListener('click',open);
+  const sl=document.getElementById('mHour');const B=birth();const sv=LS.get(hourKey);sl.value=sv!==''?sv:String(B.idx)}
+ const orig=window.skyAfter;
+ window.skyAfter=function(){const r=orig&&orig.apply(this,arguments);try{try{localStorage.removeItem(hourKey)}catch(e){}build();const s=document.getElementById('manual');if(s&&!s.hidden)open();else{const sl=document.getElementById('mHour');if(sl)sl.value=String(birth().idx)}}catch(e){console.error(e)}return r};
+ if(window.SKYX&&window.SKYX.W8&&window.SKYX.W8.N)build();
+})();
