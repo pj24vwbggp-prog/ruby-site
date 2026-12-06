@@ -87,7 +87,8 @@ const css=`
 label.remember{font-size:14px}
 
 /* 圓潤、柔軟的版面＋有溫度的手寫感字體（霞鶩文楷 LXGW WenKai TC，SIL OFL 可商用） */
-h1,h2,h3,.big,.tabs button,.pil .ch,.yb .gz,.mc .h b,.chip b,#skyIntro h2,.gq-q{font-family:"LXGW WenKai TC","Noto Serif TC",serif!important}
+h1,h2,h3,.big,.tabs button,.pil .ch,.yb .gz,.mc .h b,.chip b,#skyIntro h2,#skyIntro p,.gq-q,.gq-hint,.gq-ch,.note,label,button,.cta,.room .tag,.room li,.room p,#month .card p,.sum,.lead,.wlegend,#skyMusic,#welcome,.lockbox,.ex button,.src{font-family:"LXGW WenKai TC","Noto Serif TC",serif!important}
+.note,.gq-hint{font-size:15px!important}
 h1{letter-spacing:.06em}
 .card{border-radius:28px!important;border-color:rgba(227,196,143,.2)!important;box-shadow:0 10px 40px rgba(8,5,24,.35)}
 .card::after{inset:8px!important;border-radius:21px!important;border-color:rgba(227,196,143,.08)!important}
@@ -124,6 +125,59 @@ button,.tabs button,.seg label{border-radius:999px!important}
 #gift .result li{margin:6px 0}
 #gift .src{display:inline-block;font-size:12px;color:#1a1430;background:var(--gold);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
 #gift .result h3{margin-top:24px}
+/* ===== 晨曦星河：內頁改淺色（入口保留夜空） ===== */
+:root{color-scheme:light;--bg:#fbf7fa;--bg2:rgba(255,255,255,.72);--ink:#3b3050;--mute:#7a6f8c;--line:#e7dcee;--sand:#c09356;--gold:#b48546;--hair:rgba(180,133,70,.26);--rose:#d4728f;--aqua:#3f9c97;--wood:#4b8c5c;--fire:#cf634d;--earth:#b48546;--metal:#8f8063;--water:#4680b6}
+body{background:radial-gradient(80% 55% at 12% 0%,#efe2fb 0%,rgba(239,226,251,0) 60%),radial-gradient(70% 50% at 96% 6%,#ffe8df 0%,rgba(255,232,223,0) 60%),radial-gradient(90% 60% at 50% 100%,#dff2ef 0%,rgba(223,242,239,0) 65%),#fbf7fa!important;background-attachment:fixed!important;background-repeat:no-repeat!important;min-height:100vh;color:var(--ink)!important}
+html{background:#fbf7fa}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#c9a46a 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#b9a2d8 50%,transparent 51%),radial-gradient(1.6px 1.6px at 86% 46%,#e3a6b8 50%,transparent 51%),radial-gradient(1px 1px at 32% 64%,#c9a46a 50%,transparent 51%),radial-gradient(1.2px 1.2px at 58% 82%,#8ccfc9 50%,transparent 51%),radial-gradient(1px 1px at 8% 88%,#b9a2d8 50%,transparent 51%);background-size:420px 420px;animation:dawnTw 7s ease-in-out infinite alternate}
+@keyframes dawnTw{to{opacity:.25}}
+#cosmos{display:none!important}
+h1{background:linear-gradient(120deg,#7d5aa8 10%,#c48a5e 90%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+h2{color:#4a3a66}
+h3{color:var(--gold)!important}
+.card{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 36px rgba(140,110,170,.14)!important;border-color:rgba(190,160,210,.35)!important}
+.card::after{border-color:rgba(180,133,70,.12)!important}
+.pil{background:linear-gradient(180deg,#ffffff,#f6eefa)!important;outline-color:rgba(180,133,70,.15)!important;box-shadow:0 8px 24px rgba(140,110,170,.12)}
+.pil.me{background:linear-gradient(180deg,#fff3dd,#fbeef3)!important}
+.pil .ch{text-shadow:none!important}
+.yb,.mc,.dy,.yr,.chip,#go .go-o{background:rgba(255,255,255,.62)!important}
+.yb[aria-pressed=true],.chip.on,.dy.now{background:#fff4e2!important}
+input,select,textarea{background:#fff!important;color:var(--ink)!important;border-color:#e2d6ea!important}
+button{background:linear-gradient(90deg,#f2d8a6,#f4c4d1)!important;color:#3b3050!important}
+.tc,#welcome button,#gift .ex button,#go .go-o{background:transparent!important}
+#gift .stars button{background:#e7dcee!important}
+#gift .stars button.done{background:#d9b47e!important}
+#gift .stars button[data-i]:last-child{background:none!important}
+#go .go-o[aria-pressed="true"]{background:#fbe6ee!important}
+.tabs{background:rgba(255,255,255,.82)!important;border-color:rgba(190,160,210,.35)!important}
+.tabs button{background:transparent!important;color:var(--mute)!important}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,#f2d8a6,#f4c4d1)!important;color:#3b3050!important}
+.seg label{color:var(--ink)!important}
+.seg label:has(input:checked){background:#fff4e2!important}
+.cta{color:#3b3050!important;background:linear-gradient(90deg,#bfe7e2,#f4c4d1)!important}
+.glyph{text-shadow:none!important}
+th,td{border-bottom-color:rgba(180,133,70,.18)!important}
+#aiTalk pre{background:#f6f0f8!important}
+#skyMusic{background:rgba(255,255,255,.86)!important;color:#3b3050!important;border-color:rgba(180,133,70,.45)!important;box-shadow:0 6px 24px rgba(140,110,170,.2)!important}
+.gq-q{color:#3b3050!important}
+#gift .gopt{color:var(--ink)!important}
+#month .trail b.lit{box-shadow:0 0 8px #e9c98f}
+
+/* 小圖示：圓圓的粉彩底 */
+.ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;vertical-align:middle;margin-right:10px}
+.ic svg{width:22px;height:22px}
+h2 .ic{margin-right:4px}
+.tabs .ic{width:22px;height:22px;margin-right:6px;background:none!important}
+.tabs .ic svg{width:17px;height:17px}
+.ic.p{background:#f6e3ec;color:#c9658a}.ic.b{background:#e2ecf6;color:#4f7fb0}.ic.t{background:#f5eadb;color:#a87b3e}.ic.s{background:#e1f1ec;color:#3f8c7c}.ic.l{background:#ece4f7;color:#7d5aa8}
+
+/* 付費內容：模糊預覽 */
+.lockbox{position:relative;margin-top:22px;border-radius:24px;overflow:hidden;border:1px solid rgba(212,114,143,.35)}
+.lockbox .blur{filter:blur(6px);user-select:none;pointer-events:none;padding:22px 24px;opacity:.85}
+.lockbox .blur p{margin:0 0 10px}
+.lockbox .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.75) 55%)}
+.lockbox .over b{display:block;font-family:"LXGW WenKai TC",serif;font-size:21px;margin:8px 0 4px;color:#4a3a66}
+.lockbox .over p{margin:0 0 12px;color:var(--mute);font-size:14px}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
@@ -247,7 +301,7 @@ function drawWheel(N,noT){
  buildBox();const svg=$('wheel');if(!svg)return;
  const base=noT?sgn(N.Sun)*30:N.asc;W8={N,base,noT,sel:-1};
  const A=l=>180+(l-base);const bs=sgn(base);
- let h='<defs><radialGradient id="wcore"><stop offset="0" stop-color="#e3c48f" stop-opacity=".55"/><stop offset="1" stop-color="#e3c48f" stop-opacity="0"/></radialGradient><radialGradient id="wbg"><stop offset="0" stop-color="#2a2152" stop-opacity=".55"/><stop offset=".75" stop-color="#1a1536" stop-opacity=".35"/><stop offset="1" stop-color="#1a1536" stop-opacity="0"/></radialGradient></defs>';
+ let h='<defs><radialGradient id="wcore"><stop offset="0" stop-color="#e3c48f" stop-opacity=".55"/><stop offset="1" stop-color="#e3c48f" stop-opacity="0"/></radialGradient><radialGradient id="wbg"><stop offset="0" stop-color="#352a63"/><stop offset=".9" stop-color="#1c1738"/><stop offset="1" stop-color="#1c1738" stop-opacity="0"/></radialGradient></defs>';
  h+='<circle r="214" fill="url(#wbg)"/>';
  // 外圈裝飾慢慢轉
  h+='<g class="halo">'+Array.from({length:72},(_,i)=>{const[a,b]=P(208,i*5);return `<circle cx="${a}" cy="${b}" r="${i%6?0.8:1.6}" fill="#e3c48f" opacity="${i%6?.35:.7}"/>`}).join('')+'</g>';
@@ -259,8 +313,8 @@ function drawWheel(N,noT){
   const[gx,gy]=P(185,(a1+a2)/2);h+=`<text class="wg" x="${gx}" y="${gy}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${col}" pointer-events="none">${ZGl[s]}&#xFE0E;</text>`;
   const[nx,ny]=P(111,(a1+a2)/2);h+=`<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#bdb4cc" opacity=".8" pointer-events="none">${house+1}</text>`}
  // 上升、天頂軸線
- if(!noT){const[ax,ay]=P(214,180);h+=`<line x1="${ax}" y1="${ay}" x2="${-ax}" y2="${-ay}" stroke="#e3c48f" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="${ax-4}" y="${ay-8}" font-size="10" fill="#e3c48f" text-anchor="start">上升</text>`;
-  const am=A(N.mc),[mx,my]=P(214,am),[mx2,my2]=P(100,am);h+=`<line x1="${mx}" y1="${my}" x2="${mx2}" y2="${my2}" stroke="#e3c48f" stroke-opacity=".3" stroke-dasharray="2 4"/><text x="${mx}" y="${my-6}" font-size="10" fill="#e3c48f" text-anchor="middle">天頂</text>`}
+ if(!noT){const[ax,ay]=P(214,180);h+=`<line x1="${ax}" y1="${ay}" x2="${-ax}" y2="${-ay}" stroke="#e3c48f" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="${ax-4}" y="${ay-8}" font-size="10" fill="var(--gold)" text-anchor="start">上升</text>`;
+  const am=A(N.mc),[mx,my]=P(214,am),[mx2,my2]=P(100,am);h+=`<line x1="${mx}" y1="${my}" x2="${mx2}" y2="${my2}" stroke="#e3c48f" stroke-opacity=".3" stroke-dasharray="2 4"/><text x="${mx}" y="${my-6}" font-size="10" fill="var(--gold)" text-anchor="middle">天頂</text>`}
  // 相位連線
  const ps=PL.filter(p=>typeof N[p[0]]==='number');let asp='';
  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){let d=Math.abs(N[ps[i][0]]-N[ps[j][0]])%360;if(d>180)d=360-d;
@@ -451,7 +505,7 @@ function gshow(){GQ=gbuild();if(!GQ.length)return;const o=gload(),T=GQ.length;
  if(q.type==='one'||q.type==='multi'){const cur=o[q.id];const on=v=>q.type==='one'?cur===v:Array.isArray(cur)&&cur.includes(v);
   input=`<div class="opts gopts" role="${q.type==='one'?'radiogroup':'group'}">${q.opts.map(v=>`<button type="button" class="gopt" aria-pressed="${on(v)}">${esc(v)}</button>`).join('')}</div>`}
  else input=`<textarea id="gA" maxlength="400" placeholder="想到什麼就寫什麼，一句話也可以">${esc(o[q.id]||'')}</textarea><div class="ex"><span class="note" style="font-size:13px">例如：</span>${q.ex.map(e=>`<button type="button">${esc(e)}</button>`).join('')}</div>`;
- $('gCard').innerHTML=`<div class="gq-ch">${q.ch}・${q.sub}　${GI+1} / ${T}</div><p class="gq-q">${esc(q.q)}</p><p class="gq-hint">${esc(q.h)}</p>${input}${q.ch==='起點'||q.type?'':`<label class="chk" style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="gAIq" ${o['ai_'+q.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--aqua)">想不到也沒關係，這題交給 AI 幫我想</label>`}<div class="nav"><button type="button" class="ghost" id="gPrev" ${GI?'':'disabled'}>上一題</button><button type="button" id="gNext">${GI===T-1?'完成，看我的報告 ✦':'下一題'}</button></div>`;
+ $('gCard').innerHTML=`<div class="gq-ch">${ic({起點:'sprout',你本來就會的:'key',讓你發光的:'sun',你想給世界的:'heart'}[q.ch]||'star',{起點:'s',你本來就會的:'t',讓你發光的:'p',你想給世界的:'l'}[q.ch])}${q.ch}・${q.sub}　${GI+1} / ${T}</div><p class="gq-q">${esc(q.q)}</p><p class="gq-hint">${esc(q.h)}</p>${input}${q.ch==='起點'||q.type?'':`<label class="chk" style="margin-top:12px;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="gAIq" ${o['ai_'+q.id]?'checked':''} style="width:18px;height:18px;accent-color:var(--aqua)">想不到也沒關係，這題交給 AI 幫我想</label>`}<div class="nav"><button type="button" class="ghost" id="gPrev" ${GI?'':'disabled'}>上一題</button><button type="button" id="gNext">${GI===T-1?'完成，看我的報告 ✦':'下一題'}</button></div>`;
  const mark=()=>{const st=$('gStars').querySelector(`[data-i="${GI}"]`);if(st)st.classList.toggle('done',gdone(gload(),q))};
  const ta=$('gA');if(ta){ta.addEventListener('input',()=>{const o2=gload();o2[q.id]=ta.value;gsave(o2);mark()});
   $('gCard').querySelectorAll('.ex button').forEach(x=>x.onclick=()=>{ta.value=(ta.value.trim()?ta.value.trim()+'、':'')+x.textContent;ta.dispatchEvent(new Event('input'))})}
@@ -491,14 +545,25 @@ function greport(o){const c=gctx(),N=c.N,v=id=>gval(o,GQ.find(q=>q.id===id)||{id
  return P.join('')}
 function gtext(){const el=document.createElement('div');el.innerHTML=greport(gload());return el.innerText||el.textContent}
 function gresult(o){const T=GQ.length,n=GQ.filter(q=>gdone(o,q)).length,aiN=GQ.filter(q=>o['ai_'+q.id]&&!gval(o,q)).length;
- $('gCard').innerHTML=`<div class="result"><div class="gq-ch">天賦報告・已點亮 ${n} / ${T} 顆星</div><p class="gq-q">你的天賦，其實早就寫在你每天做的事裡。</p>${n<8?`<p class="note">目前回答 ${n} 題，答到 15 題以上，報告會更完整。</p>`:''}${greport(o)}${aiN?`<p class="note">有 ${aiN} 題你勾了交給 AI，按下面的按鈕，AI 會幫你一起想。</p>`:''}<div class="nav"><button type="button" class="ghost" id="gBack">回去改答案</button><button type="button" class="ghost" id="gCopy">複製這份報告</button><button type="button" id="gAI">帶去 AI，寫成更完整的天賦說明書</button></div><p id="gMsg" class="note" role="status"></p></div>`;
+ $('gCard').innerHTML=`<div class="result"><div class="gq-ch">天賦報告・已點亮 ${n} / ${T} 顆星</div><p class="gq-q">你的天賦，其實早就寫在你每天做的事裡。</p>${n<8?`<p class="note">目前回答 ${n} 題，答到 15 題以上，報告會更完整。</p>`:''}${greport(o)}${aiN?`<p class="note">有 ${aiN} 題你勾了交給 AI，按下面的按鈕，AI 會幫你一起想。</p>`:''}<div class="nav"><button type="button" class="ghost" id="gBack">回去改答案</button><button type="button" class="ghost" id="gCopy">複製這份報告</button><button type="button" id="gAI">帶去 AI，寫成更完整的天賦說明書</button></div><p id="gMsg" class="note" role="status"></p><div class="lockbox"><div class="blur" aria-hidden="true"><h3>完整一生解讀・專屬於你</h3><p>八字格局與日柱深度分析：你的${esc(gctx().dm||'日主')}在命盤裡的位置，決定了你一生最自然的發力方式……</p><p>大運十年十年地看：每一步運的機會與提醒，哪幾年適合衝、哪幾年適合養……</p><p>財運與賺錢方式、感情與婚姻、健康與作息，Ruby 逐項用白話寫給你……</p><p>十星、十二運星、神煞全表，以及流年流月的完整提醒……</p></div><div class="over"><div>${ic('lock','p')}<b>完整一生解讀</b><p>由 Ruby 親自為你逐項解讀，寫成一份專屬星空命盤頁</p><a class="cta" href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">加 LINE 預約完整版</a></div></div></div></div>`;
  $('gBack').onclick=()=>{GI=0;gshow()};
  $('gCopy').onclick=()=>{$('gMsg').textContent=copy(gtext())?'已經複製好了，可以貼到備忘錄收藏。':'這個瀏覽器不讓我自動複製，請長按選取文字。'};
  $('gAI').onclick=()=>{const box=$('aiTalk');if(!box)return;box.querySelectorAll('#aiOpts input').forEach(i=>i.checked=['gift','bazi','astro','hd'].includes(i.value));const q=$('aiQ');if(q&&!q.value)q.value='請根據我的盤和我的天賦問答，幫我寫一份完整的「天賦說明書」：我的天賦是什麼、適合用什麼方式分享或變成作品、要小心的卡點，以及這個月可以開始的第一步。請分清楚哪些來自我的回答、哪些是命盤的象徵聯想。';$('aiPre').textContent=prompt();box.scrollIntoView({behavior:reduce?'auto':'smooth'})}}
 
+
+/* ---------- 原創小圖示（線條、圓角） ---------- */
+const ICP={star:'<path d="M12 3.5l2.1 5.2 5.4.5-4.1 3.6 1.3 5.4L12 15.4 7.3 18.2l1.3-5.4L4.5 9.2l5.4-.5z"/>',moon:'<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',planet:'<circle cx="12" cy="12" r="5"/><path d="M3.5 15.5c1.5 1.6 8-.4 12.5-3.8S21.9 6 20.5 4.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',heart:'<path d="M12 19.5s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.3c0 4.9-7 9.2-7 9.2z"/>',key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M20 12v2"/>',cards:'<rect x="5" y="4" width="10" height="15" rx="2"/><path d="M15 7l3.5 1-3 11.5-3.5-1"/>',chat:'<path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V8A1.5 1.5 0 0 1 5 6.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>',sprout:'<path d="M12 20v-8M12 12c0-3.5-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5zM12 14c0-3 2.2-5 5.5-5 0 3-2.2 5-5.5 5z"/>',people:'<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M14.5 15c2.6-.3 4.8 1 5.5 3.5"/>',lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',calendar:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>',yin:'<circle cx="12" cy="12" r="8"/><path d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8"/>',body:'<circle cx="12" cy="5.5" r="2"/><path d="M12 8v6M8 10.5l4 1.5 4-1.5M9 20l3-6 3 6"/>'};
+const ic=(k,c)=>`<span class="ic ${c||''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICP[k]}</svg></span>`;
+function decorate(){
+ const H={astro:['planet','l'],hdp:['body','s'],res:['yin','t'],fut:['calendar','b'],relp:['people','p'],tarotp:['cards','l'],stuck:['key','t'],go:['sprout','s'],more:['lock','p'],month:['moon','b'],aiTalk:['chat','p'],gift:['star','t']};
+ Object.entries(H).forEach(([id,[k,c]])=>{const h=document.querySelector(`#${id} h2`);if(h&&!h.querySelector('.ic'))h.insertAdjacentHTML('afterbegin',ic(k,c))});
+ const T={bazi:'yin',astro:'planet',hd:'body',rel:'people',tarot:'cards',gift:'star'};
+ document.querySelectorAll('#tabs button').forEach(b=>{if(!b.querySelector('.ic')&&T[b.dataset.t])b.insertAdjacentHTML('afterbegin',ic(T[b.dataset.t]))});
+ const h1=document.querySelector('h1');if(h1&&!document.querySelector('.h1ic')){h1.insertAdjacentHTML('beforebegin','<div class="h1ic" style="display:flex;gap:8px;margin-bottom:10px">'+ic('star','t')+ic('moon','l')+ic('sun','p')+'</div>')}}
+
 /* ---------- 接上原本的排盤 ---------- */
 function after(u,c,noT){try{const N=AC.natal(u,c[1],c[2]);drawWheel(N,noT)}catch(e){console.error(e)}
- buildAI();buildGift();if($('gift')&&!$('gift').hidden)gshow();const s=$('aiTalk');if(s)s.hidden=false;try{renderMonth()}catch(e){console.error(e)}}
+ buildAI();buildGift();if($('gift')&&!$('gift').hidden)gshow();const s=$('aiTalk');if(s)s.hidden=false;try{renderMonth()}catch(e){console.error(e)}try{decorate()}catch(e){}}
 window.skyAfter=function(u,c,noT,ex){if(ex&&ex.ZK&&ex.ZK.length===12)ZKw=ex.ZK;after(u,c,noT)};
 buildRemember();
 if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){try{window.run()}catch(e){console.error(e)}}
