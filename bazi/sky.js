@@ -290,7 +290,7 @@ document.body.appendChild(mbtn);
  if(seen||reduce||location.hash==='#nointro')return;
  try{sessionStorage.setItem('sky-intro','1')}catch(e){}
  const el=document.createElement('div');el.id='skyIntro';el.setAttribute('role','dialog');el.setAttribute('aria-label','歡迎來到星空命盤');
- el.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><div class="eyebrow">MAKE YOUR OWN UNIVERSE</div><h2>造自己的宇宙</h2><p>把生日交給星空，<br>慢慢看見那個本來就發著光的自己。</p><p class="q">「天生我材必有用。」<span>— 李白〈將進酒〉</span></p><div class="btns"><button type="button" data-m="1">進入星空 ✦</button></div><small>伴著原創療癒音樂，想安靜時可以在右下角關掉</small></div>';
+ el.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><div class="eyebrow">MAKE YOUR OWN UNIVERSE</div><h2>造自己的宇宙</h2><p>把生日交給星空，<br>慢慢看見那個本來就發著光的自己。</p><p class="q">「我們是宇宙認識自己的一種方式。」<span>We are a way for the cosmos to know itself.<br>— 卡爾・薩根 Carl Sagan《Cosmos》</span></p><div class="btns"><button type="button" data-m="1">進入星空 ✦</button></div><small>伴著原創療癒音樂，想安靜時可以在右下角關掉</small></div>';
  document.body.appendChild(el);document.body.style.overflow='hidden';
  const cv=el.querySelector('canvas'),x=cv.getContext('2d');let W,H,S=[],t0=performance.now(),raf;
  function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
@@ -678,7 +678,7 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
 <h3>寫給你｜安榛 Ruby</h3>
 <p>我是安榛，也有人叫我 Ruby。做過不露臉的銀樓直播、開過美業工作室，現在拍短影音、做團購，也用 AI 做自己真的用得到的小工具。</p>
 <p>做這片星空，是想陪你換個角度看看自己。命盤不是答案，比較像一張地圖：先看見你本來就有的光，再由你決定往哪裡走。</p>
-<blockquote>「知人者智，自知者明。」<small>— 老子《道德經》第三十三章｜懂別人是聰明，懂自己才是真正的明白。</small></blockquote>
+<blockquote>「向外看的人在做夢，向內看的人會醒來。」<small>Who looks outside, dreams; who looks inside, awakes.<br>— 卡爾・榮格 Carl Jung，1916 年寫給朋友的信</small></blockquote>
 </div></div>`)}
  const D=[
  ['西洋星盤',[
