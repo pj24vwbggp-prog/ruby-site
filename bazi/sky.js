@@ -661,6 +661,7 @@ function decorate(){
 function after(u,c,noT){try{const N=AC.natal(u,c[1],c[2]);drawWheel(N,noT)}catch(e){console.error(e)}
  buildAI();buildGift();if($('gift')&&!$('gift').hidden)gshow();const s=$('aiTalk');if(s)s.hidden=false;try{renderMonth()}catch(e){console.error(e)}try{decorate()}catch(e){}}
 window.skyAfter=function(u,c,noT,ex){if(ex&&ex.ZK&&ex.ZK.length===12)ZKw=ex.ZK;after(u,c,noT)};
+window.SKYX={get W8(){return W8},HOUSES,PL,RUL,ZNm,sgn,copy,ctx:()=>{try{return gctx()}catch(e){return{}}}};
 buildRemember();
 if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){try{window.run()}catch(e){console.error(e)}}
 })();
@@ -715,44 +716,83 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
  try{if(typeof ic==='function'){const h=document.querySelector('#dict h2');h&&!h.querySelector('.ic')&&h.insertAdjacentHTML('afterbegin',ic('key','l'))}}catch(e){}
 })();
 
-/* ---- 抽一張天使卡（原創牌組，每天一張） ---- */
+/* ---- 抽一張天使卡：先選想問的事，牌意對應那件事＋自己的盤（原創牌組） ---- */
 (function angel(){
  const A=[
- ['米迦勒','Michael','勇氣與守護','你比自己以為的更勇敢。今天做一件有點怕、但一直想做的小事，你不是一個人。','把那件事寫下來，先做 5 分鐘就好。','#7aa7ff','#c9b8ff'],
- ['拉斐爾','Raphael','療癒與休息','先照顧好身體，答案常常在好好休息之後才出現。','今晚提早 30 分鐘放下手機。','#6fd3b5','#bfeedd'],
- ['加百列','Gabriel','表達與訊息','你的聲音值得被聽見。把心裡的話，溫柔但清楚地說出來。','分享一段你最近的心得，給一個人或一群人。','#f2c46d','#ffe7b8'],
- ['烏列爾','Uriel','智慧之光','其實你已經知道答案了，只是還在等自己相信。','寫下腦中第一個浮現的念頭，不要急著否定。','#f5a35c','#ffd9b0'],
- ['喬菲爾','Jophiel','看見美','美會帶你回到自己。讓身邊一個小角落變得好看一點。','整理桌面或換一束花，拍一張照片留給自己。','#f39cc0','#ffd6e6'],
- ['夏彌爾','Chamuel','愛與關係','愛不用很用力。先對自己溫柔，關係也會跟著變柔軟。','對自己說一句「你已經很努力了」。','#ff9fa8','#ffd9dc'],
- ['薩基爾','Zadkiel','放下與寬心','放下一件舊事，不是原諒誰，而是讓自己走得輕一點。','寫下一件想放下的事，然後把紙撕掉。','#a78bfa','#e1d6ff'],
- ['拉吉爾','Raziel','直覺與奧秘','留意今天重複出現的數字、句子或巧合，那是宇宙在對你眨眼。','把今天的小巧合記在手機備忘錄。','#8b7cf6','#d5cffd'],
- ['哈尼爾','Haniel','月亮與節奏','跟著自己的節奏走，慢一點也會到，月亮也是一點一點變圓的。','今晚抬頭找一次月亮。','#9fb4d8','#dde6f5'],
- ['梅塔特隆','Metatron','成長與新開始','你正在長出新的樣子。允許自己還在學、還會犯錯。','開始一件新事情的「第一步」，只做第一步。','#5fc4d8','#c4eef5'],
- ['艾瑞爾','Ariel','豐盛與大自然','你值得被好好對待，也值得為自己的付出收到回報。','出門走 10 分鐘，看看天空和樹。','#7cc98a','#d3f0d8'],
- ['聖德芬','Sandalphon','祈願與音樂','你的心願有被聽見。先讓心安靜下來，答案會慢慢浮上來。','放一首喜歡的歌，閉上眼睛聽完。','#d79be8','#f2dbf8']];
- const KEY='sky-angel',today=new Date().toLocaleDateString('sv');
+ ['米迦勒','Michael','勇氣與守護','你比自己以為的更勇敢。今天做一件有點怕、但一直想做的小事，你不是一個人。','#7aa7ff','#c9b8ff'],
+ ['拉斐爾','Raphael','療癒與休息','先照顧好身體，答案常常在好好休息之後才出現。','#6fd3b5','#bfeedd'],
+ ['加百列','Gabriel','表達與訊息','你的聲音值得被聽見。把心裡的話，溫柔但清楚地說出來。','#f2c46d','#ffe7b8'],
+ ['烏列爾','Uriel','智慧之光','其實你已經知道答案了，只是還在等自己相信。','#f5a35c','#ffd9b0'],
+ ['喬菲爾','Jophiel','看見美','美會帶你回到自己。先讓眼前的一小塊變好，心也會跟著亮起來。','#f39cc0','#ffd6e6'],
+ ['夏彌爾','Chamuel','愛與關係','愛不用很用力。先對自己溫柔，關係也會跟著變柔軟。','#ff9fa8','#ffd9dc'],
+ ['薩基爾','Zadkiel','放下與寬心','放下一件舊事，不是原諒誰，而是讓自己走得輕一點。','#a78bfa','#e1d6ff'],
+ ['拉吉爾','Raziel','直覺與徵兆','留意最近重複出現的數字、句子或巧合，那是宇宙在對你眨眼。','#8b7cf6','#d5cffd'],
+ ['哈尼爾','Haniel','月亮與節奏','跟著自己的節奏走，慢一點也會到，月亮也是一點一點變圓的。','#9fb4d8','#dde6f5'],
+ ['梅塔特隆','Metatron','成長與新開始','你正在長出新的樣子。允許自己還在學、還會犯錯。','#5fc4d8','#c4eef5'],
+ ['艾瑞爾','Ariel','豐盛與回報','你值得被好好對待，也值得為自己的付出收到回報。','#7cc98a','#d3f0d8'],
+ ['聖德芬','Sandalphon','祈願與等待','你的心願有被聽見。先讓心安靜下來，答案會慢慢浮上來。','#d79be8','#f2dbf8']];
+ // 主題：[名稱, 對應宮位(0起), 小圖]
+ const TP={love:['感情',6,'💗'],work:['工作事業',9,'💼'],money:['金錢',1,'🪙'],family:['家人',3,'🏡'],body:['身心',5,'🌿'],people:['人際',10,'🤝'],self:['我自己的方向',0,'🧭']};
+ const TK=Object.keys(TP);
+ // 每張牌 × 每個主題的回應（原創）：[這張牌在說什麼, 今天可以做的一件事]
+ const R={
+ love:[['你在這段關係裡其實很在乎，只是怕說了會失去。勇敢不是吵架，是誠實說出你要什麼。','用「我希望…」開頭，說一句真心話。'],['這段時間先別急著要答案，你需要的是被好好照顧，包括被你自己照顧。','今天把一件只為自己做的事排進行程。'],['卡住的地方多半是「沒說清楚」。對方不是讀心專家，你也不是。','寫下想說的三句話，挑最溫柔的一句說出口。'],['你心裡早有感覺這段關係要往哪走，別再用別人的意見蓋過它。','安靜五分鐘，寫下第一個浮現的答案。'],['把注意力放回彼此相處的小美好，而不是只看還缺什麼。','約一次不滑手機的散步或吃飯。'],['先把自己愛回來，你會吸引到用同樣方式對你的人。','對鏡子裡的自己說一句「你值得被好好愛」。'],['舊的傷還在影響現在的選擇。放下不代表忘記，是不再讓它替你做決定。','寫下一件放不下的事，然後把紙撕掉。'],['有些訊號你已經看到了，別假裝沒看見。相信你的感覺。','把最近讓你心動或不安的瞬間記下來。'],['關係有自己的季節，現在是慢慢培養的時候，不用一次到位。','這週只做一件讓彼此靠近一點的小事。'],['一段新的相處方式正在開始，舊的劇本可以不用再演。','試一個從沒試過的約會或聊天方式。'],['你給得很多，也要練習好好收下對方的心意。','今天別人對你好時，只說「謝謝」，不推辭。'],['你許的願有被聽見，時機還在路上。先把自己準備好。','寫下理想關係的三個樣子，放進手機備忘錄。']],
+ work:[['機會來的時候你會猶豫，但這次值得往前一步。','主動提出一個你想做的提案或想法。'],['你可能有點累了，先修復能量，效率反而會回來。','把待辦清單砍掉一半，只留最重要的三件。'],['你的想法值得被看見，把它整理出來，說給對的人聽。','把一個工作心得寫成一則貼文或簡報。'],['答案其實在你過去的經驗裡，你比你以為的更懂。','列出你做過最有成就感的三件事，找共通點。'],['用你的品味做事，把作品做得好看一點，會被記住。','把一份常用的資料或頁面重新排版一次。'],['工作上的關係比你想的重要，一句真心的感謝會打開門。','傳訊息謝謝一位幫過你的同事或客人。'],['放下「一定要完美」，先完成，再變好。','把拖最久的那件事，今天做完第一個段落。'],['留意最近重複出現的念頭或機會，那可能就是下一步。','把腦中那個一直冒出來的點子寫成三行。'],['不用跟別人比速度，用你可以長久的節奏走。','幫自己排一個固定的「專心時段」，每天 30 分鐘。'],['一個新的開始正在靠近，可以是新技能、新角色或新方向。','報名或打開一堂你想學的課的第一課。'],['你的付出值得更好的回報，練習替自己的價值開口。','重新算一次你的時間值多少錢。'],['你想做的事有被看見，先把基礎打穩，時機會來。','寫下一年後想看到的工作樣子。']],
+ money:[['面對數字需要一點勇氣，但看清楚了才不會慌。','打開帳戶，誠實看一次這個月的收支。'],['先停止讓你焦慮的花錢方式，讓心和錢包都喘口氣。','今天一天不買不必要的東西。'],['說出你的價格、你的需求，錢會跟著清楚的人走。','把一個服務或作品標上價錢。'],['你其實知道錢卡在哪裡，答案就在你的習慣裡。','寫下最近三筆最後悔和最值得的花費。'],['把錢花在真正讓你變好的事物上，會有回報。','只買一樣能讓你每天心情變好的小東西，或乾脆不買。'],['對錢溫柔一點，不要一想到就責怪自己。','對自己說：「我正在學會好好管錢。」'],['放下舊的金錢恐懼，那可能是從家裡學來的，不一定屬於你。','寫下小時候聽過關於錢的一句話，問自己還信不信。'],['留意身邊出現的機會和資訊，有一個值得認真看。','把最近看到、覺得可行的一個賺錢點子記下來。'],['錢有它的節奏，不用急著一次翻身，慢慢存也會變多。','設一個每週自動存下的小金額。'],['一個新的收入來源可以從小小的嘗試開始。','把你會的一件事，想成可以收費的一個小服務。'],['你值得收到回報，也值得被好好付錢。','整理一次你還沒收、或不好意思要的款項。'],['你對安穩的渴望有被聽見，先建立一點點安全感。','開一個「安心基金」，先放進第一筆。']],
+ family:[['有些話放很久了，溫柔地說出來，是在保護這個家。','挑一個安靜的時間，說一句你一直想說的話。'],['你為家人付出很多，也要記得你也是需要被照顧的人。','今天請家人幫你做一件小事。'],['家裡的誤會常常來自沒說清楚，你可以先開口。','用「我感覺…」代替「你總是…」說一次。'],['你知道什麼對這個家最好，相信自己的判斷。','寫下你最想守護的三件家裡的事。'],['讓家變得舒服一點，大家的心也會軟下來。','整理家裡一個小角落，放一點喜歡的東西。'],['愛常常藏在小事裡，主動表達一次。','給家人一個擁抱，或傳一句「謝謝你」。'],['舊的家庭習慣不一定要繼承，你可以選擇新的方式。','想一件你不想再重複的家裡模式，寫下新做法。'],['家人沒說出口的心情，你其實感覺得到。','今天多問一句「你最近好嗎？」並好好聽完。'],['每個人有自己的步調，不用要求大家一起變好。','先調整自己的作息，讓家裡多一點平靜。'],['家裡正在進入新階段，給大家一點適應的時間。','一起訂一個新的小家庭儀式，例如週末早餐。'],['你值得一個讓你安心回去的地方。','為自己的房間或角落添一樣讓你放鬆的東西。'],['你為家人許的願有被聽見，先照顧好自己，才有力氣陪伴。','寫一張小卡給家人，或只是給自己。']],
+ body:[['身體在提醒你，不要再硬撐了，勇敢地說「我需要休息」。','今天把一個不必要的行程取消。'],['這張是很明確的休息訊號，睡眠和飲食是最好的藥。','今晚提早 30 分鐘放下手機睡覺。'],['把感受說出來，比悶在心裡更療癒。','找一個信任的人，說說你最近的累。'],['你的身體知道自己需要什麼，聽它的。','問自己：現在最想吃什麼、做什麼？照做一次。'],['讓自己舒服一點、好看一點，心情會帶動身體。','洗個熱水澡，或換上一件喜歡的衣服。'],['對自己溫柔，不要用別人的標準要求身體。','寫下身體今天為你做的三件事，謝謝它。'],['放掉一個讓你一直緊繃的念頭或關係。','深呼吸十次，吐氣比吸氣長。'],['留意身體小小的訊號，別等它大聲抗議。','記錄三天的睡眠和心情，看有沒有規律。'],['跟著月亮和自己的週期，忙和休可以交替。','這週排一天什麼都不做的「空白日」。'],['一個新的好習慣可以從很小開始。','每天喝足水，或走路 10 分鐘，連續 7 天。'],['大自然會幫你充電。','出門曬 10 分鐘太陽，看看天空和樹。'],['安靜下來，聽一首歌，讓心跳慢一點。','放一首喜歡的歌，閉上眼睛聽完。']],
+ people:[['在人際裡守住界線也是勇氣，不舒服可以說不。','今天練習拒絕一件你其實不想做的事。'],['先離開消耗你的場合，把能量留給讓你舒服的人。','暫時靜音一個讓你心累的群組。'],['你說的話有影響力，用它來連結人，而不是證明自己。','主動回覆或稱讚一位朋友的分享。'],['誰是真心對你好，你心裡其實有數。','列出讓你相處完會變輕鬆的三個人。'],['用真誠的樣子出現，就會吸引同頻的人。','更新一次你的自我介紹或大頭照。'],['好的關係是互相的，先給出一點善意。','約一位很久沒見的朋友聊聊。'],['過去的人際傷害可以慢慢放下了。','對一段已經結束的關係，在心裡說聲再見。'],['你對人的直覺很準，留意第一印象。','記下最近讓你覺得「這人可以深交」的瞬間。'],['友誼不用每天經營，有些人適合慢慢來往。','傳一句簡單的問候，不期待立刻回覆。'],['你正走進新的圈子，會遇見新的夥伴。','參加一次新的社群、課程或聚會。'],['你一直給予，也要允許別人來幫你。','今天開口請一位朋友幫一個小忙。'],['你想遇見的人，也正在找你。','寫下你想認識的那種人，放在心裡。']],
+ self:[['你已經準備好了，只是需要一點點勇氣跨出第一步。','把想做的事寫下來，今天先做 5 分鐘。'],['先把自己照顧好，方向會在你有力氣的時候清楚起來。','這週給自己一個完整的休息日。'],['把你的想法說出來、寫出來，路會在表達中變清楚。','寫一段「我想成為什麼樣的人」。'],['你心裡已經有答案了，相信自己的感覺。','寫下腦中第一個浮現的念頭，不要急著否定。'],['跟著讓你覺得美、覺得有感覺的事走，那就是線索。','收集三張讓你心動的圖片，看看有什麼共通點。'],['先喜歡現在的自己，再去追想要的未來。','寫下三個你喜歡自己的地方。'],['放下「應該要」的人生，選擇你「想要」的。','劃掉一件你只是因為「應該」才在做的事。'],['宇宙最近一直在提醒你同一件事，留意它。','把最近重複出現的念頭或巧合記下來。'],['不用急，慢慢找到適合你的節奏，也是一種方向。','畫一條你今年的時間線，標出想完成的小事。'],['新的你正在成形，允許自己還在摸索。','開始一件新事情的「第一步」，只做第一步。'],['你擁有的比你以為的多，從手上有的開始。','列出你已經會的十件事。'],['你的心願有被聽見，先把它說清楚。','寫下一個今年最想實現的心願。']]};
+ const KEY='sky-angel2',today=new Date().toLocaleDateString('sv');
  const wing='<svg viewBox="0 0 64 40" width="64" height="40" aria-hidden="true"><path fill="currentColor" opacity=".9" d="M32 30c-4-10-14-16-28-14 6 2 9 5 10 8-4-1-7 0-9 2 6 0 10 2 13 5-3 0-5 1-6 3 9-1 16-1 20-4zM32 30c4-10 14-16 28-14-6 2-9 5-10 8 4-1 7 0 9 2-6 0-10 2-13 5 3 0 5 1 6 3-9-1-16-1-20-4z"/><circle cx="32" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const css=`#angel{text-align:center}#angel .lede{margin-left:auto;margin-right:auto;max-width:560px}
-#angel .deck{display:flex;justify-content:center;margin:26px auto 10px;height:190px;max-width:560px;position:relative}
-#angel .back{width:96px;height:150px;margin:0 -26px;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 50% 40%,#fff6 0,transparent 40%),linear-gradient(160deg,#c9b8ff,#f7c6dc 55%,#bfeedd);box-shadow:0 8px 22px rgba(140,110,190,.28);cursor:pointer;color:#fff;display:grid;place-items:center;transition:transform .35s,box-shadow .35s;transform:rotate(var(--r)) translateY(var(--y));padding:0}
-#angel .back:hover,#angel .back:focus-visible{transform:rotate(var(--r)) translateY(calc(var(--y) - 16px));box-shadow:0 14px 30px rgba(140,110,190,.4);z-index:2}
-#angel .back svg{width:46px;opacity:.95}#angel button.back{border-radius:16px!important;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55) 0,transparent 42%),linear-gradient(160deg,#b9a6ff,#f4b6d2 55%,#a9e6d4)!important;color:#fff!important;padding:0!important;min-height:0!important;min-width:0!important;border:2px solid rgba(255,255,255,.9)!important;flex:0 0 auto}#angel .back svg{filter:drop-shadow(0 1px 3px rgba(90,60,140,.35))}
-#angel .picked{max-width:340px;margin:18px auto 8px;perspective:1000px}
-#angel .face{border-radius:26px;padding:28px 24px 26px;background:linear-gradient(170deg,#fff,var(--c2) 140%);border:2px solid #fff;box-shadow:0 18px 40px rgba(140,110,190,.3),inset 0 0 0 6px rgba(255,255,255,.6);animation:aflip .9s cubic-bezier(.2,.7,.2,1) both;color:#4b3c63}
+#angel .topics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px auto 6px;max-width:560px}
+#angel button.tp{border-radius:999px!important;padding:9px 16px!important;background:rgba(255,255,255,.75)!important;border:1px solid rgba(190,170,220,.55)!important;color:#5b4a75!important;min-height:0!important;font-size:15px}
+#angel button.tp[aria-pressed="true"]{background:linear-gradient(135deg,#d9ccff,#ffd3e4)!important;border-color:#b79cf0!important;box-shadow:0 4px 14px rgba(160,120,210,.3)}
+#angel textarea{display:block;width:100%;max-width:480px;margin:12px auto 0;min-height:64px;border-radius:18px;padding:12px 14px;border:1px solid rgba(190,170,220,.55);background:rgba(255,255,255,.8);font:inherit;resize:vertical;text-align:left}
+#angel .deck{display:flex;justify-content:center;margin:26px auto 10px;height:190px;max-width:560px;position:relative;transition:opacity .4s}
+#angel .deck.off{opacity:.35;pointer-events:none;filter:grayscale(.4)}
+#angel button.back{width:96px;height:150px;margin:0 -26px;border-radius:16px!important;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55) 0,transparent 42%),linear-gradient(160deg,#b9a6ff,#f4b6d2 55%,#a9e6d4)!important;color:#fff!important;padding:0!important;min-height:0!important;min-width:0!important;border:2px solid rgba(255,255,255,.9)!important;flex:0 0 auto;box-shadow:0 8px 22px rgba(140,110,190,.28);cursor:pointer;display:grid;place-items:center;transition:transform .35s,box-shadow .35s;transform:rotate(var(--r)) translateY(var(--y))}
+#angel button.back:hover,#angel button.back:focus-visible{transform:rotate(var(--r)) translateY(calc(var(--y) - 16px));box-shadow:0 14px 30px rgba(140,110,190,.4);z-index:2}
+#angel .back svg{width:46px;filter:drop-shadow(0 1px 3px rgba(90,60,140,.35))}
+#angel .picked{max-width:380px;margin:18px auto 8px;perspective:1000px}
+#angel .face{border-radius:26px;padding:26px 22px 24px;background:linear-gradient(170deg,#fff,var(--c2) 140%);border:2px solid #fff;box-shadow:0 18px 40px rgba(140,110,190,.3),inset 0 0 0 6px rgba(255,255,255,.6);animation:aflip .9s cubic-bezier(.2,.7,.2,1) both;color:#4b3c63}
 @keyframes aflip{from{transform:rotateY(90deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
-#angel .face .wg2{color:var(--c1);margin-bottom:6px}#angel .face h3{margin:4px 0 0;font-size:24px;letter-spacing:.1em}
+#angel .face .wg2{color:var(--c1);margin-bottom:4px}#angel .face h3{margin:4px 0 0;font-size:24px;letter-spacing:.1em}
 #angel .face .en{font-size:12px;letter-spacing:.3em;opacity:.6;text-transform:uppercase}
-#angel .face .kw{display:inline-block;margin:12px 0 14px;padding:4px 14px;border-radius:999px;background:var(--c1);color:#fff;font-size:14px}
-#angel .face p{line-height:1.9;margin:0 0 12px;font-size:16px}#angel .face .do{font-size:14px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.75)}
-@media(prefers-reduced-motion:reduce){#angel .face{animation:none}#angel .back{transition:none}}`;
+#angel .face .kw{display:inline-block;margin:10px 0 12px;padding:4px 14px;border-radius:999px;background:var(--c1);color:#fff;font-size:14px}
+#angel .face p{line-height:1.85;margin:0 0 10px;font-size:15.5px}
+#angel .face .ask{font-size:13px;opacity:.75}
+#angel .face .blk{text-align:left;font-size:14.5px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.75);margin-top:10px;line-height:1.8}
+#angel .face .blk b{display:block;color:var(--c1);font-size:13px;letter-spacing:.08em;margin-bottom:2px}
+#angel .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){#angel .face{animation:none}#angel button.back{transition:none}}`;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
- function show(i,box){const c=A[i];box.innerHTML=`<div class="picked"><div class="face" style="--c1:${c[5]};--c2:${c[6]}"><div class="wg2">${wing}</div><div class="en">${c[1]}</div><h3>${c[0]}</h3><div class="kw">${c[2]}</div><p>${c[3]}</p><div class="do">今天的小行動：${c[4]}</div></div></div><p class="note">這是你今天的天使卡，明天再回來抽一張新的 ✦</p>`}
+ const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o.d===today?o:{d:today,p:{}}}catch(e){return{d:today,p:{}}}};
+ const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+ // 從自己的盤讀出這件事對應的房間
+ function chartLine(tk){const X=window.SKYX;if(!X||!X.W8||!X.W8.N)return'';const{N,base}=X.W8,bs=X.sgn(base),hof=l=>(X.sgn(l)-bs+12)%12;
+  const h=TP[tk][1],sg=(bs+h)%12,rk=X.RUL[sg],rp=X.PL.find(p=>p[0]===rk),rh=hof(N[rk]);
+  const live=X.PL.filter(p=>N[p[0]]!=null&&hof(N[p[0]])===h).map(p=>p[2]);
+  let t=`「${TP[tk][0]}」在你的盤上看第 ${h+1} 宮（${X.ZNm[sg]}座）。這個房間的宮主星是${rp[2]}（${rp[3]}），它${rh===h?'就住在自己家，這件事你很能自己作主':`飛到第 ${rh+1} 宮「${X.HOUSES[rh]}」，所以這件事常常會和「${X.HOUSES[rh].split('、')[0]}」連在一起`}。`;
+  if(live.length)t+=`房間裡住著${live.join('、')}，這件事在你的人生裡特別有存在感。`;
+  const big=document.querySelector('#month .big');const m=big&&big.textContent.match(/(\d+)/);
+  if(m&&+m[1]-1===h)t+='這陣子太陽剛好照進這個房間，是處理它的好時機。';
+  return t}
+ function aiText(tk,i,q){const c=A[i],r=R[tk][i],X=window.SKYX,cx=X&&X.ctx?X.ctx():{};
+  return `# 星光天使卡｜幫我深聊這張牌\n\n我在「造自己的宇宙」抽了一張天使卡，想請你陪我把它和我的現實狀況連起來。\n\n【我想問的事】${TP[tk][0]}\n【我現在的狀況】${q||'（沒有寫，請先問我兩個問題了解狀況）'}\n\n【抽到的牌】${c[0]}（${c[1]}）・${c[2]}\n牌的訊息：${c[3]}\n對這件事的提醒：${r[0]}\n今天的小行動：${r[1]}\n\n【我的盤】${chartLine(tk)||'（沒有提供）'}${cx.dm?`\n八字日主：${cx.dm}`:''}${cx.hd?`\n人類圖：${cx.hd}`:''}\n\n請你：\n1. 先用兩三句話，把這張牌和我說的狀況連起來。\n2. 從我的盤（上面那個房間和宮主星）看，我在這件事上比較自然的做法是什麼。\n3. 給我三個這週可以做的小步驟，越具體越好。\n4. 最後問我一個問題，幫我更看清楚自己。\n\n請溫柔、白話。牌卡和命盤是象徵和提醒，不是預言；不要做醫療、法律、投資的判斷。`}
+ function show(tk,i,q,box){const c=A[i],r=R[tk][i],cl=chartLine(tk);
+  box.innerHTML=`<div class="picked"><div class="face" style="--c1:${c[4]};--c2:${c[5]}"><div class="wg2">${wing}</div><div class="en">${c[1]}</div><h3>${c[0]}</h3><div class="kw">${c[2]}</div><p>${c[3]}</p>${q?`<p class="ask">你問的是：${esc(q)}</p>`:''}<div class="blk"><b>${TP[tk][2]} 對「${TP[tk][0]}」的提醒</b>${r[0]}</div>${cl?`<div class="blk"><b>✦ 對照你的盤</b>${esc(cl)}</div>`:''}<div class="blk"><b>☀ 今天可以做的一件事</b>${r[1]}</div></div></div>
+<div class="acts"><button type="button" class="aGo" data-go="chatgpt">帶去 ChatGPT 深聊這張牌</button><button type="button" class="aGo ghost" data-go="claude">帶去 Claude 深聊</button><button type="button" class="ghost" id="aAgain">換一件事再問</button></div><p class="note" id="aMsg" role="status"></p><p class="note">同一件事一天抽一張就好，明天再回來看看 ✦</p>`;
+  box.querySelectorAll('.aGo').forEach(b=>b.onclick=()=>{const X=window.SKYX,t=aiText(tk,i,q);const ok=X&&X.copy?X.copy(t):false;const U={chatgpt:'https://chatgpt.com/',claude:'https://claude.ai/new'};window.open(U[b.dataset.go],'_blank','noopener');document.getElementById('aMsg').textContent=ok?'已經複製好了，在新開的對話框貼上就好。':'這個瀏覽器不讓我自動複製，請長按選取上面的文字。'});
+  document.getElementById('aAgain').onclick=()=>pickUI(box,null)}
+ function pickUI(box,tk){const o=load();
+  box.innerHTML=`<p class="note" style="margin:0">① 你現在最想問哪一件事？</p><div class="topics">${TK.map(k=>`<button type="button" class="tp" data-k="${k}" aria-pressed="${k===tk}">${TP[k][2]} ${TP[k][0]}</button>`).join('')}</div><textarea id="aQ" maxlength="200" placeholder="② 用一兩句話說說現在的狀況（可以不寫，只存在你的裝置）"></textarea><p class="note" style="margin:14px 0 0">③ 深呼吸三次，想著這件事，憑感覺選一張</p><div class="deck${tk?'':' off'}">${Array.from({length:7},(_,k)=>{const r=(k-3)*7,y=Math.abs(k-3)*6;return `<button type="button" class="back" style="--r:${r}deg;--y:${y}px" aria-label="選第 ${k+1} 張牌">${wing}</button>`}).join('')}</div>`;
+  box.querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const k=b.dataset.k,o2=load();if(o2.p[k]){show(k,o2.p[k].i,o2.p[k].q,box);return}pickUI(box,k)});
+  box.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(!tk)return;const q=(document.getElementById('aQ').value||'').trim(),i=Math.floor(Math.random()*A.length),o2=load();o2.p[tk]={i,q};save(o2);show(tk,i,q,box)})}
  function build(){const foot=document.getElementById('dict')||document.querySelector('footer');if(!foot||document.getElementById('angel'))return;
-  foot.insertAdjacentHTML('beforebegin',`<section class="band" id="angel"><div class="wrap"><h2>抽一張今天的天使卡</h2><p class="lede">看完自己的盤，深呼吸三次，想著一件最近放在心上的事，再憑感覺選一張。</p><div id="aBox"></div><p class="note" style="font-size:12px;opacity:.7">「星光天使卡」為本站原創牌組，訊息是陪伴與提醒，不是預言。</p></div></section>`);
-  const box=document.getElementById('aBox'),s=load();
-  if(s.d===today&&A[s.i]){show(s.i,box);return}
-  const n=7;box.innerHTML='<div class="deck">'+Array.from({length:n},(_,k)=>{const r=(k-(n-1)/2)*7,y=Math.abs(k-(n-1)/2)*6;return `<button type="button" class="back" style="--r:${r}deg;--y:${y}px" aria-label="選第 ${k+1} 張牌">${wing}</button>`}).join('')+'</div>';
-  box.querySelectorAll('.back').forEach(b=>b.onclick=()=>{const i=Math.floor(Math.random()*A.length);try{localStorage.setItem(KEY,JSON.stringify({d:today,i}))}catch(e){}show(i,box)})}
+  foot.insertAdjacentHTML('beforebegin',`<section class="band" id="angel"><div class="wrap"><h2>抽一張今天的天使卡</h2><p class="lede">先選一件放在心上的事，再抽一張。牌會對照你的盤，回應你現在的狀況。</p><div id="aBox"></div><p class="note" style="font-size:12px;opacity:.7">「星光天使卡」為本站原創牌組，訊息是陪伴與提醒，不是預言。</p></div></section>`);
+  pickUI(document.getElementById('aBox'),null)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
