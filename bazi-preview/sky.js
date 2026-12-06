@@ -290,7 +290,7 @@ document.body.appendChild(mbtn);
  if(seen||reduce||location.hash==='#nointro')return;
  try{sessionStorage.setItem('sky-intro','1')}catch(e){}
  const el=document.createElement('div');el.id='skyIntro';el.setAttribute('role','dialog');el.setAttribute('aria-label','歡迎來到星空命盤');
- el.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><div class="eyebrow">MAKE YOUR OWN UNIVERSE</div><h2>造自己的宇宙</h2><p>把生日交給星空，<br>慢慢看見那個本來就發著光的自己。</p><div class="btns"><button type="button" data-m="1">進入星空 ✦</button></div><small>伴著原創療癒音樂，想安靜時可以在右下角關掉</small></div>';
+ el.innerHTML='<canvas aria-hidden="true"></canvas><div class="in"><div class="eyebrow">MAKE YOUR OWN UNIVERSE</div><h2>造自己的宇宙</h2><p>把生日交給星空，<br>慢慢看見那個本來就發著光的自己。</p><p class="q">「天生我材必有用。」<span>— 李白〈將進酒〉</span></p><div class="btns"><button type="button" data-m="1">進入星空 ✦</button></div><small>伴著原創療癒音樂，想安靜時可以在右下角關掉</small></div>';
  document.body.appendChild(el);document.body.style.overflow='hidden';
  const cv=el.querySelector('canvas'),x=cv.getContext('2d');let W,H,S=[],t0=performance.now(),raf;
  function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0)}
@@ -656,4 +656,54 @@ function after(u,c,noT){try{const N=AC.natal(u,c[1],c[2]);drawWheel(N,noT)}catch
 window.skyAfter=function(u,c,noT,ex){if(ex&&ex.ZK&&ex.ZK.length===12)ZKw=ex.ZK;after(u,c,noT)};
 buildRemember();
 if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){try{window.run()}catch(e){console.error(e)}}
+})();
+
+/* ---- 自我介紹、看懂這張盤、頁尾 ---- */
+(function extras(){
+ const css=`#intro .q{font-size:15px;opacity:.9;margin:-4px 0 18px;letter-spacing:.08em}#intro .q span{display:block;font-size:12px;opacity:.7;margin-top:4px}
+#hello{margin:18px 0 22px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:20px 22px}
+#hello .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#f9d7e6,#d9d3ff 55%,#c9efe6);box-shadow:0 6px 18px rgba(160,120,200,.25)}
+#hello h3{margin:0 0 6px;font-size:18px}#hello p{margin:0 0 8px;line-height:1.85}
+#hello blockquote{margin:12px 0 0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px dashed rgba(170,140,210,.45);font-size:16px}
+#hello blockquote small{display:block;opacity:.65;margin-top:4px;font-size:12px}
+#dict details{border-radius:20px;background:rgba(255,255,255,.62);border:1px solid rgba(190,170,220,.35);padding:4px 18px;margin:10px 0}
+#dict summary{cursor:pointer;padding:12px 0;font-size:17px;list-style:none}#dict summary::-webkit-details-marker{display:none}
+#dict summary:after{content:"＋";float:right;opacity:.5}#dict details[open] summary:after{content:"－"}
+#dict dl{display:grid;grid-template-columns:7.5em 1fr;gap:8px 14px;margin:0 0 14px}#dict dt{font-weight:700;color:#7a5fa8}#dict dd{margin:0;line-height:1.75}
+@media(max-width:560px){#dict dl{grid-template-columns:1fr}#dict dd{margin-bottom:6px}}
+.sig{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}.sig a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(190,170,220,.45);text-decoration:none;color:inherit}`;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const lede=document.querySelector('.lede');
+ if(lede&&!document.getElementById('hello')){lede.insertAdjacentHTML('afterend',`<div class="card" id="hello"><div class="av">✦</div><div>
+<h3>寫給你｜安榛 Ruby</h3>
+<p>我是安榛，也有人叫我 Ruby。做過不露臉的銀樓直播、開過美業工作室，現在拍短影音、做團購，也用 AI 做自己真的用得到的小工具。</p>
+<p>做這片星空，是想陪你換個角度看看自己。命盤不是答案，比較像一張地圖：先看見你本來就有的光，再由你決定往哪裡走。</p>
+<blockquote>「知人者智，自知者明。」<small>— 老子《道德經》第三十三章｜懂別人是聰明，懂自己才是真正的明白。</small></blockquote>
+</div></div>`)}
+ const D=[
+ ['西洋星盤',[
+  ['星座','十二種「風格」。說的是你「怎麼做」：熱情直接、慢慢來、愛聊天、重感受……'],
+  ['行星','十種「角色」。說的是「哪一部分的你」：太陽是核心、月亮是情緒和安全感、水星是想法與說話、金星是喜歡與價值、火星是行動力、木星是擴展、土星是責任與功課；天王、海王、冥王走得慢，比較像一個世代的背景。'],
+  ['宮位','十二個「房間」，代表生活的不同領域：自己、金錢、學習、家、戀愛創作、日常工作、伴侶、深度關係、遠方、事業、朋友、休息。行星住在哪個房間，那件事就比較常被點亮。'],
+  ['上升／天頂','上升是你出生那一刻東方地平線上的星座，像別人第一眼看到的你、你開始一件事的方式。天頂是天空最高點，和事業、想被看見的樣子有關。'],
+  ['整宮制','這頁用的分宮方法：上升所在的整個星座就是第 1 宮，下一個星座是第 2 宮，依序排下去，一個星座剛好一個房間。'],
+  ['宮主星與飛入','每個房間都有一顆「房東」行星（傳統守護星）。房東跑去住第幾宮，就叫「飛入第幾宮」，意思是這兩個房間的事情常常連在一起；房東住在自己家，叫「落在本宮」。'],
+  ['入廟、擢升','行星住在自己最擅長的星座，力氣比較好發揮，像回到熟悉的主場。'],
+  ['落陷、失勢','行星住在比較陌生的星座，要多花點力氣才順，但不代表不好，常常是越練越有味道的地方。'],
+  ['連線（相位）','星盤中間的線是行星之間的角度。綠色（120°、60°）比較自然合作；粉紅（90°、180°）有張力，會推著你成長。']]],
+ ['八字',[
+  ['四柱','出生的年、月、日、時，各是一「柱」；每柱有一個天干、一個地支，四柱加起來八個字，所以叫八字。'],
+  ['日主','日柱上面那個天干，代表「你自己」，其他字都是圍繞著你的環境與關係。'],
+  ['五行','木、火、土、金、水五種能量。看哪些多、哪些少，就像看一個人天生的體質。'],
+  ['大運、流年','大運大約十年換一段，像人生的季節；流年是每一年的天氣。它們說的是節奏，不是命定的事件。']]],
+ ['人類圖',[
+  ['類型','你的能量怎麼和世界互動，例如生產者、顯示者、投射者、反映者。'],
+  ['內在權威','你最可靠的做決定方式：有人靠肚子的第一反應，有人要等情緒沉澱。'],
+  ['人生角色','兩個數字，像你在人生裡習慣扮演的角色，例如 3/5、1/3。'],
+  ['定義','能量中心連起來的樣子，說明你比較能自己消化事情，還是需要和別人互動才完整。'],
+  ['通道','兩個中心之間連起來的線，代表你穩定擁有、別人容易從你身上感覺到的能力。']]]];
+ const foot=document.querySelector('footer');
+ if(foot&&!document.getElementById('dict')){foot.insertAdjacentHTML('beforebegin',`<section class="band" id="dict"><div class="wrap"><h2>看懂這張盤的小字典</h2><p class="lede">頁面上出現的名詞，這裡用白話說一次。點開想看的那一組就好。</p>${D.map(([t,r],i)=>`<details><summary>${t}</summary><dl>${r.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`).join('')}</div></section>`);
+  const w=foot.querySelector('.wrap');if(w&&!w.querySelector('.sig'))w.insertAdjacentHTML('beforeend',`<p>這片星空由安榛 Ruby 設計製作。所有解讀都是象徵和參考，不是預言，也不能取代醫療、法律或財務的專業意見。</p><div class="sig"><a href="https://www.instagram.com/rubys.li/" target="_blank" rel="noopener">✦ IG @rubys.li</a><a href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">✦ LINE @443zadmu</a></div><p style="font-size:12px;opacity:.6">© 造自己的宇宙・頁面文字與音樂皆為原創</p>`)}
+ try{if(typeof ic==='function'){const h=document.querySelector('#dict h2');h&&!h.querySelector('.ic')&&h.insertAdjacentHTML('afterbegin',ic('key','l'))}}catch(e){}
 })();
