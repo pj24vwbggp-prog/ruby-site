@@ -672,7 +672,7 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
 #hello{margin:18px auto 22px;max-width:640px;text-align:center;padding:24px 22px}#hello blockquote{text-align:center}
 #hello .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#f9d7e6,#d9d3ff 55%,#c9efe6);box-shadow:0 6px 18px rgba(160,120,200,.25)}
 #hello h3{margin:0 0 6px;font-size:18px}#hello p{margin:0 0 8px;line-height:1.85}
-#hello blockquote{margin:12px 0 0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px dashed rgba(170,140,210,.45);font-size:16px}
+#hello .ln{line-height:2;margin:0 0 16px}#hello .zh{display:block;white-space:nowrap;font-size:clamp(11px,3.5vw,17px);letter-spacing:.02em}#hello blockquote{margin:12px 0 0;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.6);border:1px dashed rgba(170,140,210,.45);font-size:16px}
 #hello blockquote small{display:block;opacity:.65;margin-top:4px;font-size:12px}
 #dict details{border-radius:20px;background:rgba(255,255,255,.62);border:1px solid rgba(190,170,220,.35);padding:4px 18px;margin:10px 0}
 #dict summary{cursor:pointer;padding:12px 0;font-size:17px;list-style:none}#dict summary::-webkit-details-marker{display:none}
@@ -684,9 +684,9 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
  const lede=document.querySelector('.lede');
  if(lede&&!document.getElementById('hello')){lede.insertAdjacentHTML('afterend',`<div class="card" id="hello"><div>
 <h3>寫給你｜安榛 Ruby</h3>
-<p>我是安榛，也有人叫我 Ruby。做過不露臉的銀樓直播、開過美業工作室，現在拍短影音、做團購，也用 AI 做自己真的用得到的小工具。</p>
-<p>做這片星空，是想陪你換個角度看看自己。命盤不是答案，比較像一張地圖：先看見你本來就有的光，再由你決定往哪裡走。</p>
-<blockquote>「向外看的人在做夢，向內看的人會醒來。」<small>Who looks outside, dreams; who looks inside, awakes.<br>— 卡爾・榮格 Carl Jung，1916 年寫給朋友的信</small></blockquote>
+<p class="ln">我是安榛，也有人叫我 Ruby<br>我做過不露臉的銀樓直播<br>開過美業工作室<br>現在拍短影音、做團購<br>也用 AI 做一些<br>自己真的用得到的小工具</p>
+<p class="ln">做這片星空<br>是想陪你換個角度看看自己<br>命盤不是答案，比較像一張地圖<br>先看見你本來就有的光<br>再由你決定往哪裡走</p>
+<blockquote><span class="zh">「向外看的人在做夢，向內看的人會醒來。」</span><small>Who looks outside, dreams; who looks inside, awakes.<br>— 卡爾・榮格 Carl Jung，1916 年寫給朋友的信</small></blockquote>
 </div></div>`)}
  const D=[
  ['西洋星盤',[
