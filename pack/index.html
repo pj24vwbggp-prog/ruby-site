@@ -65,8 +65,49 @@ footer{text-align:center;color:var(--mute);font-family:var(--hand)}
 footer a{color:var(--mute)}
 .card a:not(.btn){color:var(--lilac)}
 </style>
+<style>
+/* 2026-12-18 晨曦極光：粉紫極光、飄浮光點、卡片浮現（只加樣式，付款表單與程式不動） */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
+  --paper:#FFF7FA;--card:rgba(255,255,255,.68);--ink:#5B4860;--mute:#8A7590;
+  --lilac:#D0779C;--wash:#EEE7FF;--pink:#FBE3EC;--mint:#E2F3EC;--line:rgba(208,119,156,.25);color-scheme:light}
+body{overflow-x:clip}
+main{position:relative;z-index:1}
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+.b1{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#F7C6DA,transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.b2{width:40vmax;height:40vmax;right:-14vmax;top:8vh;background:radial-gradient(circle,#DCCEFF,transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.b3{width:36vmax;height:36vmax;left:20vw;bottom:-18vmax;background:radial-gradient(circle,#FFE2CF,transparent 65%);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,12vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-12vw,22vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-10vw,-14vh) scale(1.2)}}
+.eyebrow{color:var(--lilac)}
+h1{background:linear-gradient(90deg,#5B4860,#D0779C,#A985DC,#5B4860);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 9s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+@keyframes shineb{to{background-position:-200% 0}}
+.squiggle path{stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.8s .4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lead span{background:linear-gradient(transparent 58%,var(--pink) 58%)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px -16px rgba(150,90,140,.35);transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 34px -14px rgba(150,90,140,.4)}
+.steps b{background:linear-gradient(135deg,#FBE3EC,#E3D8FF)}
+.steps li{transition:transform .25s}.steps li:hover{transform:translateX(4px)}
+.how li::before{background:linear-gradient(135deg,#FBE3EC,#E3D8FF)}
+.price .num{color:#D0779C}
+.btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#E58FB0,#D0779C 25%,#A985DC 50%,#D0779C 75%,#E58FB0);background-size:200% 100%;animation:shineb 8s linear infinite;box-shadow:0 10px 24px -10px rgba(208,119,156,.7);transition:transform .25s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:sweep 4s 1.5s ease-in-out infinite}
+@keyframes sweep{40%,100%{transform:translateX(120%)}}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:rgba(255,255,255,.7);animation:none;box-shadow:none;border-color:var(--line)}
+.btn.ghost::after{display:none}
+#buyform input{background:#fff}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.squiggle path{stroke-dashoffset:0}h1{color:var(--ink)}}
+</style>
 </head>
 <body>
+<div class="fx" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><canvas id="dust"></canvas></div>
 <main>
 <header>
   <p class="eyebrow">Ruby｜每天一小時</p>
@@ -177,6 +218,43 @@ var BUY_API='https://script.google.com/macros/s/AKfycbwIQfi9imMWb9Jd_LEx38RuauQv
     }).catch(function(){msg.textContent='付款頁面暫時打不開，請稍後再試，或傳 LINE 給 Ruby。';btn.disabled=false});
   });
 })();
+</script>
+<script>
+{
+const R=document.documentElement, still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 捲動浮現 */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.card').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+
+/* 數字慢慢跳上來 */
+const nums=document.querySelectorAll('.stats b');
+nums.forEach(b=>{const m=b.textContent.match(/[\d,]+/);if(!m||still)return;const end=+m[0].replace(/,/g,''),pre=b.textContent.slice(0,m.index),post=b.textContent.slice(m.index+m[0].length),t0=performance.now()+600;
+  function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1600)),v=Math.round(end*(1-(1-p)**3));b.textContent=pre+v.toLocaleString('en-US')+post;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)});
+
+/* 作品卡跟著游標發光 */
+document.querySelectorAll('.work').forEach(w=>w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();w.style.setProperty('--mx',(e.clientX-r.left)+'px');w.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+/* A：飄浮光點；B：星空＋流星 */
+function field(cv,mode){
+  const c=cv.getContext('2d');let W,H,pts=[],shoot=null;
+  function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+    const n=mode==='night'?Math.round(W*H/2600):Math.round(W*H/22000);
+    pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*(mode==='night'?1.3:2.4)+.4,p:Math.random()*6.28,s:.3+Math.random()*.7,vy:-(.05+Math.random()*.18),hue:Math.random()}))}
+  const ro=new ResizeObserver(size);ro.observe(cv);size();
+  function frame(t){c.clearRect(0,0,W,H);
+    for(const p of pts){const a=.35+.65*Math.abs(Math.sin(p.p+t/1000*p.s));
+      if(mode==='night'){c.fillStyle=p.hue>.85?`rgba(243,221,176,${a})`:`rgba(255,255,255,${a})`}
+      else{p.y+=p.vy;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}c.fillStyle=p.hue>.6?`rgba(201,164,106,${a*.8})`:p.hue>.3?`rgba(229,143,176,${a*.7})`:`rgba(169,133,220,${a*.6})`}
+      c.beginPath();c.arc(p.x,p.y,p.r,0,6.28);c.fill();
+      if(mode!=='night'&&p.r>2.2){c.fillRect(p.x-p.r*2.2,p.y-.4,p.r*4.4,.8);c.fillRect(p.x-.4,p.y-p.r*2.2,.8,p.r*4.4)}}
+    if(mode==='night'){if(!shoot&&Math.random()<.008)shoot={x:Math.random()*W*.7+W*.2,y:Math.random()*H*.3,l:0};
+      if(shoot){shoot.l+=10;const g=c.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.l,shoot.y+shoot.l*.45);g.addColorStop(0,'rgba(255,245,220,.9)');g.addColorStop(1,'rgba(255,245,220,0)');c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(shoot.x,shoot.y);c.lineTo(shoot.x-shoot.l,shoot.y+shoot.l*.45);c.stroke();shoot.x-=6;shoot.y+=2.7;if(shoot.l>160)shoot=null}}
+    if(!still)requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)}
+field(document.getElementById('dust'),'dust');
+
+/* 原本的互動 */
+}
 </script>
 </body>
 </html>

@@ -9,108 +9,167 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>造自己的宇宙</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
 <style>
-/* Layout: one soft column; a hand-drawn-feeling timeline of Ruby's real years is the spine, an interactive "你的經驗變成什麼" picker is the moment */
+/* ===== 造自己的宇宙：A 晨曦極光（2026-12-18） ===== */
 :root{
-  --bg:#FFF7FA; --paper:#FFFFFF; --ink:#4A3A50; --muted:#7D6C82;
-  --rose:#D9799F; --rose-soft:#FBE3EC; --lilac:#E3D8FF; --line:#EED9E3;
-  --display:"Huninn","Noto Sans TC",system-ui,sans-serif;
+  --display:"LXGW WenKai TC","Huninn","Noto Sans TC",serif;
   --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --en:"Cormorant Garamond","Times New Roman",serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
-  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#211B25; --paper:#2B2331; --ink:#F3E9F1; --muted:#BFAFC4;
-  --rose:#F09BBD; --rose-soft:#3D2A36; --lilac:#3A3150; --line:#463A4C; color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* A 晨曦極光（預設） */
+:root{
+  --bg:#FFF7FA; --paper:rgba(255,255,255,.66); --ink:#5B4860; --muted:#8A7590;
+  --rose:#D0779C; --rose2:#E58FB0; --rose-soft:#FBE3EC; --lilac:#E3D8FF; --line:rgba(208,119,156,.22);
+  --gold:#C9A46A; --shadow:0 10px 30px -12px rgba(150,90,140,.35);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85;overflow-x:clip;transition:background .6s}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));position:relative;z-index:1}
 h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;line-height:1.35;margin:0}
-h2{font-size:clamp(1.5rem,4.5vw,2rem)}
+h2{font-size:clamp(1.55rem,4.8vw,2.2rem)}
 p{margin:0}
-.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--rose);font-weight:700}
-section{padding-block:56px;display:grid;gap:20px}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-nav .wrap{display:flex;gap:18px;align-items:center;padding-block:12px;overflow-x:auto;white-space:nowrap}
-nav b{font-family:var(--display);font-weight:400;font-size:1.1rem;margin-right:auto}
-nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
-nav a:hover,nav a:focus-visible{color:var(--rose)}
+a{color:inherit}
+.eyebrow{font-family:var(--display);font-size:.95rem;color:var(--rose);display:flex;flex-direction:column;gap:0}
+.eyebrow .en{font-family:var(--en);font-style:italic;font-size:1.05rem;color:var(--gold);letter-spacing:.02em;order:-1}
+section{padding-block:64px;display:grid;gap:22px}
+
+/* ---------- 背景動態層 ---------- */
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
+.b1{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#F7C6DA,transparent 65%);animation:drift1 22s ease-in-out infinite alternate}
+.b2{width:40vmax;height:40vmax;right:-14vmax;top:8vh;background:radial-gradient(circle,#DCCEFF,transparent 65%);animation:drift2 26s ease-in-out infinite alternate}
+.b3{width:36vmax;height:36vmax;left:20vw;bottom:-18vmax;background:radial-gradient(circle,#FFE2CF,transparent 65%);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,12vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-12vw,22vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(-10vw,-14vh) scale(1.2)}}
+
+/* ---------- 導覽 ---------- */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;padding-block:12px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav b{flex:none;font-family:var(--display);font-weight:400;font-size:1.15rem;margin-right:auto;background:linear-gradient(90deg,var(--rose),#9C7FD8,var(--rose));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+nav a{flex:none;color:var(--muted);text-decoration:none;font-size:.9rem;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:1.5px;background:var(--rose);transition:right .3s}
+nav a:hover::after{right:0}
+nav a:hover{color:var(--rose)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:3px;border-radius:6px}
+@keyframes shine{to{background-position:-200% 0}}
 
-/* hero */
-.hero{padding-block:64px 40px;gap:22px}
-.headline{display:grid;gap:.15em;font-size:clamp(2.3rem,9vw,4rem);line-height:1.15;letter-spacing:.02em}
+/* ---------- Hero ---------- */
+.hero{padding-block:72px 48px;gap:24px;position:relative}
+.headline{display:grid;gap:.12em;font-size:clamp(2.4rem,9.5vw,4.4rem);line-height:1.15;letter-spacing:.02em}
 .headline span{display:block}
-.headline .h-a{font-size:.5em;color:var(--rose);letter-spacing:.18em;display:flex;align-items:center;gap:.6em;margin-bottom:.35em}
-.headline .h-a::after{content:"";flex:0 0 3.2em;height:2px;background:var(--rose);border-radius:2px}
+.headline .h-a{font-size:.42em;color:var(--rose);letter-spacing:.2em;display:flex;align-items:center;gap:.6em;margin-bottom:.3em}
+.headline .h-a::after{content:"";flex:0 0 3.2em;height:1.5px;background:linear-gradient(90deg,var(--rose),transparent)}
 .headline .h-c{padding-left:1.2em}
-.headline mark{background:linear-gradient(transparent 62%,var(--lilac) 62%);color:inherit;padding:0 .08em}
-.hero .lead{font-size:1.05rem;color:var(--muted);max-width:34em;display:grid;gap:12px}
+.headline mark{color:inherit;padding:0 .08em;background:linear-gradient(transparent 60%,var(--lilac) 60%);background-size:0% 100%;background-repeat:no-repeat;animation:hl 1.4s .9s cubic-bezier(.6,.1,.2,1) forwards}
+@keyframes hl{to{background-size:100% 100%}}
+.headline .h-b,.headline .h-c,.headline .h-a{opacity:0;transform:translateY(14px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+.headline .h-b{animation-delay:.2s}.headline .h-c{animation-delay:.45s}
+@keyframes up{to{opacity:1;transform:none}}
+.hero .lead{font-size:1.05rem;color:var(--muted);max-width:34em;display:grid;gap:14px}
 .hour{display:flex;gap:10px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 14px;font-size:.9rem}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px}
-.stats div{display:grid;gap:2px;border-left:2px solid var(--rose);padding-left:12px;min-width:0}
-.stats b{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--rose);line-height:1.2;font-variant-numeric:tabular-nums}
-.stats span{font-size:.82rem;color:var(--muted);line-height:1.4}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 15px;font-size:.9rem;backdrop-filter:blur(6px);animation:bob 5s ease-in-out infinite}
+.chip:nth-child(2){animation-delay:-1.6s}.chip:nth-child(3){animation-delay:-3.2s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:560px}
+.stats div{display:grid;gap:2px;padding:12px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.stats b{font-family:var(--display);font-weight:400;font-size:1.65rem;color:var(--rose);line-height:1.2;font-variant-numeric:tabular-nums}
+.stats span{font-size:.8rem;color:var(--muted);line-height:1.4}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:12px 22px;border-radius:14px;text-decoration:none;font-weight:700;font-size:.95rem;border:0;cursor:pointer;font-family:inherit}
-.btn.main{background:var(--rose);color:#fff}
-.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:.5em;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem;border:0;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.btn.main{background:linear-gradient(90deg,var(--rose2),var(--rose) 25%,#A985DC 50%,var(--rose) 75%,var(--rose2));background-size:200% 100%;color:#fff;box-shadow:var(--shadow);animation:shine 8s linear infinite}
+.btn.main::before{content:"✦";font-weight:400;display:inline-block;animation:spin 6s linear infinite}
+.btn.main::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:sweep 4s 1.5s ease-in-out infinite}
+@keyframes sweep{40%,100%{transform:translateX(120%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.ghost{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);backdrop-filter:blur(6px)}
+.btn:hover{transform:translateY(-3px)}
 
-/* story timeline */
-.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.tl li{display:grid;grid-template-columns:86px 1fr;gap:16px;position:relative;padding-bottom:26px}
+/* 會動的星星 */
+.spark{position:absolute;color:var(--gold);pointer-events:none;animation:tw 3s ease-in-out infinite}
+.spark.s1{right:6%;top:70px;font-size:1.6rem}
+.spark.s2{right:22%;top:170px;font-size:.9rem;animation-delay:-1s;color:var(--rose)}
+.spark.s3{right:2%;top:300px;font-size:1.1rem;animation-delay:-2s;color:#A985DC}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(25deg)}}
+
+/* 跑馬燈 */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:12px;position:relative;z-index:1;background:color-mix(in srgb,var(--paper) 70%,transparent)}
+.marquee div{display:flex;gap:2.4em;width:max-content;animation:mq 38s linear infinite;font-family:var(--display);font-size:1.15rem;color:var(--rose)}
+.marquee span:nth-child(even){font-family:var(--en);font-style:italic;color:var(--gold);font-size:1.25rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- 故事時間軸 ---------- */
+.tl{list-style:none;margin:0;padding:0;display:grid}
+.tl li{display:grid;grid-template-columns:86px 1fr;gap:16px;position:relative;padding-bottom:28px}
 .tl li::before{content:"";position:absolute;left:92px;top:14px;bottom:0;border-left:2px dashed var(--line)}
 .tl li:last-child::before{display:none}
-.tl .when{font-family:var(--display);color:var(--rose);font-size:1.05rem;text-align:right;padding-right:10px}
-.tl .what{padding-left:16px;position:relative;min-width:0}
-.tl .what::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px var(--rose-soft)}
-.tl h3{font-size:1.15rem;margin-bottom:4px}
+.tl .when{font-family:var(--display);color:var(--rose);font-size:1.1rem;text-align:right;padding-right:10px}
+.tl .what{padding-left:16px;position:relative}
+.tl .what::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px var(--rose-soft);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--rose-soft) 30%,transparent)}}
+.tl h3{font-size:1.2rem;margin-bottom:4px}
 .tl p{color:var(--muted)}
-.quote{background:var(--rose-soft);border-radius:20px;padding:22px 24px;font-family:var(--display);font-size:1.2rem;line-height:1.7}
+.quote{background:linear-gradient(135deg,var(--rose-soft),var(--lilac));border-radius:26px;padding:26px 28px;font-family:var(--display);font-size:1.22rem;line-height:1.75;position:relative}
+.quote::before{content:"“";position:absolute;left:14px;top:-18px;font-family:var(--en);font-size:4.5rem;color:var(--rose);opacity:.5}
 
-/* picker */
+/* ---------- 經驗選擇 ---------- */
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font-family:inherit;font-size:.95rem;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.flow{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px}
+.tab{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 17px;font-family:inherit;font-size:.95rem;cursor:pointer;transition:all .25s;min-height:44px}
+.tab:hover{transform:translateY(-2px);border-color:var(--rose)}
+.tab[aria-selected="true"]{background:linear-gradient(120deg,var(--rose2),var(--rose));color:#fff;border-color:transparent}
+.flow{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:14px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 .step{display:grid;gap:2px}
-.step small{color:var(--rose);font-weight:700;letter-spacing:.06em;font-size:.78rem}
-.arrow{color:var(--muted);text-align:center;line-height:1}
-.tag{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:999px;background:var(--lilac);color:var(--ink);margin-top:4px;justify-self:start}
+.step small{color:var(--rose);font-weight:700;font-size:.8rem}
+.arrow{color:var(--gold);text-align:center;line-height:1;animation:bob 2s ease-in-out infinite}
+.tag{display:inline-block;font-size:.75rem;padding:2px 12px;border-radius:999px;background:var(--lilac);color:var(--ink);justify-self:start}
+.flow .step{animation:up .5s both}.flow .step:nth-of-type(2){animation-delay:.1s}.flow .step:nth-of-type(3){animation-delay:.2s}
 
-/* works */
-.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.work{border-top:3px solid var(--rose);background:var(--paper);border-radius:0 0 16px 16px;padding:18px;display:grid;gap:6px;align-content:start}
-.work h3{font-size:1.1rem}
+/* ---------- 作品 ---------- */
+.works{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.work{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:6px;align-content:start;backdrop-filter:blur(8px);transition:transform .35s,box-shadow .35s;position:relative;overflow:hidden}
+.work::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(229,143,176,.22),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+.work:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:var(--shadow)}
+.work:hover::after{opacity:1}
+.work h3{font-size:1.15rem}
 .work p{color:var(--muted);font-size:.93rem}
-.from{font-size:.78rem;color:var(--rose);font-weight:700}
+.from{font-size:.8rem;color:var(--rose);font-weight:700}
+.from::before{content:"✦ ";color:var(--gold)}
 
-/* ladder */
+/* ---------- 階梯 ---------- */
 .ladder{display:grid;gap:12px}
-.rung{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
-.rung .lv{font-family:var(--display);font-size:1.6rem;color:var(--rose);width:2.2ch;text-align:center}
-.rung h3{font-size:1.1rem}
+.rung{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 20px;backdrop-filter:blur(8px);transition:transform .3s}
+.rung:hover{transform:translateX(6px)}
+.rung .lv{font-family:var(--en);font-style:italic;font-size:2.2rem;color:var(--rose);width:2.2ch;text-align:center;line-height:1}
+.rung h3{font-size:1.12rem}
 .rung p{color:var(--muted);font-size:.93rem}
-.price{font-weight:700;white-space:nowrap;font-size:.95rem}
+.price{font-weight:700;white-space:nowrap;font-size:.95rem;color:var(--rose)}
 .price.todo{color:var(--muted);font-weight:500;border:1px dashed var(--muted);border-radius:8px;padding:2px 8px;font-size:.8rem}
-@media (max-width:560px){.rung{grid-template-columns:auto 1fr}.rung .price{grid-column:2}.tl li{grid-template-columns:64px 1fr}.tl li::before{left:70px}}
+@media (max-width:560px){.rung{grid-template-columns:auto 1fr}.rung .price{grid-column:2}.tl li{grid-template-columns:64px 1fr}.tl li::before{left:70px}.stats{grid-template-columns:1fr 1fr 1fr}.stats div{padding:10px}}
 
-/* start quiz */
+/* ---------- 測驗 ---------- */
 .opts{display:grid;gap:10px}
-.opt{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;font-family:inherit;font-size:1rem;color:var(--ink);cursor:pointer;line-height:1.6}
+.opt{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;font-family:inherit;font-size:1rem;color:var(--ink);cursor:pointer;line-height:1.6;transition:all .25s;backdrop-filter:blur(6px)}
+.opt:hover{border-color:var(--rose);transform:translateX(4px)}
 .opt[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-soft)}
-.answer{background:var(--ink);color:var(--bg);border-radius:18px;padding:20px 22px}
-.answer b{color:var(--rose-soft)}
-footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+.answer{background:linear-gradient(135deg,#5B4860,#7A5B8C);color:#fff;border-radius:22px;padding:20px 22px;animation:up .5s both}
+.answer b{color:#FFD9E7}
+footer{border-top:1px solid var(--line);padding-block:36px 56px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+footer .sign{font-family:var(--en);font-style:italic;font-size:1.5rem;color:var(--rose)}
 .note{font-size:.8rem;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.flow,.answer{animation:in .35s ease}@keyframes in{from{transform:translateY(6px)}to{transform:none}}}
+
+/* ---------- 捲動浮現 ---------- */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.headline span{opacity:1;transform:none}.headline mark{background-size:100% 100%}
 </style>
 </head>
 <body>
+<div class="fx" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><canvas id="dust"></canvas></div>
 
 <nav><div class="wrap">
   <b>造自己的宇宙</b>
@@ -119,6 +178,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
 
 <main class="wrap">
   <section class="hero">
+    <span class="spark s1" aria-hidden="true">✦</span><span class="spark s2" aria-hidden="true">✦</span><span class="spark s3" aria-hidden="true">✧</span>
     <h1 class="headline"><span class="h-a">造自己的宇宙</span><span class="h-b">把妳<mark>已經會的事</mark>，</span><span class="h-c">變成自己的作品。</span></h1>
     <div class="lead">
       <p>我是安榛，也有人叫我 Ruby<br>我做過不露臉的銀樓直播，開過美業工作室<br>現在拍短影音、做團購<br>也用 AI 做一些自己真的用得到的小工具<br>這裡會記錄我是怎麼一路摸索的</p>
@@ -128,9 +188,11 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
     <div class="stats"><div><b>6 年</b><span>美業工作室</span></div><div><b>上百位</b><span>累積的熟客</span></div><div><b>32,839</b><span>11 月團購總銷售額</span></div></div>
     <div class="btns"><a class="btn main" href="#find">找出我的第一個內容題目</a><a class="btn ghost" href="https://pj24vwbggp-prog.github.io/ruby-site/guide/">免費入門指南</a></div>
   </section>
-
+</main>
+<div class="marquee" aria-hidden="true"><div><span>把會的事變成作品</span><span>Make your own universe</span><span>一個人做生意也不怕</span><span>Small things, made with love</span><span>用 AI 做出自己的工作流</span><span>One step at a time</span><span>把會的事變成作品</span><span>Make your own universe</span><span>一個人做生意也不怕</span><span>Small things, made with love</span><span>用 AI 做出自己的工作流</span><span>One step at a time</span></div></div>
+<main class="wrap">
   <section id="story">
-    <p class="eyebrow">我的故事</p>
+    <p class="eyebrow"><span class="en">My story</span>我的故事</p>
     <h2>我不是很勇敢的人，<br>只是一次一次選了自己想過的生活。</h2>
     <ol class="tl">
       <li><div class="when">20 歲</div><div class="what"><h3>在銀樓待了 8 年</h3><p>面試那天下大雨，老闆本來沒打算錄取我。後來公司開始做直播，我成了主要的直播主，只是沒有露臉。工作穩定，但我慢慢沒了熱忱，因為怕改變，還是留著。</p></div></li>
@@ -143,7 +205,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
   </section>
 
   <section id="find">
-    <p class="eyebrow">你的經驗可以變成什麼</p>
+    <p class="eyebrow"><span class="en">What your experience can become</span>你的經驗可以變成什麼</p>
     <h2>你每天在做的事，對別人可能就是答案。</h2>
     <p>選一個最像你的身分，看看一份經驗怎麼一步步變成可以分享、可以賣的東西。</p>
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -152,7 +214,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
   </section>
 
   <section id="works">
-    <p class="eyebrow">我用自己的經驗做出來的</p>
+    <p class="eyebrow"><span class="en">Things I made</span>我用自己的經驗做出來的</p>
     <h2>不是很大的 App，<br>是每天真的用得到的小東西。</h2>
     <div class="works">
       <div class="work"><span class="from">來自 美業工作室</span><h3>美睫沙龍顧客資料表</h3><p>客人的狀況、喜歡的款式、上次做了什麼，一張表整理好。有奶茶色和霧粉色兩個版本，手機也能看。</p></div>
@@ -165,7 +227,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
   </section>
 
   <section id="ladder">
-    <p class="eyebrow">一步一步來</p>
+    <p class="eyebrow"><span class="en">Step by step</span>一步一步來</p>
     <h2>先免費試，順手了再往下走。</h2>
     <div class="ladder">
       <div class="rung"><span class="lv">1</span><div><h3><a href="https://pj24vwbggp-prog.github.io/ruby-site/guide/">免費入門指南＋指令包</a></h3><p>團購文案、限動兩組指令，貼進 Claude、ChatGPT 或 Gemini 就能用。先感受 AI 能幫你省多少時間。</p></div><span class="price">免費</span></div>
@@ -175,7 +237,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
   </section>
 
   <section id="start">
-    <p class="eyebrow">從哪裡開始</p>
+    <p class="eyebrow"><span class="en">Where to begin</span>從哪裡開始</p>
     <h2>你現在最像哪一種？</h2>
     <div class="opts" id="opts">
       <button class="opt" data-k="a" aria-pressed="false">我想開始，但不知道自己有什麼可以分享</button>
@@ -186,7 +248,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;color:var(--mute
   </section>
 
   <footer>
-    <p>Ruby・造自己的宇宙</p>
+    <p class="sign">Make your own universe</p><p>Ruby・造自己的宇宙</p>
     <p>Instagram：@rubys.li　｜　LINE 社群：Ruby Select 質感選物</p>
     <p class="note">頁面上的故事都是 Ruby 本人的經歷；價格以正式公告為準。</p>
   </footer>
@@ -239,5 +301,42 @@ document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
 });
 </script>
 
+<script>
+{
+const R=document.documentElement, still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 捲動浮現 */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('section:not(.hero)>*,.work,.rung,.tl li').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+
+/* 數字慢慢跳上來 */
+const nums=document.querySelectorAll('.stats b');
+nums.forEach(b=>{const m=b.textContent.match(/[\d,]+/);if(!m||still)return;const end=+m[0].replace(/,/g,''),pre=b.textContent.slice(0,m.index),post=b.textContent.slice(m.index+m[0].length),t0=performance.now()+600;
+  function f(t){const p=Math.min(1,Math.max(0,(t-t0)/1600)),v=Math.round(end*(1-(1-p)**3));b.textContent=pre+v.toLocaleString('en-US')+post;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)});
+
+/* 作品卡跟著游標發光 */
+document.querySelectorAll('.work').forEach(w=>w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect();w.style.setProperty('--mx',(e.clientX-r.left)+'px');w.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+/* A：飄浮光點；B：星空＋流星 */
+function field(cv,mode){
+  const c=cv.getContext('2d');let W,H,pts=[],shoot=null;
+  function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+    const n=mode==='night'?Math.round(W*H/2600):Math.round(W*H/22000);
+    pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*(mode==='night'?1.3:2.4)+.4,p:Math.random()*6.28,s:.3+Math.random()*.7,vy:-(.05+Math.random()*.18),hue:Math.random()}))}
+  const ro=new ResizeObserver(size);ro.observe(cv);size();
+  function frame(t){c.clearRect(0,0,W,H);
+    for(const p of pts){const a=.35+.65*Math.abs(Math.sin(p.p+t/1000*p.s));
+      if(mode==='night'){c.fillStyle=p.hue>.85?`rgba(243,221,176,${a})`:`rgba(255,255,255,${a})`}
+      else{p.y+=p.vy;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}c.fillStyle=p.hue>.6?`rgba(201,164,106,${a*.8})`:p.hue>.3?`rgba(229,143,176,${a*.7})`:`rgba(169,133,220,${a*.6})`}
+      c.beginPath();c.arc(p.x,p.y,p.r,0,6.28);c.fill();
+      if(mode!=='night'&&p.r>2.2){c.fillRect(p.x-p.r*2.2,p.y-.4,p.r*4.4,.8);c.fillRect(p.x-.4,p.y-p.r*2.2,.8,p.r*4.4)}}
+    if(mode==='night'){if(!shoot&&Math.random()<.008)shoot={x:Math.random()*W*.7+W*.2,y:Math.random()*H*.3,l:0};
+      if(shoot){shoot.l+=10;const g=c.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.l,shoot.y+shoot.l*.45);g.addColorStop(0,'rgba(255,245,220,.9)');g.addColorStop(1,'rgba(255,245,220,0)');c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(shoot.x,shoot.y);c.lineTo(shoot.x-shoot.l,shoot.y+shoot.l*.45);c.stroke();shoot.x-=6;shoot.y+=2.7;if(shoot.l>160)shoot=null}}
+    if(!still)requestAnimationFrame(frame)}
+  requestAnimationFrame(frame)}
+field(document.getElementById('dust'),'dust');
+
+/* 原本的互動 */
+}
+</script>
 </body>
 </html>
