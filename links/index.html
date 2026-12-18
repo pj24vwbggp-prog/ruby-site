@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruby 安榛｜好物・課程・官網</title>
+<meta name="description" content="Ruby Select 質感選物官網、近期開團好物、自媒體課程，都在這一頁。">
+<meta property="og:title" content="Ruby 安榛｜好物・課程・官網">
+<meta property="og:description" content="近期開團好物、課程與官網，都在這一頁。">
+<meta property="og:image" content="https://pj24vwbggp-prog.github.io/ruby-site/links/img/avatar.jpg">
+<meta name="theme-color" content="#FFF7FA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#FFF7FA; --card:#FFFFFF; --ink:#5B4860; --mute:#8E7B92;
+  --rose:#E58FB0; --rose-d:#D0779C; --lilac:#E3D8FF; --line:#F1DDE7;
+  --hand:"LXGW WenKai TC","Kaiti TC","STKaiti",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
+  background:
+    radial-gradient(1200px 500px at 15% -10%, #FBE3EC 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 10%, #EDE6FF 0%, transparent 55%),
+    radial-gradient(800px 600px at 50% 110%, #FDEFF5 0%, transparent 60%),
+    var(--bg);
+  min-height:100vh}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;
+  box-shadow:0 0 8px 2px rgba(229,143,176,.55);animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.stars i{animation:none;opacity:.5}}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;
+  padding:36px max(18px,env(safe-area-inset-left)) 48px max(18px,env(safe-area-inset-right));
+  display:grid;gap:26px}
+a{color:inherit;text-decoration:none}
+h1,h2{font-family:var(--hand);font-weight:700;margin:0}
+
+/* 個人區 */
+.me{text-align:center;display:grid;justify-items:center;gap:8px}
+.ava{width:112px;height:112px;border-radius:50%;padding:4px;
+  background:conic-gradient(from 200deg,#E58FB0,#E3D8FF,#FBE3EC,#E58FB0)}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;display:block}
+.me h1{font-size:1.75rem;letter-spacing:.04em}
+.me h1 small{font-size:1rem;color:var(--mute);font-weight:400;margin-left:4px}
+.tag{font-family:var(--hand);font-size:1.12rem;margin:0;max-width:22em}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.chips span{font-size:.8rem;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--mute)}
+.social{display:flex;gap:12px;justify-content:center;margin-top:6px}
+.social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);
+  box-shadow:0 4px 14px rgba(208,119,156,.12);transition:transform .15s}
+.social a:hover{transform:translateY(-2px)}
+.social svg{width:20px;height:20px;fill:var(--rose-d)}
+
+/* 區塊標題 */
+.sec{display:grid;gap:12px}
+.sec h2{font-size:1.3rem;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:"";width:18px;height:18px;flex:none;
+  background:var(--rose);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12C7.2 10.6 11.2 6.4 12 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12C7.2 10.6 11.2 6.4 12 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.sec .note{margin:-6px 0 0;font-size:.8rem;color:var(--mute)}
+
+/* 大按鈕 */
+.btn{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.88);
+  border:1.5px solid var(--line);box-shadow:0 6px 20px rgba(208,119,156,.10);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(208,119,156,.18)}
+.btn .ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#FBE3EC,#EDE6FF)}
+.btn .ic svg{width:22px;height:22px;fill:none;stroke:var(--rose-d);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn b{display:block;font-weight:700;font-size:1rem}
+.btn em{display:block;font-style:normal;font-size:.82rem;color:var(--mute)}
+.btn .go{margin-left:auto;color:var(--rose);font-size:1.2rem}
+.btn.main{background:linear-gradient(135deg,#E58FB0,#C9A6F2);border:none;color:#fff}
+.btn.main em{color:rgba(255,255,255,.88)}
+.btn.main .ic{background:rgba(255,255,255,.25)}
+.btn.main .ic svg{stroke:#fff}
+.btn.main .go{color:#fff}
+.price{font-family:var(--hand);font-size:.95rem;color:var(--rose-d);white-space:nowrap}
+
+/* 開團卡片 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:#fff;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .15s,box-shadow .15s}
+.item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(208,119,156,.16)}
+.item .pic{position:relative;aspect-ratio:1;background:#FBEFF4}
+.item img{width:100%;height:100%;object-fit:cover;display:block}
+.item .badge{position:absolute;left:8px;top:8px;font-size:.72rem;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--rose-d);font-weight:700}
+.item .txt{padding:9px 11px 12px;display:grid;gap:2px}
+.item .brand{font-size:.72rem;color:var(--mute)}
+.item .name{font-size:.9rem;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more{text-align:center;font-family:var(--hand);color:var(--rose-d);padding:10px;border-radius:999px;border:1.5px dashed var(--rose);background:rgba(255,255,255,.6)}
+
+footer{text-align:center;font-size:.78rem;color:var(--mute);display:grid;gap:4px;padding-top:6px}
+footer .sign{font-family:var(--hand);font-size:1rem;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true" id="stars"></div>
+<main>
+
+  <!-- 1. 個人 -->
+  <header class="me">
+    <div class="ava"><img src="img/avatar.jpg" alt="Ruby 安榛"></div>
+    <h1>Ruby<small>安榛</small></h1>
+    <p class="tag">一個人做生意也不怕，<br>用 AI 做出自己的工作流。</p>
+    <div class="chips"><span>Ruby Select 質感選物</span><span>自媒體課程</span><span>挑戰加拿大生活中</span></div>
+    <nav class="social" aria-label="社群">
+      <a href="https://www.instagram.com/rubys.li/" aria-label="Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.8a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17 5.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 2c-2.7 0-3.1 0-4.1.1-3.7.2-5.6 2-5.8 5.8C2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.7 2 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.2 5.6-2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.7-2-5.6-5.8-5.8C15.1 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1-.1 1.3-.1 4-.1z"/></svg></a>
+      <a href="https://line.me/ti/g2/iWEaAd5Wb1eiOvKxzsiNWnoBAAUVlbEb9cD8xg" aria-label="LINE 好物社群" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.6 1.1-.5 6-3.6 8.2-6.1 1.5-1.7 2.3-3.4 2.3-5.3 0-4.7-4.7-8.5-10.5-8.5zM8.3 13.5H6.2c-.3 0-.6-.3-.6-.6V8.7c0-.3.3-.6.6-.6s.6.3.6.6v3.6h1.5c.3 0 .6.3.6.6s-.3.6-.6.6zm2.2-.6c0 .3-.3.6-.6.6s-.6-.3-.6-.6V8.7c0-.3.3-.6.6-.6s.6.3.6.6v4.2zm5 0c0 .3-.2.5-.4.6h-.2c-.2 0-.4-.1-.5-.2L12.3 10.4v2.5c0 .3-.3.6-.6.6s-.6-.3-.6-.6V8.7c0-.3.2-.5.4-.6h.2c.2 0 .4.1.5.2l2.1 2.9V8.7c0-.3.3-.6.6-.6s.6.3.6.6v4.2zm3.4-2.7c.3 0 .6.3.6.6s-.3.6-.6.6h-1.5v.9h1.5c.3 0 .6.3.6.6s-.3.6-.6.6h-2.1c-.3 0-.6-.3-.6-.6V8.7c0-.3.3-.6.6-.6h2.1c.3 0 .6.3.6.6s-.3.6-.6.6h-1.5v.9h1.5z"/></svg></a>
+      <a href="https://rubyselect.mixxstore.co/" aria-label="官網" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.3 4h13.4L20 9.5a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 12.6a3 3 0 0 1-2.7-1.2A3 3 0 0 1 4 9.5zM5 13.6V20h14v-6.4a4.5 4.5 0 0 1-4.3-.6 4.5 4.5 0 0 1-5.4 0 4.5 4.5 0 0 1-4.3.6z"/></svg></a>
+    </nav>
+  </header>
+
+  <!-- 2. 官網 -->
+  <section class="sec">
+    <h2>Ruby Select 官網</h2>
+    <a class="btn main" href="https://rubyselect.mixxstore.co/" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></span>
+      <span><b>逛 Ruby Select 質感選物</b><em>我自己用過、挑過的生活好物都在這</em></span><span class="go">›</span>
+    </a>
+    <a class="btn" href="https://line.me/ti/g2/iWEaAd5Wb1eiOvKxzsiNWnoBAAUVlbEb9cD8xg" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg></span>
+      <span><b>加入 LINE 好物社群</b><em>新開團、優惠第一時間通知</em></span><span class="go">›</span>
+    </a>
+  </section>
+
+  <!-- 3. 近期開團（改 JS 裡的 DEALS 就好） -->
+  <section class="sec">
+    <h2>近期開團</h2>
+    <p class="note">價格、規格和截止時間以官網頁面為準</p>
+    <div class="grid" id="deals"></div>
+    <a class="more" href="https://rubyselect.mixxstore.co/" target="_blank" rel="noopener">看全部商品 ›</a>
+  </section>
+
+  <!-- 4. 課程 -->
+  <section class="sec">
+    <h2>課程與小工具</h2>
+    <a class="btn" href="../pack/">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3V5z"/><path d="M18 8h2v12"/><path d="M8 9h6M8 13h6"/></svg></span>
+      <span><b>引導包｜12 步做出第一支作品</b><em>一步一張卡，手機就能跟著做</em></span><span class="price">NT$990</span>
+    </a>
+    <a class="btn" href="../guide/">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/></svg></span>
+      <span><b>免費入門指南</b><em>先領 AI 指令，今天就能試</em></span><span class="go">›</span>
+    </a>
+    <a class="btn" href="../bazi/">
+      <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span><b>人生使用說明書</b><em>輸入生日，看見自己的天賦設定</em></span><span class="go">›</span>
+    </a>
+    <a class="btn" href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"/><path d="M8 10h8M8 13h5"/></svg></span>
+      <span><b>課程問題、開課通知</b><em>加課程 LINE 問我</em></span><span class="go">›</span>
+    </a>
+  </section>
+
+  <!-- 5. 關於我 -->
+  <section class="sec">
+    <h2>關於我</h2>
+    <a class="btn" href="../">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>
+      <span><b>造自己的宇宙</b><em>我的故事，和我做過的作品</em></span><span class="go">›</span>
+    </a>
+  </section>
+
+  <footer>
+    <span class="sign">謝謝妳來 ✦</span>
+    <span>© Ruby 安榛・Ruby Select</span>
+  </footer>
+</main>
+
+<script>
+/* ==== 近期開團：換商品只改這裡 ====
+   id   = 官網商品編號（網址 /product/後面的數字）
+   img  = links/img/ 裡的圖片檔名
+   badge= 左上小標（可留空 ""）               */
+const DEALS = [
+  {id:4713, brand:"iRRMA",     name:"艾草平安皂 5 入家庭組",       img:"4713.jpg", badge:"新上架"},
+  {id:4705, brand:"resleep",   name:"芬多精空氣清新噴霧 315ml",    img:"4705.jpg", badge:"團購價"},
+  {id:4706, brand:"resleep",   name:"芬多精補充精油安瓶 12ml",     img:"4706.jpg", badge:"好評加開"},
+  {id:4643, brand:"MIXNO",     name:"能量減醣拌麵組 12 入",        img:"4643.jpg", badge:""},
+  {id:4669, brand:"森空",      name:"雞胸綜合口味組",              img:"4669.jpg", badge:"新品"},
+  {id:4668, brand:"森空",      name:"日日醇香組",                  img:"4668.jpg", badge:""},
+  {id:4670, brand:"段純貞",    name:"香菜豬肉水餃",                img:"4670.jpg", badge:"12/21 截止"},
+  {id:4671, brand:"王座嚴選",  name:"厚切蒲燒鰻",                  img:"4671.jpg", badge:"12/21 截止"},
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("deals").innerHTML = DEALS.map(d =>
+  `<a class="item" href="https://rubyselect.mixxstore.co/product/${d.id}/${btoa(String(d.id))}" target="_blank" rel="noopener">
+     <span class="pic"><img src="img/${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">${d.badge?`<span class="badge">${esc(d.badge)}</span>`:""}</span>
+     <span class="txt"><span class="brand">${esc(d.brand)}</span><span class="name">${esc(d.name)}</span></span>
+   </a>`).join("");
+
+/* 星光 */
+const st = document.getElementById("stars");
+for (let i = 0; i < 26; i++) {
+  const s = document.createElement("i");
+  s.style.left = Math.random()*100 + "%"; s.style.top = Math.random()*100 + "%";
+  s.style.animationDelay = (Math.random()*4) + "s";
+  const z = 2 + Math.random()*3; s.style.width = s.style.height = z + "px";
+  st.appendChild(s);
+}
+</script>
+</body>
+</html>
