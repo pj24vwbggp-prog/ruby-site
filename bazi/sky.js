@@ -176,6 +176,42 @@ h2 .ic{margin-right:4px}
 .lockbox .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.75) 55%)}
 .lockbox .over b{display:block;font-family:"LXGW WenKai TC",serif;font-size:21px;margin:8px 0 4px;color:#4a3a66}
 .lockbox .over p{margin:0 0 12px;color:var(--mute);font-size:14px}
+
+/* ===== 2026-12-23 星空神秘版：Ruby 要整頁深紫星空背景（蓋過上面的晨曦淺色） ===== */
+:root{color-scheme:dark;--bg:#140f26;--bg2:rgba(30,22,54,.72);--ink:#f3ecf9;--mute:#c3b6d6;--line:rgba(227,196,143,.22);--sand:#e3c48f;--gold:#e8c68a;--hair:rgba(227,196,143,.3);--rose:#eaa2b5;--aqua:#8fd6d2;--wood:#8fc79a;--fire:#ef9a86;--earth:#e3c48f;--metal:#ece5d2;--water:#8bbbe6}
+html{background:#140f26}
+body{background:radial-gradient(90% 60% at 85% 0%,#4a3170 0%,rgba(74,49,112,0) 60%),radial-gradient(70% 50% at 0% 30%,#2b1d52 0%,rgba(43,29,82,0) 65%),radial-gradient(90% 60% at 50% 100%,#2a1838 0%,rgba(42,24,56,0) 70%),#140f26!important;color:var(--ink)!important}
+h1{background:linear-gradient(180deg,#fff6e4 15%,#e3c48f 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+h2{color:#f6ead2}
+h3{color:var(--gold)!important}
+.card{background:rgba(26,19,48,.66)!important;border-color:rgba(227,196,143,.28)!important;box-shadow:0 16px 40px rgba(0,0,0,.35)!important}
+.card::after{border-color:rgba(227,196,143,.14)!important}
+.pil{background:linear-gradient(180deg,rgba(60,42,100,.7),rgba(20,15,38,.7))!important;outline-color:rgba(227,196,143,.18)!important;box-shadow:none}
+.pil.me{background:linear-gradient(180deg,rgba(227,196,143,.24),rgba(20,15,38,.6))!important}
+.yb,.mc,.dy,.yr,.chip,#go .go-o{background:rgba(24,18,46,.6)!important;color:var(--ink)!important}
+.yb[aria-pressed=true],.chip.on,.dy.now{background:rgba(227,196,143,.14)!important}
+input,select,textarea{background:rgba(10,8,24,.6)!important;color:var(--ink)!important;border-color:rgba(227,196,143,.3)!important}
+button{background:linear-gradient(90deg,#e8c68a,#f3dcb0)!important;color:#1d1433!important}
+.tc,#welcome button,#gift .ex button,#go .go-o{background:transparent!important}
+#gift .stars button{background:rgba(227,196,143,.2)!important}
+#gift .stars button.done{background:#e3c48f!important}
+#go .go-o[aria-pressed="true"]{background:rgba(234,162,181,.18)!important}
+.tabs{background:rgba(16,12,32,.86)!important;border-color:rgba(227,196,143,.25)!important}
+.tabs button{background:transparent!important;color:var(--mute)!important}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,#e8c68a,#f3dcb0)!important;color:#1d1433!important}
+.seg label{color:var(--ink)!important}
+.seg label:has(input:checked){background:rgba(227,196,143,.16)!important}
+.cta{color:#1d1433!important;background:linear-gradient(90deg,#e8c68a,#eaa2b5)!important}
+th,td{border-bottom-color:rgba(227,196,143,.2)!important}
+#aiTalk pre{background:rgba(10,8,24,.6)!important;color:var(--ink)}
+#skyMusic{background:rgba(26,19,48,.9)!important;color:#f3ecf9!important;border-color:rgba(227,196,143,.45)!important}
+.gq-q{color:#f3ecf9!important}
+#gift .gopt{color:var(--ink)!important}
+.ic.p{background:rgba(234,162,181,.16);color:#f3b6c9}.ic.b{background:rgba(139,187,230,.16);color:#a9cdf0}.ic.t{background:rgba(227,196,143,.16);color:#ecd09e}.ic.s{background:rgba(143,214,210,.16);color:#a6e2dd}.ic.l{background:rgba(185,155,230,.18);color:#cdb6f2}
+.lockbox{border-color:rgba(227,196,143,.35)}
+.lockbox .over{background:linear-gradient(180deg,rgba(20,15,38,.1),rgba(20,15,38,.85) 55%)}
+.lockbox .over b{color:#f6ead2}
+a{color:#f3cf9a}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';document.head.appendChild(fl);
@@ -266,10 +302,10 @@ document.body.appendChild(mbtn);
   for(const o of orbs){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<-o.r)o.x=W+o.r;if(o.x>W+o.r)o.x=-o.r;if(o.y<-o.r)o.y=H+o.r;if(o.y>H+o.r)o.y=-o.r;
    const a=o.a*(.75+.25*Math.sin(t/4000+o.ph)),g=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,o.c+a+')');g.addColorStop(1,o.c+'0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H)}
   // 慢慢轉的星座環
-  const R=Math.min(W,H)*.42,cx=W*.5,cy=H*.55,rot=t/90000;x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=.16;x.strokeStyle='#b48546';x.lineWidth=1;
+  const R=Math.min(W,H)*.42,cx=W*.5,cy=H*.55,rot=t/90000;x.save();x.translate(cx,cy);x.rotate(rot);x.globalAlpha=.22;x.strokeStyle='#e3c48f';x.lineWidth=1;
   x.beginPath();x.arc(0,0,R,0,6.283);x.stroke();x.setLineDash([2,8]);x.beginPath();x.arc(0,0,R*.86,0,6.283);x.stroke();x.setLineDash([]);
   for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(Math.cos(a)*R*.86,Math.sin(a)*R*.86);x.lineTo(Math.cos(a)*R,Math.sin(a)*R);x.stroke();
-   x.globalAlpha=.22;x.fillStyle='#9b7bc4';x.font=`${Math.round(R*.07)}px "Apple Symbols","Segoe UI Symbol",serif`;x.textAlign='center';x.textBaseline='middle';const b=a+Math.PI/12;x.fillText('♈♉♊♋♌♍♎♏♐♑♒♓'[i]+'︎',Math.cos(b)*R*.93,Math.sin(b)*R*.93);x.globalAlpha=.16}
+   x.globalAlpha=.3;x.fillStyle='#cdb6f2';x.font=`${Math.round(R*.07)}px "Apple Symbols","Segoe UI Symbol",serif`;x.textAlign='center';x.textBaseline='middle';const b=a+Math.PI/12;x.fillText('♈♉♊♋♌♍♎♏♐♑♒♓'[i]+'︎',Math.cos(b)*R*.93,Math.sin(b)*R*.93);x.globalAlpha=.16}
   x.restore();
   // 月亮（淡淡的珍珠色）
   const m=moon;
@@ -913,3 +949,20 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
  function put(){for(const id in SRC){const w=document.querySelector('#'+id+' .wrap');if(!w||w.querySelector('.srcline'))continue;const p=document.createElement('p');p.className='srcline';p.textContent=SRC[id];const h=w.querySelector('h2');h?h.after(p):w.prepend(p)}}
  const st=document.createElement('style');st.textContent='.srcline{font-size:12.5px;opacity:.72;text-align:center;margin:2px auto 12px;max-width:640px;line-height:1.7}';document.head.appendChild(st);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put()})();
+
+/* ---------- 2026-12-23 星空神秘版：補蓋各區塊的淺色底（放最後、用 !important） ---------- */
+(function nightFix(){
+ const css=`#hello .av{background:linear-gradient(135deg,#4a3170,#2b1d52)!important;box-shadow:0 0 18px rgba(227,196,143,.3)!important}
+#hello blockquote,#dict details,#manual .ch,#manual td,#manual .cq{background:rgba(26,19,48,.66)!important;border-color:rgba(227,196,143,.28)!important;color:#f3ecf9!important}
+#manual .warn{background:rgba(227,196,143,.14)!important;color:#f3ecf9!important}
+#dict dt,#manual td:first-child{color:#e8c68a!important}
+.sig a,#angel button.tp,#manual .who input,#manual .who select,#angel textarea{background:rgba(26,19,48,.7)!important;border-color:rgba(227,196,143,.35)!important;color:#f3ecf9!important}
+#angel button.tp[aria-pressed="true"]{background:linear-gradient(135deg,#e8c68a,#eaa2b5)!important;color:#1d1433!important}
+#manual .ch h3 b{background:linear-gradient(135deg,#e8c68a,#f3dcb0)!important;color:#1d1433!important}
+#angel .face{color:#3b3050}
+#angel .face .blk{color:#3b3050}`;
+ const st=document.createElement('style');st.textContent=css;
+ const add=()=>document.head.appendChild(st);add();
+ /* 之後才載入的區塊樣式會插在後面，這裡再把自己移到最後 */
+ new MutationObserver(()=>{if(document.head.lastElementChild!==st)add()}).observe(document.head,{childList:true});
+})();
