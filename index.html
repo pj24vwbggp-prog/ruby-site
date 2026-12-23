@@ -243,6 +243,50 @@ section:nth-of-type(even){background:#FCFAFC}
 .door .pic.art.lite{background:#FBF6F9}
 .door .pic.art.lite .big{color:var(--rose);text-shadow:none}
 .door .pic{aspect-ratio:16/9}
+
+/* ===== 宇宙星系首頁樣張 ===== */
+main>.cosmos{margin-top:0}
+.cosmos{position:relative;overflow:hidden;color:#F3ECF9;background:radial-gradient(70% 60% at 80% 20%,#4A3170 0%,transparent 60%),radial-gradient(60% 50% at 10% 70%,#2B1D52 0%,transparent 65%),linear-gradient(180deg,#0E0A20 0%,#1A1236 70%,#24183F 100%);padding-bottom:110px}
+.cosmos::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none}
+#space{position:absolute;inset:0;width:100%;height:100%}
+.cz{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:64px 40px}
+.cosmos h1{color:#FFF6E4;font-family:"Noto Serif TC",var(--hand);font-weight:500;font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.25;letter-spacing:.04em;text-shadow:0 0 30px rgba(227,196,143,.25)}
+.cosmos h1 span{display:block;white-space:nowrap;opacity:0;transform:translateY(14px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+.cosmos h1 span:nth-child(2){animation-delay:.25s;padding-left:1em}
+.cosmos h1 mark{color:#F3CF9A;background:none}
+.cosmos .who{font-family:var(--en);font-style:italic;color:#E8C68A;font-size:1.2rem;margin-bottom:12px;display:flex;align-items:center;gap:.6em}
+.cosmos .who::after{content:"";width:3em;height:1px;background:linear-gradient(90deg,#E8C68A,transparent)}
+.cosmos .lead{color:#CFC3E2;margin-top:18px;font-size:1.03rem;max-width:30em}
+.btn.ghost.night{background:rgba(255,255,255,.06);color:#F3ECF9;border-color:rgba(227,196,143,.45)}
+.cosmos .btn.main{background:linear-gradient(90deg,#E8C68A,#F3DCB0 25%,#EAA2B5 50%,#F3DCB0 75%,#E8C68A);background-size:200% 100%;color:#21173A}
+.hint{position:relative;z-index:1;text-align:center;font-family:var(--hand);color:#CFC3E2;font-size:.95rem;margin:0}
+.system{position:relative;width:min(100%,500px);aspect-ratio:1;justify-self:center}
+.sun{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 40% 35%,#FFF8E6,#F3D29A 45%,#D9A45F 80%);box-shadow:0 0 40px 10px rgba(243,210,154,.45),0 0 120px 30px rgba(234,162,181,.18);animation:pulse 5s ease-in-out infinite;z-index:2}
+.sun span{font-family:var(--en);font-style:italic;font-weight:600;color:#4A2E1C;font-size:clamp(1.1rem,2.4vw,1.5rem);line-height:1}
+.sun small{font-family:var(--en);font-style:italic;color:#6B4A2E;font-size:.55rem;letter-spacing:.02em;line-height:1.1;margin-top:3px;padding-inline:6px}
+@keyframes pulse{50%{box-shadow:0 0 56px 16px rgba(243,210,154,.55),0 0 140px 40px rgba(234,162,181,.24)}}
+.orbit{position:absolute;left:50%;top:50%;width:var(--d);aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--s));border-radius:50%;border:1px dashed rgba(227,196,143,.28);animation:orb var(--t) linear infinite}
+@keyframes orb{from{transform:translate(-50%,-50%) rotate(var(--s))}to{transform:translate(-50%,-50%) rotate(calc(var(--s) + 360deg))}}
+@keyframes unorb{from{transform:translate(-50%,-50%) rotate(calc(var(--s) * -1))}to{transform:translate(-50%,-50%) rotate(calc(var(--s) * -1 - 360deg))}}
+.pl{position:absolute;left:50%;top:0;width:0;height:0;text-decoration:none;color:#F3ECF9}
+.pl>*{position:absolute;left:0;top:0}
+.pl i{width:var(--z,30px);height:var(--z,30px);border-radius:50%;transform:translate(-50%,-50%);background:var(--g);box-shadow:0 0 18px var(--glow);transition:transform .3s}
+.pl span{display:grid;justify-items:center;white-space:nowrap;animation:unorb var(--t) linear infinite;transform-origin:0 0;padding-top:calc(var(--z,30px) * 1.2)}
+.pl span{animation-name:unorb2}
+@keyframes unorb2{from{transform:rotate(calc(var(--s) * -1)) translate(-50%,0)}to{transform:rotate(calc(var(--s) * -1 - 360deg)) translate(-50%,0)}}
+.pl span{transform-origin:0 0}
+.pl b{font-family:var(--hand);font-weight:400;font-size:.98rem;background:rgba(20,15,38,.7);border:1px solid rgba(227,196,143,.4);padding:2px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.pl small{font-size:.7rem;color:#CFC3E2;margin-top:2px}
+.pl:hover i,.pl:focus-visible i{transform:translate(-50%,-50%) scale(1.25)}
+.system:hover .orbit,.system:hover .pl span,.system:focus-within .orbit,.system:focus-within .pl span{animation-play-state:paused}
+.p1{--z:26px;--g:radial-gradient(circle at 35% 30%,#fff,#E9E2F5 50%,#B7A8D6);--glow:rgba(233,226,245,.6)}
+.p2{--z:30px;--g:radial-gradient(circle at 35% 30%,#E8FFF8,#8FD6D2 55%,#4E9C9E);--glow:rgba(143,214,210,.55)}
+.p3{--z:40px;--g:radial-gradient(circle at 35% 30%,#FFE3EC,#EAA2B5 50%,#C26A8D);--glow:rgba(234,162,181,.65)}
+.p3 i::after{content:"";position:absolute;left:-30%;top:38%;width:160%;height:24%;border:2px solid rgba(255,236,214,.85);border-radius:50%;transform:rotate(-20deg)}
+.p4{--z:34px;--g:radial-gradient(circle at 35% 30%,#F1E6FF,#A985DC 55%,#5B3E94);--glow:rgba(185,155,230,.6)}
+@media (prefers-reduced-motion:reduce){.orbit,.pl span{animation:none!important}}
+@media (max-width:820px){.cz{grid-template-columns:1fr;gap:26px;padding-top:40px}.system{width:min(84%,380px)}.pl b{font-size:.86rem;padding:1px 9px}.pl small{display:none}}
+
 </style>
 </head>
 <body>
@@ -260,71 +304,18 @@ section:nth-of-type(even){background:#FCFAFC}
 </div></header>
 
 <main>
-<div class="wrap hero">
-  <div>
-    <p class="who">Hi, I'm Ruby</p>
+<section class="cosmos" id="top"><canvas id="space" aria-hidden="true"></canvas>
+<div class="wrap cz"><div class="ctext"><p class="who">Hi, I'm Ruby</p>
     <h1><span>把妳<mark>已經會的事</mark>，</span><span>變成自己的作品。</span></h1>
     <p class="lead">一個人做生意也不怕。<br>我幫想經營自己、但每天被時間追著跑的妳，用 AI 把平常就會的事，變成內容、變成作品。手機就能開始，不露臉也可以。</p>
-    <div class="btns"><a class="btn main" href="#help">✦ 我可以幫妳什麼</a><a class="btn ghost" href="guide/">免費入門指南</a></div>
-  </div>
-  <div class="photo">
-    <span class="spark" style="left:-8%;top:4%;font-size:1.6rem">✦</span>
-    <span class="spark" style="right:-6%;top:46%;color:var(--violet);animation-delay:-1.2s">✧</span>
-    <svg class="art" viewBox="0 0 420 560" role="img" aria-label="插畫：粉紫色的宇宙，一本打開的書飄出星星，變成天上的星球和月亮">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9A3EE"/><stop offset=".45" stop-color="#E9B6D6"/><stop offset=".8" stop-color="#FBD9E5"/><stop offset="1" stop-color="#FFEFF3"/></linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD1E1"/><stop offset="1" stop-color="#D0779C"/></linearGradient>
-    <linearGradient id="pl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E6FF"/><stop offset="1" stop-color="#A985DC"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1CF"/><stop offset="1" stop-color="#E2B873"/></linearGradient>
-    <clipPath id="archc"><path d="M0 210A210 210 0 0 1 420 210V560H0Z"/></clipPath>
-  </defs>
-  <g clip-path="url(#archc)">
-    <rect width="420" height="560" fill="url(#sky)"/>
-    <g class="tw">
-      <circle cx="60" cy="150" r="1.6" fill="#fff"/><circle cx="110" cy="90" r="1.2" fill="#fff"/><circle cx="330" cy="120" r="1.8" fill="#fff"/><circle cx="370" cy="210" r="1.2" fill="#fff"/><circle cx="250" cy="60" r="1.4" fill="#fff"/><circle cx="40" cy="260" r="1.2" fill="#fff"/><circle cx="300" cy="260" r="1.3" fill="#fff"/><circle cx="160" cy="200" r="1" fill="#fff"/>
-    </g>
-    <g class="tw2">
-      <circle cx="90" cy="200" r="1.4" fill="#FFF1CF"/><circle cx="210" cy="120" r="1.1" fill="#fff"/><circle cx="385" cy="300" r="1.5" fill="#FFF1CF"/><circle cx="25" cy="330" r="1.3" fill="#fff"/><circle cx="280" cy="180" r="1" fill="#fff"/>
-    </g>
-    <path class="shoot" d="M360 70 L300 100" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0"/>
-    <!-- moon -->
-    <g class="fl1"><circle cx="105" cy="150" r="60" fill="url(#glow)" opacity=".6"/><path d="M118 112a40 40 0 1 0 22 62a32 32 0 1 1 -22 -62z" fill="url(#gold)"/></g>
-    <!-- ringed planet -->
-    <g class="fl2"><circle cx="300" cy="215" r="80" fill="url(#glow)" opacity=".45"/>
-      <ellipse cx="300" cy="215" rx="78" ry="18" fill="none" stroke="#FFF6FA" stroke-width="5" opacity=".9" transform="rotate(-18 300 215)"/>
-      <circle cx="300" cy="215" r="44" fill="url(#pl)"/>
-      <path d="M262 200q38 -12 78 6" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M228 236a78 18 -18 0 0 146 -46" fill="none" stroke="#FFF6FA" stroke-width="5" transform="rotate(0)" opacity=".95"/></g>
-    <!-- small planet -->
-    <g class="fl3"><circle cx="205" cy="80" r="16" fill="url(#pl2)"/><circle cx="200" cy="75" r="4" fill="#fff" opacity=".4"/></g>
-    <!-- rising sparkles from book -->
-    <g class="rise">
-      <path d="M210 360l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" fill="#FFF1CF"/>
-      <path d="M180 320l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#fff"/>
-      <path d="M240 300l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z" fill="#fff"/>
-    </g>
-    <path class="trail" d="M210 430 C 180 380, 250 340, 205 290 S 230 220, 270 215" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity=".8"/>
-    <!-- clouds back -->
-    <g class="cl1"><path d="M-20 470q30-40 70-20q20-40 70-15q40-30 80 5q40-25 75 10q35-20 70 5q30-10 55 15V560H-20Z" fill="#FCE4EE"/></g>
-    <!-- book -->
-    <g class="book">
-      <ellipse cx="210" cy="470" rx="80" ry="10" fill="#D0779C" opacity=".18"/>
-      <path d="M140 440q35-14 70 4v24q-35-16-70-4z" fill="#fff" stroke="#E58FB0" stroke-width="2"/>
-      <path d="M280 440q-35-14-70 4v24q35-16 70-4z" fill="#FFF7FA" stroke="#E58FB0" stroke-width="2"/>
-      <path d="M152 446q24-8 48 2M152 454q24-8 48 2M220 448q24-10 48-2M220 456q24-10 48-2" stroke="#F2B8CD" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <circle cx="210" cy="432" r="22" fill="url(#glow)" opacity=".9"/>
-    </g>
-    <!-- clouds front -->
-    <g class="cl2"><path d="M-20 520q25-30 65-12q25-30 70-8q30-26 70 0q35-22 70 2q35-25 75 0q30-12 70 10V560H-20Z" fill="#fff" opacity=".95"/></g>
-  </g>
-  <path d="M3 210A207 207 0 0 1 417 210V557H3Z" fill="none" stroke="#fff" stroke-width="6"/>
-</svg>
-
-    <div class="badge t">make your own universe</div>
-  </div>
-</div>
-
+    <div class="btns"><a class="btn main" href="#help">✦ 我可以幫妳什麼</a><a class="btn ghost night" href="guide/">免費入門指南</a></div></div><div class="system" role="navigation" aria-label="網站星系：點星球前往">
+  <div class="sun"><span>Ruby</span><small>make your own universe</small></div>
+  <div class="orbit" style="--d:40%;--t:38s;--s:200deg"><a class="pl p1" href="#about"><i></i><span><b>關於我</b><small>我是誰</small></span></a></div>
+  <div class="orbit" style="--d:62%;--t:56s;--s:40deg"><a class="pl p2" href="guide/"><i></i><span><b>免費指南</b><small>先從這裡開始</small></span></a></div>
+  <div class="orbit" style="--d:82%;--t:74s;--s:280deg"><a class="pl p3" href="pack/"><i></i><span><b>引導包</b><small>一步步帶妳做</small></span></a></div>
+  <div class="orbit" style="--d:100%;--t:96s;--s:130deg"><a class="pl p4" href="bazi/"><i></i><span><b>人生使用說明書</b><small>認識自己的天賦</small></span></a></div>
+</div></div>
+<p class="hint">✦ 點一顆星球，飛過去看看</p></section>
 <div class="wrap"><div class="siteintro rv">
   <span class="en">About this site</span>
   <p><b>造自己的宇宙</b>，是我把自己一路摸索的方法整理起來的地方。想開始經營自己，可以先看<a href="guide/">免費入門指南</a>；想有人一步步帶著做，有<a href="pack/">每天一小時 引導包</a>；想更認識自己的天賦，可以免費算算<a href="bazi/">人生使用說明書</a>。不用會寫程式，手機就能開始。</p>
@@ -431,6 +422,24 @@ function frame(t){c.clearRect(0,0,W,H);
     if(p.r>2.2){c.fillRect(p.x-p.r*2.2,p.y-.4,p.r*4.4,.8);c.fillRect(p.x-.4,p.y-p.r*2.2,.8,p.r*4.4)}}
   if(!still)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+}
+</script>
+
+<script>
+{
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('space'),x=cv.getContext('2d');let W,H,st=[],met=null;
+function sz(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+ st=Array.from({length:Math.round(W*H/2600)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.4+Math.random()*1.4,g:Math.random()<.15}))}
+new ResizeObserver(sz).observe(cv);sz();
+function f(t){x.clearRect(0,0,W,H);
+ for(const s of st){const a=.25+.75*Math.abs(Math.sin(s.p+t/1000*s.s));x.fillStyle=s.g?`rgba(243,210,154,${a})`:`rgba(255,255,255,${a*.9})`;x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill();
+  if(s.r>1.3){x.fillRect(s.x-s.r*3,s.y-.3,s.r*6,.6);x.fillRect(s.x-.3,s.y-s.r*3,.6,s.r*6)}}
+ if(!met&&Math.random()<.004)met={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.4,l:0};
+ if(met){met.l+=1;const k=met.l*9,gx=met.x-k,gy=met.y+k*.45,gr=x.createLinearGradient(gx,gy,gx+90,gy-40);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.strokeStyle=gr;x.lineWidth=1.5;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+90,gy-40);x.stroke();if(met.l>45)met=null}
+ if(!still)requestAnimationFrame(f)}
+requestAnimationFrame(f);
 }
 </script>
 </body>
