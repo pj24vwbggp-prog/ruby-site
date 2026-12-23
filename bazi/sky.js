@@ -683,8 +683,8 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const lede=document.querySelector('.lede');
  if(lede&&!document.getElementById('hello')){lede.insertAdjacentHTML('afterend',`<div class="card" id="hello"><div>
-<h3>寫給你｜安榛 Ruby</h3>
-<p class="ln">我是安榛，也有人叫我 Ruby<br>我做過不露臉的銀樓直播<br>開過美業工作室<br>現在拍短影音、做團購<br>也用 AI 做一些<br>自己真的用得到的小工具</p>
+<h3>寫給你｜Ruby</h3>
+<p class="ln">我是 Ruby<br>我做過不露臉的銀樓直播<br>開過美業工作室<br>現在拍短影音、做團購<br>也用 AI 做一些<br>自己真的用得到的小工具</p>
 <p class="ln">做這片星空<br>是想陪你換個角度看看自己<br>命盤不是答案，比較像一張地圖<br>先看見你本來就有的光<br>再由你決定往哪裡走</p>
 <blockquote><span class="zh">「向外看的人在做夢，向內看的人會醒來。」</span><small>Who looks outside, dreams; who looks inside, awakes.<br>— 卡爾・榮格 Carl Jung，1916 年寫給朋友的信</small></blockquote>
 </div></div>`)}
@@ -712,7 +712,7 @@ if(!restore()&&typeof window.run==='function'&&window.Solar&&window.Astronomy){t
   ['通道','兩個中心之間連起來的線，代表你穩定擁有、別人容易從你身上感覺到的能力。']]]];
  const foot=document.querySelector('footer');
  if(foot&&!document.getElementById('dict')){foot.insertAdjacentHTML('beforebegin',`<section class="band" id="dict"><div class="wrap"><h2>看懂這張盤的小字典</h2><p class="lede">頁面上出現的名詞，這裡用白話說一次。點開想看的那一組就好。</p>${D.map(([t,r],i)=>`<details><summary>${t}</summary><dl>${r.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`).join('')}</div></section>`);
-  const w=foot.querySelector('.wrap');if(w&&!w.querySelector('.sig'))w.insertAdjacentHTML('beforeend',`<p>這片星空由安榛 Ruby 設計製作。所有解讀都是象徵和參考，不是預言，也不能取代醫療、法律或財務的專業意見。</p><div class="sig"><a href="https://www.instagram.com/rubys.li/" target="_blank" rel="noopener">✦ IG @rubys.li</a><a href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">✦ LINE @443zadmu</a></div><p style="font-size:12px;opacity:.6">© 造自己的宇宙・頁面文字與音樂皆為原創</p>`)}
+  const w=foot.querySelector('.wrap');if(w&&!w.querySelector('.sig'))w.insertAdjacentHTML('beforeend',`<p>這片星空由 Ruby 設計製作。所有解讀都是象徵和參考，不是預言，也不能取代醫療、法律或財務的專業意見。</p><div class="sig"><a href="https://www.instagram.com/rubys.li/" target="_blank" rel="noopener">✦ IG @rubys.li</a><a href="https://line.me/R/ti/p/@443zadmu" target="_blank" rel="noopener">✦ LINE @443zadmu</a></div><p style="font-size:12px;opacity:.6">© 造自己的宇宙・頁面文字與音樂皆為原創</p>`)}
  try{if(typeof ic==='function'){const h=document.querySelector('#dict h2');h&&!h.querySelector('.ic')&&h.insertAdjacentHTML('afterbegin',ic('key','l'))}}catch(e){}
 })();
 
