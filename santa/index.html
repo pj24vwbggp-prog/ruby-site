@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聖誕老公公來我家｜AI 影片教學</title>
+<meta name="description" content="不用孩子的照片，也能做出聖誕老公公半夜來送禮的影片。指令一鍵複製。">
+<meta property="og:title" content="聖誕老公公來我家｜AI 影片教學">
+<meta property="og:description" content="指令一鍵複製，貼到任何 AI 就能用。">
+<meta property="og:image" content="poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#FFFFFF;--ink:#3A2F2F;--muted:#7A6E6A;--red:#B5322F;--red-soft:#FBEFEE;--gold:#B88A2E;--line:#EFE6E2;
+--display:"Huninn","Noto Sans TC",system-ui,sans-serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) 64px}
+header{padding:48px 0 24px;text-align:center}
+.eyebrow{color:var(--gold);letter-spacing:.14em;font-size:.8rem;font-weight:700}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.35;margin:0}
+h1{font-size:clamp(1.9rem,7vw,2.6rem);margin:8px 0 12px}
+h1 em{font-style:normal;color:var(--red)}
+.lead{color:var(--muted)}
+video{display:block;width:min(320px,80%);margin:24px auto 8px;border-radius:18px;border:1px solid var(--line)}
+.cap{text-align:center;font-size:.85rem;color:var(--muted)}
+section{padding:36px 0 8px;border-top:1px dashed var(--line);margin-top:28px}
+h2{font-size:1.5rem;margin-bottom:12px}
+h2 span{color:var(--red);margin-right:8px}
+h3{font-size:1.1rem;margin:22px 0 8px}
+ol,ul{padding-left:1.3em;margin:8px 0}
+li{margin:4px 0}
+.tool{display:grid;gap:10px}
+.tool div{border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.tool b{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.tool p{margin:0;color:var(--muted);font-size:.92rem}
+.prompt{background:var(--red-soft);border-radius:16px;padding:16px 16px 14px;margin:10px 0 6px;position:relative}
+.prompt p{margin:0 0 12px;white-space:pre-wrap}
+.copy{appearance:none;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;width:100%}
+.copy.done{background:var(--gold)}
+.hint{font-size:.88rem;color:var(--muted)}
+.name{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+.name input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:160px}
+.tips li{margin:8px 0}
+footer{text-align:center;padding-top:36px;border-top:1px dashed var(--line);margin-top:32px}
+footer p{font-family:var(--display);font-size:1.1rem;color:var(--red)}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">CHRISTMAS ✦ AI VIDEO</div>
+  <h1>聖誕老公公<em>來我家</em></h1>
+  <p class="lead">不用孩子的照片，也能做出聖誕老公公半夜來送禮的影片。<br>AI 負責聖誕老公公，孩子的驚喜交給真實的鏡頭。</p>
+  <video src="demo.mp4" poster="poster.jpg" controls playsinline preload="none"></video>
+  <p class="cap">我做的示範（AI 生成）</p>
+</header>
+
+<section>
+  <h2><span>01</span>要用的工具</h2>
+  <div class="tool">
+    <div><b>做圖：ChatGPT 或 Gemini</b><p>生成聖誕老公公，免費版就可以。</p></div>
+    <div><b>做影片：Google Flow 或 Higgsfield</b><p>讓照片動起來、開口說話。Flow（labs.google/flow）免費帳號每天有點數；Higgsfield 畫面較穩但要扣點。</p></div>
+    <div><b>剪接：剪映（CapCut）</b><p>把幾段接起來、加音樂和字幕，免費功能就夠。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span>02</span>先拍 5 張照片</h2>
+  <p class="hint">晚上開暖黃燈拍，手機直拿。照片裡都不要有人。</p>
+  <ol>
+    <li>客廳窗戶或陽台門</li>
+    <li>孩子房門口（門半開）</li>
+    <li>孩子的床或枕頭邊（床上不要有人）</li>
+    <li>聖誕樹下</li>
+    <li>要送的禮物（拿在手上拍，看得出大小）</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span>03</span>生成聖誕老公公</h2>
+  <p>貼到 ChatGPT 或 Gemini，存下圖片：</p>
+  <div class="prompt"><p>生成一張寫實照片：一位慈祥、微胖的聖誕老公公，濃密白鬍子、圓框眼鏡、紅色聖誕帽、紅色天鵝絨聖誕服、黑色腰帶、白手套，全身正面站姿，白色背景，柔和光線，直式 9:16。</p><button class="copy">複製指令</button></div>
+</section>
+
+<section>
+  <h2><span>04</span>分三段做影片</h2>
+  <p>每段 8 秒，一次做一段最穩。每段都上傳「聖誕老公公照片＋那段的場景照片」，比例選直式 9:16。</p>
+  <div class="name"><label for="kid">先填孩子的名字或小名：</label><input id="kid" placeholder="例如：小寶" autocomplete="off"></div>
+  <p class="hint">填好後，下面指令裡的〇〇會自動換成這個名字。</p>
+
+  <h3>場景一｜從窗外進來（用照片 1）</h3>
+  <div class="prompt"><p>以這張客廳照片為場景，保留原本的家具和格局。夜晚，窗外星空，聖誕老公公駕著馴鹿雪橇降落在陽台，背著禮物袋，輕輕拉開落地窗走進客廳。寫實、溫暖燈光，畫面中只有聖誕老公公。直式 9:16，8 秒。不要字幕。</p><button class="copy">複製指令</button></div>
+
+  <h3>場景二｜悄悄放禮物（用照片 2、3、5）</h3>
+  <div class="prompt"><p>聖誕老公公輕手輕腳走到房門口，慢慢推開門，走到床邊，手上拿著一個手掌大小的禮物（照禮物照片的樣子），對鏡頭比出「噓」的手勢，清楚地發出「噓……」的聲音，把禮物輕輕放在枕頭旁，再退出房間關上門。床上沒有人，畫面中只有聖誕老公公。寫實、動作連貫，直式 9:16，8 秒。不要字幕。</p><button class="copy">複製指令</button></div>
+
+  <h3>場景三｜說聖誕快樂（用照片 4）</h3>
+  <div class="prompt"><p data-kid>聖誕老公公站在聖誕樹旁，對鏡頭溫暖微笑，用溫柔的台灣口音中文說：「聖誕快樂〇〇，爸爸媽媽說你今年很棒，禮物放在你枕頭邊囉！」說完揮手，化成一片金色閃光消失。嘴型和台詞一致，寫實，直式 9:16，8 秒。不要字幕，不要背景音樂。</p><button class="copy">複製指令</button></div>
+  <p class="hint">想改台詞就改「」裡面，控制在 20～25 字，太長會講太快或被切掉。</p>
+</section>
+
+<section>
+  <h2><span>05</span>用剪映接起來</h2>
+  <ol>
+    <li>依序匯入三段影片。</li>
+    <li>早上拍孩子發現禮物、拆禮物的真實反應，接在最後，這段最打動人。</li>
+    <li>加愉快的聖誕音樂（雪橇鈴、鐘琴），音量 15～20%，不要蓋過聖誕老公公的聲音。</li>
+    <li>加字幕，匯出 1080p。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span>06</span>小提醒</h2>
+  <ul class="tips">
+    <li>禮物大小要寫清楚（例如「手掌大小」），不然 AI 會自己變成大禮物盒。</li>
+    <li>哪段不滿意就重做那一段，不用整支重來。</li>
+    <li>沒有聲音或講錯：把台詞改短，或用剪映「文字轉語音」選低沉男聲補上。</li>
+    <li>發文時打開平台的「AI 生成內容」標示。</li>
+    <li>孩子只出現在你自己實拍的畫面，不要把孩子照片上傳給 AI；要不要公開孩子的臉，先和家人討論。</li>
+  </ul>
+</section>
+
+<footer>
+  <p>做好了歡迎標記我，我想看看你家的聖誕老公公！</p>
+  <p class="hint">— Ruby ・ <a href="../links/">更多 AI 小工具</a></p>
+</footer>
+</div>
+<script>
+const kid=document.getElementById('kid');
+const tpl=[...document.querySelectorAll('[data-kid]')].map(p=>[p,p.textContent]);
+kid.addEventListener('input',()=>{const n=kid.value.trim()||'〇〇';tpl.forEach(([p,t])=>p.textContent=t.replaceAll('〇〇',n));});
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=b.previousElementSibling.textContent;
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  b.textContent='已複製 ✓';b.classList.add('done');setTimeout(()=>{b.textContent='複製指令';b.classList.remove('done')},1600);
+}));
+</script>
+</body>
+</html>
