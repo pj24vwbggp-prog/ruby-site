@@ -36,7 +36,7 @@ li{margin:4px 0}
 .tool p{margin:0;color:var(--muted);font-size:.92rem}
 .prompt{background:var(--red-soft);border-radius:16px;padding:16px 16px 14px;margin:10px 0 6px;position:relative}
 .prompt p{margin:0 0 12px;white-space:pre-wrap}
-.copy{appearance:none;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;width:100%}
+.copy{display:block;margin-top:12px;font-size:1.05rem;padding:14px 18px;appearance:none;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;width:100%}
 .copy.done{background:var(--gold)}
 .hint{font-size:.88rem;color:var(--muted)}
 .name{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
@@ -78,26 +78,32 @@ footer a{color:var(--gold)}
   </ol>
 </section>
 
+<section id="all">
+  <h2><span>★</span>全部指令，一鍵複製</h2>
+  <p>按一下就把全部指令一次複製好，貼到 ChatGPT、Gemini 或 Flow 的對話裡，照順序一段一段做。</p>
+  <div class="name"><label for="kid">先填孩子的名字或小名：</label><input id="kid" placeholder="例如：小寶" autocomplete="off"></div>
+  <button class="copy" id="copyAll">複製全部指令</button>
+  <p class="hint">下面是每段的內容說明，不用另外複製。</p>
+</section>
+
 <section>
   <h2><span>03</span>生成聖誕老公公</h2>
   <p>貼到 ChatGPT 或 Gemini，存下圖片：</p>
-  <div class="prompt"><p>生成一張寫實照片：一位慈祥、微胖的聖誕老公公，濃密白鬍子、圓框眼鏡、紅色聖誕帽、紅色天鵝絨聖誕服、黑色腰帶、白手套，全身正面站姿，白色背景，柔和光線，直式 9:16。</p><button class="copy">複製指令</button></div>
+  <div class="prompt"><p>生成一張寫實照片：一位慈祥、微胖的聖誕老公公，濃密白鬍子、圓框眼鏡、紅色聖誕帽、紅色天鵝絨聖誕服、黑色腰帶、白手套，全身正面站姿，白色背景，柔和光線，直式 9:16。</p></div>
 </section>
 
 <section>
   <h2><span>04</span>分三段做影片</h2>
   <p>每段 8 秒，一次做一段最穩。每段都上傳「聖誕老公公照片＋那段的場景照片」，比例選直式 9:16。</p>
-  <div class="name"><label for="kid">先填孩子的名字或小名：</label><input id="kid" placeholder="例如：小寶" autocomplete="off"></div>
-  <p class="hint">填好後，下面指令裡的〇〇會自動換成這個名字。</p>
 
   <h3>場景一｜從窗外進來（用照片 1）</h3>
-  <div class="prompt"><p>以這張客廳照片為場景，保留原本的家具和格局。夜晚，窗外星空，聖誕老公公駕著馴鹿雪橇降落在陽台，背著禮物袋，輕輕拉開落地窗走進客廳。寫實、溫暖燈光，畫面中只有聖誕老公公。直式 9:16，8 秒。不要字幕。</p><button class="copy">複製指令</button></div>
+  <div class="prompt"><p>以這張客廳照片為場景，保留原本的家具和格局。夜晚，窗外星空，聖誕老公公駕著馴鹿雪橇降落在陽台，背著禮物袋，輕輕拉開落地窗走進客廳。寫實、溫暖燈光，畫面中只有聖誕老公公。直式 9:16，8 秒。不要字幕。</p></div>
 
   <h3>場景二｜悄悄放禮物（用照片 2、3、5）</h3>
-  <div class="prompt"><p>聖誕老公公輕手輕腳走到房門口，慢慢推開門，走到床邊，手上拿著一個手掌大小的禮物（照禮物照片的樣子），對鏡頭比出「噓」的手勢，清楚地發出「噓……」的聲音，把禮物輕輕放在枕頭旁，再退出房間關上門。床上沒有人，畫面中只有聖誕老公公。寫實、動作連貫，直式 9:16，8 秒。不要字幕。</p><button class="copy">複製指令</button></div>
+  <div class="prompt"><p>聖誕老公公輕手輕腳走到房門口，慢慢推開門，走到床邊，手上拿著一個手掌大小的禮物（照禮物照片的樣子），對鏡頭比出「噓」的手勢，清楚地發出「噓……」的聲音，把禮物輕輕放在枕頭旁，再退出房間關上門。床上沒有人，畫面中只有聖誕老公公。寫實、動作連貫，直式 9:16，8 秒。不要字幕。</p></div>
 
   <h3>場景三｜說聖誕快樂（用照片 4）</h3>
-  <div class="prompt"><p data-kid>聖誕老公公站在聖誕樹旁，對鏡頭溫暖微笑，用溫柔的台灣口音中文說：「聖誕快樂〇〇，爸爸媽媽說你今年很棒，禮物放在你枕頭邊囉！」說完揮手，化成一片金色閃光消失。嘴型和台詞一致，寫實，直式 9:16，8 秒。不要字幕，不要背景音樂。</p><button class="copy">複製指令</button></div>
+  <div class="prompt"><p data-kid>聖誕老公公站在聖誕樹旁，對鏡頭溫暖微笑，用溫柔的台灣口音中文說：「聖誕快樂〇〇，爸爸媽媽說你今年很棒，禮物放在你枕頭邊囉！」說完揮手，化成一片金色閃光消失。嘴型和台詞一致，寫實，直式 9:16，8 秒。不要字幕，不要背景音樂。</p></div>
   <p class="hint">想改台詞就改「」裡面，控制在 20～25 字，太長會講太快或被切掉。</p>
 </section>
 
@@ -131,11 +137,14 @@ footer a{color:var(--gold)}
 const kid=document.getElementById('kid');
 const tpl=[...document.querySelectorAll('[data-kid]')].map(p=>[p,p.textContent]);
 kid.addEventListener('input',()=>{const n=kid.value.trim()||'〇〇';tpl.forEach(([p,t])=>p.textContent=t.replaceAll('〇〇',n));});
-document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
-  const t=b.previousElementSibling.textContent;
+const order=['【1｜生成聖誕老公公照片】','【2｜場景一：從窗外進來（附聖誕老公公照＋客廳窗戶照）】','【3｜場景二：悄悄放禮物（附聖誕老公公照＋房門、空床、禮物照）】','【4｜場景三：說聖誕快樂（附聖誕老公公照＋聖誕樹照）】'];
+const btn=document.getElementById('copyAll');
+btn.addEventListener('click',async()=>{
+  const ps=[...document.querySelectorAll('.prompt p')].map(p=>p.textContent.trim());
+  const t='聖誕老公公來我家｜AI 影片指令（照順序一段一段做，每段影片直式 9:16、8 秒）\n\n'+ps.map((x,i)=>order[i]+'\n'+x).join('\n\n')+'\n\n【5｜最後】用剪映把三段接起來，接上早上孩子拆禮物的真實畫面，加聖誕音樂和字幕。';
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
-  b.textContent='已複製 ✓';b.classList.add('done');setTimeout(()=>{b.textContent='複製指令';b.classList.remove('done')},1600);
-}));
+  btn.textContent='已複製全部 ✓';btn.classList.add('done');setTimeout(()=>{btn.textContent='複製全部指令';btn.classList.remove('done')},1800);
+});
 </script>
 </body>
 </html>
